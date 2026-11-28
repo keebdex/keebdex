@@ -5,11 +5,28 @@ import { KEYSET_STATUSES } from '~/utils/keyset-status'
 const optionalUrlSchema = z.httpUrl().nullish().or(z.string().min(0).max(0))
 const optionalTextSchema = z.string().nullish().or(z.string().min(0).max(0))
 
+const optionalDateSchema = z.string().nullish().or(z.string().min(0).max(0))
+
+export const keysetFieldsSchema = z.object({
+  name: z.string().min(1),
+  designer: optionalTextSchema,
+  sculpt: optionalTextSchema,
+  profile_id: z.string().min(1, 'Invalid keyset profile'),
+  slug: optionalTextSchema,
+  url: optionalUrlSchema,
+  img: optionalUrlSchema,
+  status: z.enum(KEYSET_STATUSES).optional(),
+  review_status: z.enum(Constants.public.Enums.review_status).nullish(),
+  order_graph: optionalUrlSchema,
+  order_history: optionalUrlSchema,
+  description: optionalTextSchema,
+  ic_date: optionalDateSchema,
+  start_date: optionalDateSchema,
+  end_date: optionalDateSchema,
+})
+
 export const createKeysetSchema = (manufacturers, options = {}) =>
-  z.object({
-    name: z.string().min(1),
-    designer: optionalTextSchema,
-    sculpt: optionalTextSchema,
+  keysetFieldsSchema.extend({
     profile_id: z
       .string()
       .min(1, options.profileMessage || 'Invalid keyset profile')
@@ -17,13 +34,6 @@ export const createKeysetSchema = (manufacturers, options = {}) =>
         (value) => !!manufacturers.value[value],
         'Invalid keyset profile',
       ),
-    url: optionalUrlSchema,
-    img: optionalUrlSchema,
-    status: z.enum(KEYSET_STATUSES).optional(),
-    review_status: z.enum(Constants.public.Enums.review_status).nullish(),
-    order_graph: optionalUrlSchema,
-    order_history: optionalUrlSchema,
-    description: optionalTextSchema,
   })
 
 export const keysetKitSchema = z.object({

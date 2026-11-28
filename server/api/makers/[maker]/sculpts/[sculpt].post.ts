@@ -1,6 +1,12 @@
-import {
-  canManageAssignment,
-} from '~/utils/permissions'
+import { z } from 'zod'
+import { canManageAssignment } from '~/utils/permissions'
+import { sculptSchema } from '~/utils/schemas/artisan'
+
+const bodySchema = sculptSchema.partial().extend({
+  id: z.coerce.number().int().positive().optional(),
+  maker_id: z.string().min(1).optional(),
+  sculpt_id: z.string().min(1).optional(),
+})
 
 export default defineEventHandler(async (event) => {
   const { client, user, profile } = await getActorProfile(event)
@@ -11,9 +17,10 @@ export default defineEventHandler(async (event) => {
   // `bun run generate:table-fields` regenerated.
   // The database builds maker_sculpt_id (update_maker_sculpt_id) and sets
   // source_slug on the first rename of a synced sculpt (keep_source_slug).
+  const rawBody = await validatedBody(event, bodySchema)
   const body: Record<string, unknown> = pickTableFields(
     'artisan_sculpts',
-    await readBody(event),
+    rawBody,
     [...MODERATION_FIELDS, 'maker_sculpt_id', 'source_slug'],
   )
 

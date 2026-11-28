@@ -1,12 +1,16 @@
-import {
-  canManageAssignment,
-} from '~/utils/permissions'
+import { z } from 'zod'
+import { canManageAssignment } from '~/utils/permissions'
+import { keysetFieldsSchema } from '~/utils/schemas/keyset'
+
+const bodySchema = keysetFieldsSchema.partial().extend({
+  id: z.coerce.number().int().positive().optional(),
+})
 
 export default defineEventHandler(async (event) => {
   const { profile: profileId, keyset: keysetSlug } = getRouterParams(event)
   const { client, user, profile } = await getActorProfile(event)
   // The database builds profile_keyset_id from profile_id and slug.
-  const rawBody = await readBody(event)
+  const rawBody = await validatedBody(event, bodySchema)
   const body = pickTableFields('keysets', rawBody, [
     'profile_keyset_id',
     ...MODERATION_FIELDS,

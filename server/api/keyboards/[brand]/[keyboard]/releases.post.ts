@@ -1,4 +1,20 @@
+import { z } from 'zod'
 import { normalizeFields, omitSensitive } from '../../../../utils'
+import { keyboardReleaseSchema } from '~/utils/schemas/keyboard'
+
+const emptyToNull = (value: unknown) => (value === '' ? null : value)
+
+const bodySchema = keyboardReleaseSchema
+  .extend({
+    id: z.coerce.number().int().positive().optional(),
+    order: z.preprocess(emptyToNull, z.coerce.number().int().nullish()),
+    release_year: z.preprocess(
+      emptyToNull,
+      z.coerce.number().min(1900).max(2100).nullish(),
+    ),
+    msrp_price: z.preprocess(emptyToNull, z.coerce.number().min(0).nullish()),
+  })
+  .partial()
 
 export default defineEventHandler(async (event) => {
   const { brand, keyboard } = getRouterParams(event)
@@ -11,7 +27,7 @@ export default defineEventHandler(async (event) => {
   )
   const body = pickTableFields(
     'keyboard_releases',
-    await readBody(event),
+    await validatedBody(event, bodySchema),
     MODERATION_FIELDS,
   )
 

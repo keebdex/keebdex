@@ -27,16 +27,19 @@ const optionalText = z.preprocess(
   z.string().nullish(),
 )
 
-export const collectionSchema = z
-  .object({
-    name: z.string().trim().min(1, 'Name is required'),
-    category: z.enum(COLLECTION_CATEGORIES),
-    intent: z.enum(COLLECTION_INTENTS),
-    sort_by: z.enum(COLLECTION_SORTS),
-    contact: optionalText,
-    message: optionalText,
-  })
-  .refine((data) => data.intent === 'keep' || !!data.contact, {
+export const collectionFieldsSchema = z.object({
+  name: z.string().trim().min(1, 'Name is required'),
+  category: z.enum(COLLECTION_CATEGORIES),
+  intent: z.enum(COLLECTION_INTENTS),
+  sort_by: z.enum(COLLECTION_SORTS),
+  contact: optionalText,
+  message: optionalText,
+})
+
+export const collectionSchema = collectionFieldsSchema.refine(
+  (data) => data.intent === 'keep' || !!data.contact,
+  {
     message: 'Add a Discord username so others can reach you.',
     path: ['contact'],
-  })
+  },
+)

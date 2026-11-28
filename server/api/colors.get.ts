@@ -1,24 +1,37 @@
 import { serverSupabaseClient } from '#supabase/server'
+import { z } from 'zod'
+import { Constants } from '~/types/database.types'
+import { booleanFlag, createPaginationQuerySchema } from '~/utils/schemas/common'
 
 // What the pickers, the color form, and the Colors page use
 const COLUMNS = 'id, system, code, name, hex'
 
+const querySchema = createPaginationQuerySchema({
+  defaultSize: 20,
+  maxSize: 200,
+}).extend({
+  system: z
+    .enum(Constants.public.Enums.keyset_color_matching_system)
+    .or(z.literal(''))
+    .optional(),
+  term: z.string().optional(),
+  ids: z.string().optional(),
+  usage: booleanFlag,
+})
+
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
 
-  const query: Record<string, any> = getQuery(event)
-  const page = Number(query.page) || 1
-  const size = Number(query.size) || 20
-  const system = query.system?.toString().trim()
-  const term = cleanSearchTerm(query.term)
+  const { page, size, system: rawSystem, term: rawTerm, ids: rawIds, usage } =
+    await validatedQuery(event, querySchema)
+  const system = rawSystem?.trim()
+  const term = cleanSearchTerm(rawTerm)
   // `ids=1,2,3`: the colors a keyset or a suggestion names
-  const ids = String(query.ids || '')
+  const ids = String(rawIds || '')
     .split(',')
     .map(Number)
     .filter((id) => Number.isInteger(id) && id > 0)
     .slice(0, 200)
-  // `usage=1`: how many keysets use each color (the Colors page)
-  const usage = query.usage === '1'
 
   const from = (page - 1) * size
   const to = page * size - 1

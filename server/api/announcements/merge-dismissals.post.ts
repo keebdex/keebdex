@@ -10,16 +10,10 @@ const bodySchema = z.object({
 export default defineEventHandler(async (event) => {
   const { client } = await getNotificationsContext(event)
 
-  const result = bodySchema.safeParse(await readBody(event))
-  if (!result.success) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: result.error.issues[0]?.message,
-    })
-  }
+  const { keys } = await validatedBody(event, bodySchema)
 
   const { data, error } = await client.rpc('merge_dismissals', {
-    p_keys: [...new Set(result.data.keys)],
+    p_keys: [...new Set(keys)],
   })
 
   if (error) {

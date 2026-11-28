@@ -1,4 +1,17 @@
 import { serverSupabaseClient, serverSupabaseUser } from '#supabase/server'
+import { z } from 'zod'
+import { collectionFieldsSchema } from '~/utils/schemas/collection'
+
+const paramsSchema = z.object({
+  id: z.string().min(1),
+  collection: z.uuid(),
+})
+
+const bodySchema = collectionFieldsSchema
+  .extend({
+    published: z.boolean().optional(),
+  })
+  .partial()
 
 export default defineEventHandler(async (event) => {
   const user = await serverSupabaseUser(event)
@@ -7,18 +20,22 @@ export default defineEventHandler(async (event) => {
   if (user.sub !== event.context.params?.id)
     throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
 
+  const { collection } = await validatedParams(event, paramsSchema)
   const client = await serverSupabaseClient(event)
   // Ownership and identity never change through this endpoint
   const {
     id: _id,
     uid: _uid,
     ...body
-  } = pickTableFields('user_collections', await readBody(event))
+  } = pickTableFields(
+    'user_collections',
+    await validatedBody(event, bodySchema),
+  )
 
   const { data, error } = await client
     .from('user_collections')
     .update(body)
-    .eq('id', event.context.params?.collection)
+    .eq('id', collection)
     .eq('uid', user.sub)
     .select('id')
 

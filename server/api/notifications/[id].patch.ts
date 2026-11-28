@@ -1,30 +1,21 @@
 import { z } from 'zod'
+import { uuidParamSchema } from '~/utils/schemas/common'
 
 const bodySchema = z.object({ read: z.boolean() }).strict()
 
 // Marks one notification as read (`{ read: true }`) or unread again.
 export default defineEventHandler(async (event) => {
   const { client } = await getNotificationsContext(event)
-  const { id } = getRouterParams(event)
+  const { id } = await validatedParams(event, uuidParamSchema, {
+    statusCode: 404,
+    statusMessage: 'Notification not found',
+  })
 
-  if (!z.uuid().safeParse(id).success) {
-    throw createError({
-      statusCode: 404,
-      statusMessage: 'Notification not found',
-    })
-  }
-
-  const result = bodySchema.safeParse(await readBody(event))
-  if (!result.success) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: result.error.issues[0]?.message,
-    })
-  }
+  const { read } = await validatedBody(event, bodySchema)
 
   const { data, error } = await client
     .from('notifications')
-    .update({ read_at: result.data.read ? new Date().toISOString() : null })
+    .update({ read_at: read ? new Date().toISOString() : null })
     .eq('id', id)
     .select(NOTIFICATION_FIELDS)
     .maybeSingle()

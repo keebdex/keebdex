@@ -1,4 +1,9 @@
 import { serverSupabaseClient, serverSupabaseUser } from '#supabase/server'
+import { z } from 'zod'
+
+const paramsSchema = z.object({
+  collection: z.uuid(),
+})
 
 /**
  * A collection with its items. `uid`, `contact`, and each item's `uid` belong
@@ -8,6 +13,11 @@ import { serverSupabaseClient, serverSupabaseUser } from '#supabase/server'
 export default defineEventHandler(async (event) => {
   const user = await serverSupabaseUser(event).catch(() => null)
   const client = await serverSupabaseClient(event)
+  const { collection: collectionId } = await validatedParams(
+    event,
+    paramsSchema,
+    { statusCode: 404, statusMessage: 'Collection not found' },
+  )
 
   // Guests never ask for the owner-only columns; a signed-in caller might be
   // the owner, so it asks for them and they are dropped below if not. If the
@@ -25,7 +35,7 @@ export default defineEventHandler(async (event) => {
     .select(
       `${collectionColumns}, items:user_collection_items(${itemColumns}, ${COLLECTION_ITEM_EMBEDS})`,
     )
-    .eq('id', event.context.params?.collection)
+    .eq('id', collectionId)
     .single()
 
   if (error) {
