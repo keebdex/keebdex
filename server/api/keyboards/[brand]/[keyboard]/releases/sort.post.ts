@@ -1,12 +1,19 @@
 import { serverSupabaseClient } from '#supabase/server'
+import { z } from 'zod'
+
+const bodySchema = z.array(
+  z.object({
+    id: z.number().int().positive(),
+    order: z.number().int(),
+  }),
+)
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
-  const { brand, keyboard } = event.context.params || {}
-  const body = await readBody(event)
+  const { brand, keyboard } = getRouterParams(event)
+  const body = await validatedBody(event, bodySchema)
 
-  const updates = body.map(async (item: { id: number; order: number }) => {
-    const { id, order } = item
+  const updates = body.map(async ({ id, order }) => {
 
     const { error } = await client
       .from('keyboard_releases')

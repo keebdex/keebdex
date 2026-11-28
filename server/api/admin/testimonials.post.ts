@@ -1,10 +1,13 @@
-import { createError, defineEventHandler, readBody } from 'h3'
+import { createError, defineEventHandler } from 'h3'
 import { requireAdminClient } from '../../utils/admin'
 
 export default defineEventHandler(async (event) => {
   const client = await requireAdminClient(event)
 
-  const body = pickTableFields('testimonials', await readBody(event))
+  const body = pickTableFields(
+    'testimonials',
+    await validatedBody(event, testimonialSchema),
+  )
 
   body.status = body.status || 'Pending'
   body.featured = !!body.featured

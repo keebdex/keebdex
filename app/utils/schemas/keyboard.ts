@@ -1,17 +1,11 @@
 import { Constants } from '~/types/database.types'
 import { discordInviteRegex, instagramProfileRegex } from '~/utils'
+import { optionalSlugSchema } from '~/utils/schemas/common'
 import { z, type RefinementCtx } from 'zod'
 
 export const keyboardTopCaseStylesEnabled = ['60%', 'TKL']
 
-export const optionalSlugSchema = z
-  .string()
-  .regex(
-    /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-    'Use lowercase letters, numbers, and hyphens only',
-  )
-  .nullish()
-  .or(z.string().min(0).max(0))
+export { optionalSlugSchema }
 
 export const brandSchema = z.object({
   name: z.string().min(1),
@@ -47,7 +41,7 @@ const requireTopCaseStyles = (
   }
 }
 
-const keyboardBaseSchema = z.object({
+export const keyboardBaseSchema = z.object({
   name: z.string().min(1),
   slug: optionalSlugSchema,
   brand_slug: z.string().nullish(),

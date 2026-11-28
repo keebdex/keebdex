@@ -1,25 +1,33 @@
-import { createError, defineEventHandler, readBody } from 'h3'
+import { createError, defineEventHandler } from 'h3'
+import { z } from 'zod'
 import { getActorProfile } from '../../utils/admin'
 import { urlSlugify } from '~/utils/slug'
-import {
-  canManageAssignment,
-} from '~/utils/permissions'
+import { canManageAssignment } from '~/utils/permissions'
+import { keysetFieldsSchema } from '~/utils/schemas/keyset'
+
+const bodySchema = z
+  .object({
+    keyset: keysetFieldsSchema
+      .extend({
+        name: z.string().optional(),
+        profile_id: z.string().optional(),
+      })
+      .partial()
+      .optional(),
+  })
+  .refine(
+    (data) => !!data.keyset?.name?.trim() && !!data.keyset?.profile_id?.trim(),
+    'Missing keyset name or profile',
+  )
 
 export default defineEventHandler(async (event) => {
   const { client, user, profile } = await getActorProfile(event)
 
-  const body = await readBody(event)
+  const body = await validatedBody(event, bodySchema)
   // The database builds profile_keyset_id from profile_id and slug.
-  const keysetInput = pickTableFields('keysets', body?.keyset || {}, [
+  const keysetInput = pickTableFields('keysets', body.keyset || {}, [
     'profile_keyset_id',
   ])
-
-  if (!keysetInput.name || !keysetInput.profile_id) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Missing keyset name or profile',
-    })
-  }
 
   const slug = urlSlugify(String(keysetInput.name))
 

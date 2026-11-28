@@ -1,4 +1,4 @@
-import { createError, defineEventHandler, readBody } from 'h3'
+import { createError, defineEventHandler } from 'h3'
 import { serverSupabaseClient, serverSupabaseUser } from '#supabase/server'
 import { createSuggestionSchema } from '~/utils/schemas/suggestion'
 import {
@@ -20,17 +20,9 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
   }
 
-  const result = createSuggestionSchema.safeParse(await readBody(event))
-
-  if (!result.success) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: result.error.issues[0]?.message || 'Invalid suggestion',
-    })
-  }
-
-  const { entity_type, entity_id, reason } = result.data
-  const changes = parseSuggestionChanges(entity_type, result.data.changes)
+  const { entity_type, entity_id, reason, changes: rawChanges } =
+    await validatedBody(event, createSuggestionSchema)
+  const changes = parseSuggestionChanges(entity_type, rawChanges)
 
   const client = await serverSupabaseClient(event)
   const { data, error } = await suggestionsTable(client)

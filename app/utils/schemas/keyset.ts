@@ -12,6 +12,26 @@ export const isoDateSchema = z
   .nullish()
   .or(z.string().min(0).max(0))
 
+const optionalDateSchema = z.string().nullish().or(z.string().min(0).max(0))
+
+export const keysetFieldsSchema = z.object({
+  name: z.string().min(1),
+  designer: optionalTextSchema,
+  sculpt: optionalTextSchema,
+  profile_id: z.string().min(1, 'Invalid keyset profile'),
+  slug: optionalTextSchema,
+  url: optionalUrlSchema,
+  img: optionalUrlSchema,
+  status: z.enum(KEYSET_STATUSES).optional(),
+  review_status: z.enum(Constants.public.Enums.review_status).nullish(),
+  order_graph: optionalUrlSchema,
+  order_history: optionalUrlSchema,
+  description: optionalTextSchema,
+  ic_date: optionalDateSchema,
+  start_date: optionalDateSchema,
+  end_date: optionalDateSchema,
+})
+
 export const createKeysetSchema = (manufacturers?: any, options: any = {}) => {
   let profileSchema = z
     .string()
@@ -28,19 +48,9 @@ export const createKeysetSchema = (manufacturers?: any, options: any = {}) => {
     )
   }
 
-  return z.object({
-    name: z.string().min(1),
-    designer: optionalTextSchema,
-    sculpt: optionalTextSchema,
-    profile_id: profileSchema,
-    url: optionalUrlSchema,
-    img: optionalUrlSchema,
-    status: z.enum(KEYSET_STATUSES).optional(),
-    review_status: z.enum(Constants.public.Enums.review_status).nullish(),
-    order_graph: optionalUrlSchema,
-    order_history: optionalUrlSchema,
-    description: optionalTextSchema,
-  })
+  return keysetFieldsSchema
+    .omit({ ic_date: true, start_date: true, end_date: true })
+    .extend({ profile_id: profileSchema })
 }
 
 export const keysetKitSchema = z.object({

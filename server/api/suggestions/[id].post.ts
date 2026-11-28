@@ -1,4 +1,4 @@
-import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
+import { createError, defineEventHandler } from 'h3'
 import { z } from 'zod'
 import { getActorProfile } from '../../utils/admin'
 import {
@@ -8,7 +8,7 @@ import {
   suggestionError,
   suggestionsTable,
 } from '../../utils/edit-suggestions'
-import { reviewNoteSchema } from '~/utils/schemas/common'
+import { numericIdParamSchema, reviewNoteSchema } from '~/utils/schemas/common'
 import { suggestionReasonSchema } from '~/utils/schemas/suggestion'
 import { canManageAssignment } from '~/utils/permissions'
 
@@ -17,6 +17,10 @@ const bodySchema = z.object({
   changes: z.record(z.string(), z.unknown()).optional(),
   reason: suggestionReasonSchema,
   note: z.unknown().optional(),
+})
+
+const rejectNoteBodySchema = z.object({
+  note: reviewNoteSchema,
 })
 
 /**
@@ -28,22 +32,19 @@ const bodySchema = z.object({
  */
 export default defineEventHandler(async (event) => {
   const { client, user, profile } = await getActorProfile(event)
-  const suggestion = await getSuggestion(client, getRouterParam(event, 'id'))
+  const { id } = await validatedParams(event, numericIdParamSchema, {
+    statusMessage: 'Invalid suggestion id',
+  })
+  const suggestion = await getSuggestion(client, id)
 
-  const body = bodySchema.safeParse(await readBody(event))
-
-  if (!body.success) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: body.error.issues[0]?.message || 'Invalid request',
-    })
-  }
-
-  const { action, reason } = body.data
+  const { action, reason, changes: rawChanges } = await validatedBody(
+    event,
+    bodySchema,
+  )
   const changes =
-    body.data.changes === undefined
+    rawChanges === undefined
       ? undefined
-      : parseSuggestionChanges(suggestion.entity_type, body.data.changes)
+      : parseSuggestionChanges(suggestion.entity_type, rawChanges)
 
   if (action) {
     if (!canManageAssignment(profile, suggestion.scope)) {
@@ -61,17 +62,10 @@ export default defineEventHandler(async (event) => {
 
       if (error) throw suggestionError(error)
     } else {
-      const note = reviewNoteSchema.safeParse(body.data.note)
-
-      if (!note.success) {
-        throw createError({
-          statusCode: 400,
-          statusMessage: note.error.issues[0]?.message,
-        })
-      }
+      const { note } = await validatedBody(event, rejectNoteBodySchema)
 
       const { data, error } = await suggestionsTable(client)
-        .update({ review_status: 'Rejected', review_note: note.data })
+        .update({ review_status: 'Rejected', review_note: note })
         .eq('id', suggestion.id)
         .select('id')
 

@@ -1,10 +1,16 @@
-import { createError, defineEventHandler, getQuery } from 'h3'
+import { createError, defineEventHandler } from 'h3'
+import { z } from 'zod'
 import { serverSupabaseClient, serverSupabaseUser } from '#supabase/server'
-import { isSuggestionEntityType } from '~/utils/suggestions'
+import { SUGGESTION_ENTITY_TYPES } from '~/utils/suggestions'
 import {
   SUGGESTION_COLUMNS,
   suggestionsTable,
 } from '../../utils/edit-suggestions'
+
+const querySchema = z.object({
+  entity_type: z.enum(SUGGESTION_ENTITY_TYPES),
+  entity_id: z.coerce.number().int().positive(),
+})
 
 /**
  * The caller's pending suggestion for a record, if any, so the Suggest Edit
@@ -17,18 +23,15 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
   }
 
-  const query = getQuery(event)
-  const entityId = Number(query.entity_id)
-
-  if (!isSuggestionEntityType(query.entity_type) || !(entityId > 0)) {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid record' })
-  }
+  const { entity_type, entity_id } = await validatedQuery(event, querySchema, {
+    statusMessage: 'Invalid record',
+  })
 
   const client = await serverSupabaseClient(event)
   const { data, error } = await suggestionsTable(client)
     .select(SUGGESTION_COLUMNS)
-    .eq('entity_type', query.entity_type)
-    .eq('entity_id', entityId)
+    .eq('entity_type', entity_type)
+    .eq('entity_id', entity_id)
     .eq('submitted_by', user.sub)
     .eq('review_status', 'Pending')
     .maybeSingle()

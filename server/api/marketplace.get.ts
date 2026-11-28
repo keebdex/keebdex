@@ -1,8 +1,17 @@
 import { serverSupabaseClient, serverSupabaseUser } from '#supabase/server'
 import { groupBy } from 'es-toolkit'
+import { z } from 'zod'
+import { createPaginationQuerySchema } from '~/utils/schemas/common'
 
 const MAX_PAGE_SIZE = 50
-const INTENTS = ['want', 'sell']
+const INTENTS = ['want', 'sell'] as const
+
+const querySchema = createPaginationQuerySchema({
+  defaultSize: 20,
+  maxSize: MAX_PAGE_SIZE,
+}).extend({
+  intent: z.enum(['want', 'sell', 'all']).or(z.literal('')).optional(),
+})
 
 /**
  * Published Wishlist / For Sale or Trade artisan collections that list at
@@ -14,11 +23,14 @@ const INTENTS = ['want', 'sell']
 export default defineEventHandler(async (event) => {
   const user = await serverSupabaseUser(event).catch(() => null)
   const client = await serverSupabaseClient(event)
-  const { page, size, intent } = getQuery(event)
-  const intents = INTENTS.includes(String(intent)) ? [String(intent)] : INTENTS
+  const { page, size: pageSize, intent } = await validatedQuery(
+    event,
+    querySchema,
+  )
+  const intents =
+    intent === 'want' || intent === 'sell' ? [intent] : [...INTENTS]
 
-  const pageSize = Math.min(Math.max(Number(size) || 20, 1), MAX_PAGE_SIZE)
-  const from = (Math.max(Number(page) || 1, 1) - 1) * pageSize
+  const from = (page - 1) * pageSize
   const to = from + pageSize - 1
 
   // The inner join keeps only collections with a listed item, so pages and

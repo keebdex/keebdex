@@ -1,6 +1,7 @@
-import { createError, readBody } from 'h3'
+import { createError } from 'h3'
 import type { H3Event } from 'h3'
 import { omit } from 'es-toolkit'
+import { z } from 'zod'
 import { getActorProfile } from './admin'
 import type { ModeratorProfile } from './admin'
 import {
@@ -396,6 +397,12 @@ export const resubmitRejectedParent = async (
   fail(error)
 }
 
+const deletionNoteBodySchema = z
+  .object({
+    note: z.union([deletionNoteSchema, z.literal(''), z.null()]).optional(),
+  })
+  .optional()
+
 /**
  * Optional reason staff send when deleting someone's submission
  * (`{ note }` in the DELETE body). Ignored for non-staff.
@@ -403,21 +410,12 @@ export const resubmitRejectedParent = async (
 export const readDeletionNote = async (event: H3Event, isStaff: boolean) => {
   if (!isStaff) return undefined
 
-  const body = await readBody(event).catch(() => null)
+  const body = await validatedBody(event, deletionNoteBodySchema)
   const note = body?.note
 
   if (note === undefined || note === null || note === '') return undefined
 
-  const parsed = deletionNoteSchema.safeParse(note)
-
-  if (!parsed.success) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: parsed.error.issues[0]?.message || 'Invalid note',
-    })
-  }
-
-  return parsed.data
+  return note
 }
 
 /**

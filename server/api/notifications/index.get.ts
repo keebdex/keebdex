@@ -1,12 +1,27 @@
+import { z } from 'zod'
+import { booleanFlag } from '~/utils/schemas/common'
+
+const querySchema = z.object({
+  before: z
+    .string()
+    .refine((value) => !value || !Number.isNaN(Date.parse(value)), 'Invalid cursor')
+    .optional(),
+  unread: booleanFlag,
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(NOTIFICATION_PAGE_SIZE)
+    .default(NOTIFICATION_PAGE_SIZE),
+})
+
 // The user's notifications, newest first. `before` (an ISO `created_at`) pages
 // to older ones; `unread=1` keeps unread ones only.
 export default defineEventHandler(async (event) => {
   const { client } = await getNotificationsContext(event)
-  const { before, unread, limit } = getQuery(event)
-
-  const size = Math.min(
-    Math.max(Number(limit) || NOTIFICATION_PAGE_SIZE, 1),
-    NOTIFICATION_PAGE_SIZE,
+  const { before, unread, limit: size } = await validatedQuery(
+    event,
+    querySchema,
   )
 
   let query = client
@@ -16,15 +31,9 @@ export default defineEventHandler(async (event) => {
     .order('id', { ascending: false })
     .limit(size + 1)
 
-  if (typeof before === 'string' && before) {
-    if (Number.isNaN(Date.parse(before))) {
-      throw createError({ statusCode: 400, statusMessage: 'Invalid cursor' })
-    }
+  if (before) query = query.lt('created_at', before)
 
-    query = query.lt('created_at', before)
-  }
-
-  if (unread === '1' || unread === 'true') query = query.is('read_at', null)
+  if (unread) query = query.is('read_at', null)
 
   const [{ data, error }, unreadCount] = await Promise.all([
     query,

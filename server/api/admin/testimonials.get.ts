@@ -1,13 +1,15 @@
-import { createError, defineEventHandler, getQuery } from 'h3'
+import { createError, defineEventHandler } from 'h3'
+import { z } from 'zod'
+import { paginationQuerySchema } from '~/utils/schemas/common'
 import { requireAdminClient } from '../../utils/admin'
+
+const querySchema = paginationQuerySchema.extend({
+  featured: z.enum(['all', 'featured', 'hidden']).default('all'),
+})
 
 export default defineEventHandler(async (event) => {
   const client = await requireAdminClient(event)
-  const query = getQuery(event)
-
-  const page = Math.max(Number(query.page) || 1, 1)
-  const size = Math.min(Math.max(Number(query.size) || 20, 1), 100)
-  const featured = String(query.featured || 'all').trim()
+  const { page, size, featured } = await validatedQuery(event, querySchema)
 
   const from = (page - 1) * size
   const to = from + size - 1

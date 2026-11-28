@@ -1,13 +1,14 @@
-export default defineEventHandler(async (event) => {
-  const { id, brand, keyboard } = getRouterParams(event)
-  const brandKeyboardSlug = `${brand}/${keyboard}`
+import { z } from 'zod'
 
-  if (!id) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Variant ID is required',
-    })
-  }
+const paramsSchema = z.object({
+  brand: z.string().min(1),
+  keyboard: z.string().min(1),
+  id: z.coerce.number().int().positive(),
+})
+
+export default defineEventHandler(async (event) => {
+  const { id, brand, keyboard } = await validatedParams(event, paramsSchema)
+  const brandKeyboardSlug = `${brand}/${keyboard}`
 
   const { client, parent, isOfficial, isStaff } =
     await getChildSubmissionContext(event, 'keyboard', brandKeyboardSlug)
