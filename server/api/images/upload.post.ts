@@ -1,6 +1,4 @@
 import { serverSupabaseClient, serverSupabaseUser } from '#supabase/server'
-import { detectImageType } from '../../utils/image-type'
-import { IMAGE_UPLOAD_FORMATS_ERROR } from '~/utils/image-formats'
 import { isKeebModule } from '~/utils/keeb-modules'
 import type { KeebModule } from '~/utils/keeb-modules'
 import { canManageAssignment } from '~/utils/permissions'
@@ -28,6 +26,78 @@ function resolveUploadLimit(
     >) || {}
 
   return Number(maxSizeMap[category]) || 10
+}
+
+// HEVC-coded HEIF brands. The generic mif1/msf1 are left out: they only say
+// "HEIF container", and AVIF files use them too
+const HEIC_BRANDS = [
+  'heic',
+  'heix',
+  'heim',
+  'heis',
+  'hevc',
+  'hevx',
+  'hevm',
+  'hevs',
+]
+
+const ascii = (bytes: Uint8Array, start: number, end: number) =>
+  String.fromCharCode(...bytes.subarray(start, end))
+
+const startsWith = (bytes: Uint8Array, signature: number[], offset = 0) =>
+  signature.every((value, index) => bytes[offset + index] === value)
+
+// The image's real type from its leading bytes, so the client's MIME type and
+// file name are never trusted. JPEG, PNG, GIF, WebP, and HEIC only: no SVG (it
+// can carry scripts) and no AVIF (Cloudflare Images takes it on Enterprise
+// only). Reads 64 bytes, which covers an `ftyp` box's brands in real files
+async function detectImageType(file: Blob) {
+  const bytes = new Uint8Array(await file.slice(0, 64).arrayBuffer())
+
+  if (startsWith(bytes, [0xff, 0xd8, 0xff])) {
+    return { mime: 'image/jpeg', ext: 'jpg' }
+  }
+
+  if (startsWith(bytes, [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) {
+    return { mime: 'image/png', ext: 'png' }
+  }
+
+  // GIF87a / GIF89a
+  if (
+    startsWith(bytes, [0x47, 0x49, 0x46, 0x38]) &&
+    (bytes[4] === 0x37 || bytes[4] === 0x39) &&
+    bytes[5] === 0x61
+  ) {
+    return { mime: 'image/gif', ext: 'gif' }
+  }
+
+  // RIFF....WEBP
+  if (
+    startsWith(bytes, [0x52, 0x49, 0x46, 0x46]) &&
+    startsWith(bytes, [0x57, 0x45, 0x42, 0x50], 8)
+  ) {
+    return { mime: 'image/webp', ext: 'webp' }
+  }
+
+  // ISO BMFF `ftyp` box: size (0-3), 'ftyp' (4-7), major brand (8-11), minor
+  // version (12-15), then compatible brands of 4 bytes each
+  if (bytes.length >= 16 && ascii(bytes, 4, 8) === 'ftyp') {
+    const size = new DataView(bytes.buffer).getUint32(0)
+    const brands = [ascii(bytes, 8, 12)]
+
+    for (let at = 16; at + 4 <= Math.min(size, bytes.length); at += 4) {
+      brands.push(ascii(bytes, at, at + 4))
+    }
+
+    if (
+      !brands.some((brand) => brand === 'avif' || brand === 'avis') &&
+      brands.some((brand) => HEIC_BRANDS.includes(brand))
+    ) {
+      return { mime: 'image/heic', ext: 'heic' }
+    }
+  }
+
+  return null
 }
 
 function isAuthorizedUploader(
@@ -80,7 +150,7 @@ export default defineEventHandler(async (event) => {
   if (!imageType) {
     throw createError({
       statusCode: 400,
-      statusMessage: IMAGE_UPLOAD_FORMATS_ERROR,
+      statusMessage: 'Only JPEG, PNG, GIF, WebP, or HEIC images are allowed',
     })
   }
 

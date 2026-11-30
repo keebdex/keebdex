@@ -1,8 +1,4 @@
 import type { KeebModule } from '~/utils/keeb-modules'
-import {
-  IMAGE_UPLOAD_FORMATS_ERROR,
-  isAllowedImageFile,
-} from '~/utils/image-formats'
 
 type UploadableFile = File | File[] | null | undefined
 
@@ -19,9 +15,31 @@ export function getMaxUploadSizeMb(category: KeebModule) {
   return Number(maxSizeMap[category]) || 10
 }
 
+// What the server accepts, checked there by the file's bytes (no AVIF, which
+// Cloudflare Images takes on Enterprise only, and no SVG, which can carry
+// scripts). The extensions let the picker show HEIC files whose type the
+// browser does not know
+const IMAGE_UPLOAD_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/gif',
+  'image/webp',
+  'image/heic',
+  'image/heif',
+]
+
+export const IMAGE_UPLOAD_ACCEPT = [
+  ...IMAGE_UPLOAD_TYPES,
+  '.heic',
+  '.heif',
+].join(',')
+
+export const IMAGE_UPLOAD_FORMATS_LABEL = 'JPEG, PNG, GIF, WebP, or HEIC'
+
 function validateImageFile(file: File, category: KeebModule) {
-  if (!isAllowedImageFile(file)) {
-    throw new Error(IMAGE_UPLOAD_FORMATS_ERROR)
+  // An empty type (e.g. HEIC on Windows) is left to the server
+  if (file.type && !IMAGE_UPLOAD_TYPES.includes(file.type)) {
+    throw new Error(`Only ${IMAGE_UPLOAD_FORMATS_LABEL} images are allowed`)
   }
 
   const maxSizeMb = getMaxUploadSizeMb(category)
