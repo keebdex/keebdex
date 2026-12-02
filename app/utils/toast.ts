@@ -250,6 +250,8 @@ export function validationToast(
 interface ErrorToastOptions {
   /** Show the server's `statusMessage` instead of the generic status copy. */
   showOriginalMessage?: boolean
+  /** A sentence added after the description, e.g. what the failure left. */
+  extra?: string
 }
 
 /** Maps a caught error to a toast and logs it for debugging. */
@@ -257,6 +259,17 @@ export function errorToast(
   error: any,
   options: ErrorToastOptions = {},
 ): ToastMessage {
+  const toast = statusToast(error, options)
+
+  return options.extra
+    ? { ...toast, description: `${toast.description} ${options.extra}` }
+    : toast
+}
+
+function statusToast(
+  error: any,
+  options: ErrorToastOptions,
+): ToastMessage & { description: string } {
   const status = error?.status || error?.statusCode || error?.response?.status
   const statusMessage =
     error?.statusMessage ||

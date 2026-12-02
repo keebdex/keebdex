@@ -164,6 +164,17 @@
           <UButton label="Close" @click="approveOpen = false" />
         </div>
 
+        <div v-else-if="underReview" class="space-y-4">
+          <UAlert
+            color="warning"
+            variant="subtle"
+            icon="solar:danger-triangle-line-duotone"
+            title="Keyset Under Review"
+            :description="`Keebdex's ${approveTarget!.match_key} is ${underReview}. Review its submission first, so the keyset and its kits are published together, then approve this thread.`"
+          />
+          <UButton label="Close" @click="approveOpen = false" />
+        </div>
+
         <IngestApproveWizard
           v-else-if="approveTarget"
           :key="approveTarget.id"
@@ -216,4 +227,14 @@ const {
   restoringId,
   restore,
 } = useDiscoveredQueue()
+
+// A matched keyset still Pending or Rejected: approving would publish kits
+// under a hidden keyset, so the server refuses it (409).
+const underReview = computed(() => {
+  const reviewStatus = approveTarget.value?.current?.keyset.review_status
+
+  return reviewStatus && reviewStatus !== 'Approved'
+    ? String(reviewStatus)
+    : null
+})
 </script>

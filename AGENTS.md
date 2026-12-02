@@ -112,7 +112,7 @@ Every toast has a short Title Case title (like HTTP status text: `Not Found`, `S
 - `notificationToast(view)` turns a rendered notification into a toast with a _View_ action.
 - `noticeToast(key)` covers fixed app events that are not record changes; add a key there instead of an inline toast.
 - `validationToast(message, title?)` is for client-side checks and shows the message verbatim; never route validation through `errorToast`.
-- `errorToast(error, { showOriginalMessage })` is for caught errors: it logs and maps by status, and `showOriginalMessage` shows the server `statusMessage` (use it where endpoints return user-facing messages, as the submission flows do).
+- `errorToast(error, { showOriginalMessage })` is for caught errors: it logs and maps by status, and `showOriginalMessage` shows the server `statusMessage` (use it where endpoints return user-facing messages, as the submission flows do); `extra` appends a sentence to the description (e.g. what a failed flow left behind) instead of editing the returned toast.
 - Site-wide news lives in the database as announcements, never as toasts written in code. Add toasts on mount through one `useToast()` instance and never reorder `toasts`; why is in "Toasts and the toaster" in `docs/agents/announcements.md`.
 
 ## Feature Reference

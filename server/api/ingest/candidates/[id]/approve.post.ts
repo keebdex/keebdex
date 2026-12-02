@@ -32,7 +32,8 @@ const fail = (error: { message: string } | null) => {
  * (`{ keyset, kits }`, see `useIngestApproveWizard`):
  *   - no `match_key`: inserts the keyset and its kits Approved, verified by
  *     the caller, with no submitter (like the keysets the syncs add);
- *   - `match_key`: updates that keyset with the changed columns only (never
+ *   - `match_key`: refuses a keyset still Pending or Rejected (409), else
+ *     updates that keyset with the changed columns only (never
  *     its profile; its slug only with its name), updates each kit that names
  *     a listed kit by `id` (approving it too when it was Pending or
  *     Rejected), and inserts the others Approved.
@@ -163,6 +164,24 @@ export default defineEventHandler(async (event) => {
   if (candidate.match_key) {
     if (!canManageAssignment(profile, candidate.match_key)) {
       throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
+    }
+
+    // Approving publishes the kits it touches, so a keyset still under review
+    // (or rejected) would end up hidden with approved kits: its submission is
+    // reviewed first, where the keyset and its kits are moderated together.
+    const { data: target, error: targetError } = await client
+      .from('keysets')
+      .select('review_status')
+      .eq('profile_keyset_id', candidate.match_key)
+      .maybeSingle()
+
+    fail(targetError)
+
+    if (target?.review_status && target.review_status !== 'Approved') {
+      throw createError({
+        statusCode: 409,
+        statusMessage: `${candidate.match_key} is ${target.review_status}; review its submission before approving this keyset.`,
+      })
     }
 
     const changes: Record<string, unknown> = pickTableFields(

@@ -83,9 +83,14 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
 
   const profileId = owner.key
 
+  // A profile `ensureProfile` created, kept here since reloading the lists
+  // afterwards may fail and a retry must still find it.
+  const createdProfile = ref<Record<string, string>>({})
+
   // Profiles a keyset may name: the existing ones, the caller's own
   // proposals, and the one being proposed.
   const manufacturers = computed<Record<string, string>>(() => ({
+    ...createdProfile.value,
     ...profileNames.value,
     ...Object.fromEntries(
       owner.options.value
@@ -594,6 +599,7 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
     const name = String(owner.draft.value.name || '').trim()
     const id = await owner.ensure()
 
+    createdProfile.value = { [id]: name || id }
     profile.value = { id }
     owner.ownerMode.value = 'existing'
     await Promise.all([refreshProfiles(), owner.refresh()]).catch(() => {})

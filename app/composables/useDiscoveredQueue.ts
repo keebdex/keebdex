@@ -187,14 +187,13 @@ export const useDiscoveredQueue = () => {
       )
       await reviewed()
     } catch (e) {
-      const error = errorToast(e, { showOriginalMessage: true })
       toast.add(
-        createdProfile
-          ? {
-              ...error,
-              description: `${error.description} Profile "${createdProfile}" was added and stays; the next attempt picks it under Choose Existing.`,
-            }
-          : error,
+        errorToast(e, {
+          showOriginalMessage: true,
+          extra: createdProfile
+            ? `Profile "${createdProfile}" was added and stays; the next attempt picks it under Choose Existing.`
+            : undefined,
+        }),
       )
     } finally {
       approving.value = false
