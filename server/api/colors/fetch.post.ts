@@ -1,10 +1,12 @@
+import { z } from 'zod'
+import { Constants } from '~/types/database.types'
 import { canManageAll } from '~/utils/permissions'
 import { normalizeRalCode, parsePantoneCode } from '~/utils/color'
 
-type FetchColorBody = {
-  system?: string
-  code?: string
-}
+const bodySchema = z.object({
+  system: z.enum(Constants.public.Enums.keyset_color_matching_system),
+  code: z.string().trim().min(1),
+})
 
 /**
  * What a lookup fills in. RAL pages state the hex; Pantone keeps it behind
@@ -172,14 +174,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
   }
 
-  const { system, code } = (await readBody(event)) as FetchColorBody
-
-  if (!system || !code) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'System and code are required',
-    })
-  }
+  const { system, code } = await validatedBody(event, bodySchema)
 
   switch (system.toUpperCase()) {
     case 'RAL':

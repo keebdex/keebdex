@@ -1,9 +1,28 @@
 import { serverSupabaseClient } from '#supabase/server'
+import { z } from 'zod'
 import { PUBLISHED_FILTER, omitSensitive } from '../../../../utils'
 
+const querySchema = z
+  .object({
+    sort: z.enum(['asc', 'desc']).optional(),
+    order_by: z.enum(['name', 'order']).optional(),
+    from: z.coerce.number().int().min(0).optional(),
+    to: z.coerce.number().int().min(0).optional(),
+    cid: z.string().optional(),
+  })
+  .refine(
+    (data) => (data.from === undefined) === (data.to === undefined),
+    'from and to must both be provided',
+  )
+  .refine(
+    (data) =>
+      data.from === undefined || data.to === undefined || data.to >= data.from,
+    'to must be greater than or equal to from',
+  )
+
 export default defineEventHandler(async (event) => {
-  const { maker: makerId, sculpt: sculptId } = event.context.params || {}
-  const query: Record<string, any> = getQuery(event)
+  const { maker: makerId, sculpt: sculptId } = getRouterParams(event)
+  const query = await validatedQuery(event, querySchema)
   const ascending = query.sort === 'asc'
 
   const client = await serverSupabaseClient(event)

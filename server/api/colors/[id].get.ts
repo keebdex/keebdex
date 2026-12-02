@@ -1,16 +1,20 @@
 import { serverSupabaseClient } from '#supabase/server'
 import { sortBy } from 'es-toolkit/compat'
+import { z } from 'zod'
 import { PUBLISHED_FILTER } from '../../utils'
+
+const paramsSchema = z.object({
+  id: z.coerce.number().int().min(1).max(32767),
+})
 
 // One color and the published keysets that use it (the Colors page drawer)
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
-  const id = Number(event.context.params?.id)
-
   // `colors.id` is a smallint: a larger id is no color, not a database error
-  if (!Number.isInteger(id) || id < 1 || id > 32767) {
-    throw createError({ statusCode: 404, statusMessage: 'Color not found.' })
-  }
+  const { id } = await validatedParams(event, paramsSchema, {
+    statusCode: 404,
+    statusMessage: 'Color not found.',
+  })
 
   // Keysets under review stay in the review queue, as on the catalog pages
   const { data, error } = await client

@@ -45,3 +45,40 @@ export const deletionNoteSchema = noteSchema(
 export const resolutionNoteSchema = noteSchema(
   'Add a comment for the person who sent this feedback.',
 )
+
+export const createPaginationQuerySchema = ({
+  defaultSize = 20,
+  maxSize = 100,
+}: {
+  defaultSize?: number
+  maxSize?: number
+} = {}) =>
+  z.object({
+    page: z.coerce.number().int().min(1).default(1),
+    size: z.coerce.number().int().min(1).max(maxSize).default(defaultSize),
+  })
+
+export const paginationQuerySchema = createPaginationQuerySchema()
+
+export const uuidParamSchema = z.object({
+  id: z.uuid(),
+})
+
+export const numericIdParamSchema = z.object({
+  id: z.coerce.number().int().positive(),
+})
+
+export const optionalSlugSchema = z
+  .string()
+  .regex(
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+    'Use lowercase letters, numbers, and hyphens only',
+  )
+  .nullish()
+  .or(z.string().min(0).max(0))
+
+/** Query flag accepting `'1'`, `'true'`, `'0'`, `'false'`, or omitted. */
+export const booleanFlag = z
+  .enum(['1', 'true', '0', 'false'])
+  .optional()
+  .transform((value) => value === '1' || value === 'true')

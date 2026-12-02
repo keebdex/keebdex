@@ -1,7 +1,22 @@
 import { crc32 } from 'crc'
 import slugify from 'slugify'
+import { z } from 'zod'
+import { colorwaySchema } from '~/utils/schemas/artisan'
 
 const selfMakers = ['alpha-keycaps', 'gooey-keys']
+
+const emptyToNull = (value: unknown) => (value === '' ? null : value)
+const nullableNumber = z.preprocess(emptyToNull, z.coerce.number().nullish())
+
+const bodySchema = colorwaySchema.partial().extend({
+  id: z.coerce.number().int().positive().optional(),
+  qty: nullableNumber,
+  order: nullableNumber,
+  price: nullableNumber,
+  colorway_id: z.string().nullish(),
+  action: z.enum(['update', 'approve', 'reject']).nullish(),
+  note: z.unknown().optional(),
+})
 
 export default defineEventHandler(async (event) => {
   const { maker, sculpt } = getRouterParams(event)
@@ -9,7 +24,7 @@ export default defineEventHandler(async (event) => {
 
   const { client, user, isStaff, attribute } =
     await getChildSubmissionContext(event, 'artisan', makerSculptId)
-  const body = await readBody(event)
+  const body = await validatedBody(event, bodySchema)
   // Staff reviewing a colorway can approve/reject it while saving.
   const moderation = getModerationOverride(
     body?.action,
@@ -82,8 +97,8 @@ export default defineEventHandler(async (event) => {
     result = data
   }
 
-  if (moderation) {
-    await cascadeSculptReview(client, maker, sculpt, body.action, user.sub)
+  if (moderation && body.action) {
+    await cascadeSculptReview(client, maker!, sculpt!, body.action as 'approve' | 'reject', user.sub)
   }
 
   return result

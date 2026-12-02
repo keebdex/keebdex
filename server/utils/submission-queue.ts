@@ -1,24 +1,19 @@
-import { createError, getQuery } from 'h3'
+import { createError } from 'h3'
 import type { H3Event } from 'h3'
+import { z } from 'zod'
 import { getActorProfile } from './admin'
-import { getAssignmentScope, isReviewStatus } from './child-submissions'
+import { REVIEW_STATUSES, getAssignmentScope } from './child-submissions'
 import type { ReviewStatus } from './child-submissions'
 import { omitSensitive } from './index'
 import { canManageAnyAssignment } from '~/utils/permissions'
+import { paginationQuerySchema } from '~/utils/schemas/common'
 
-/**
- * Parents are listed through their children by filtering on a status that
- * ends up inside a PostgREST `or()` expression, so it must be whitelisted.
- */
-export const parseReviewStatus = (value: unknown) => {
-  const status = String(value || 'Pending').trim()
-
-  if (!isReviewStatus(status)) {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid status' })
-  }
-
-  return status
-}
+const reviewQueueQuerySchema = paginationQuerySchema.extend({
+  status: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.enum(REVIEW_STATUSES).default('Pending'),
+  ),
+})
 
 /**
  * Builds a PostgREST `column.in.(...)` condition with quoted values.
@@ -36,16 +31,18 @@ export const getReviewQueueContext = async (event: H3Event) => {
   const { client, user, profile } = await getActorProfile(event)
   const isModerator = canManageAnyAssignment(profile)
 
-  const query = getQuery(event)
-  const page = Math.max(Number(query.page) || 1, 1)
-  const size = Math.min(Math.max(Number(query.size) || 20, 1), 100)
+  const { page, size, status } = await validatedQuery(
+    event,
+    reviewQueueQuerySchema,
+    { statusMessage: 'Invalid status' },
+  )
 
   return {
     client,
     user,
     isModerator,
     scope: isModerator ? getAssignmentScope(profile) : null,
-    status: parseReviewStatus(query.status),
+    status,
     page,
     size,
     from: (page - 1) * size,

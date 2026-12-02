@@ -1,4 +1,5 @@
-import { createError, defineEventHandler, getQuery } from 'h3'
+import { createError, defineEventHandler } from 'h3'
+import { z } from 'zod'
 import {
   REVISION_LIST_COLUMNS,
   requireRevisionStaff,
@@ -8,12 +9,14 @@ import {
 } from '../../utils/revisions'
 import {
   APP_REVISION_SOURCES,
+  REVISION_SOURCE_GROUPS,
   isRevisionSourceGroup,
   revisionGroupKey,
 } from '~/utils/revisions'
 import type { RevisionGrouping } from '~/utils/revisions'
-import { isSuggestionEntityType } from '~/utils/suggestions'
-import { isKeebModule } from '~/utils/keeb-modules'
+import { SUGGESTION_ENTITY_TYPES } from '~/utils/suggestions'
+import { KEEB_MODULES } from '~/utils/keeb-modules'
+import { booleanFlag } from '~/utils/schemas/common'
 
 const MAX_GROUPS = 50
 const appSources = Object.values(APP_REVISION_SOURCES).flat()
@@ -21,6 +24,28 @@ const appSources = Object.values(APP_REVISION_SOURCES).flat()
 // a huge sync run cannot make one page read the whole table.
 const BATCH_SIZE = 200
 const MAX_BATCHES = 10
+
+const querySchema = z
+  .object({
+    domain: z.enum(KEEB_MODULES).optional(),
+    parent_key: z.string().min(1).optional(),
+    entity_type: z.enum(SUGGESTION_ENTITY_TYPES).optional(),
+    entity_id: z.coerce.number().int().positive().optional(),
+    run_id: z.string().min(1).max(100).optional(),
+    source: z.enum(REVISION_SOURCE_GROUPS).optional(),
+    hide_syncs: booleanFlag,
+    before: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.coerce.number().int().positive().optional(),
+    ),
+    groups: z.coerce.number().int().min(1).max(MAX_GROUPS).default(20),
+  })
+  .refine((data) => !data.parent_key || !!data.domain, 'Invalid parent key')
+  .refine(
+    (data) =>
+      (data.entity_type === undefined) === (data.entity_id === undefined),
+    'Invalid record',
+  )
 
 /**
  * Revisions, newest first, without their snapshots or changes, paged by
@@ -43,58 +68,14 @@ export default defineEventHandler(async (event) => {
     domain,
     parent_key,
     entity_type,
-    entity_id,
+    entity_id: recordId,
     run_id,
     source,
     hide_syncs,
-    before,
-    groups,
-  } = getQuery(event)
+    before: cursor,
+    groups: size,
+  } = await validatedQuery(event, querySchema)
 
-  if (domain !== undefined && !isKeebModule(domain)) {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid domain' })
-  }
-
-  if (
-    parent_key !== undefined &&
-    (typeof parent_key !== 'string' || !parent_key || !domain)
-  ) {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid parent key' })
-  }
-
-  if (source !== undefined && !isRevisionSourceGroup(source)) {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid source' })
-  }
-
-  if (
-    run_id !== undefined &&
-    (typeof run_id !== 'string' || !run_id || run_id.length > 100)
-  ) {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid run' })
-  }
-
-  const recordId = Number(entity_id)
-
-  if (
-    (entity_type !== undefined || entity_id !== undefined) &&
-    (!isSuggestionEntityType(entity_type) ||
-      !Number.isInteger(recordId) ||
-      recordId <= 0)
-  ) {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid record' })
-  }
-
-  let cursor: number | undefined
-
-  if (before !== undefined && before !== '') {
-    cursor = Number(before)
-
-    if (!Number.isInteger(cursor) || cursor <= 0) {
-      throw createError({ statusCode: 400, statusMessage: 'Invalid cursor' })
-    }
-  }
-
-  const size = Math.min(Math.max(Number(groups) || 20, 1), MAX_GROUPS)
   const grouping: RevisionGrouping = parent_key ? 'revision' : 'page'
 
   const batch = (below?: number) => {
@@ -107,7 +88,7 @@ export default defineEventHandler(async (event) => {
     if (parent_key) query = query.eq('parent_key', parent_key)
     if (run_id) query = query.eq('run_id', run_id)
 
-    if (entity_type !== undefined) {
+    if (entity_type !== undefined && recordId !== undefined) {
       query = query.eq('entity_type', entity_type).eq('entity_id', recordId)
     }
 
@@ -117,7 +98,7 @@ export default defineEventHandler(async (event) => {
       query = query.not('source', 'in', `(${appSources.join(',')})`)
     } else if (isRevisionSourceGroup(source)) {
       query = query.in('source', APP_REVISION_SOURCES[source])
-    } else if (hide_syncs === '1' || hide_syncs === 'true') {
+    } else if (hide_syncs) {
       query = query.in('source', appSources)
     }
 
