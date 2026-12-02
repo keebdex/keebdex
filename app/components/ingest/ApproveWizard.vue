@@ -147,7 +147,16 @@
               </UFormField>
 
               <UAlert
-                v-if="wizard.isListed(item)"
+                v-if="wizard.duplicateMessage(index)"
+                color="error"
+                variant="subtle"
+                icon="solar:danger-triangle-line-duotone"
+                title="Duplicate Kit"
+                :description="wizard.duplicateMessage(index)"
+              />
+
+              <UAlert
+                v-else-if="wizard.isListed(item)"
                 color="info"
                 variant="subtle"
                 icon="solar:info-circle-line-duotone"

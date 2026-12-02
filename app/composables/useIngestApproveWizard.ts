@@ -249,15 +249,31 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
         .filter(([, value]) => value !== undefined),
     )
 
-  // Pending and Rejected kits are offered in the select, but approving one
-  // publishes it, so a thread kit never picks one on its own.
+  // Approving a Pending or Rejected kit publishes it (Review shows it).
   const isPublished = (kit: Record<string, any>) =>
     !kit.review_status || kit.review_status === 'Approved'
 
-  // A thread kit updates the one published listed kit of its category not
-  // yet taken; with several (or none) staff pick it, else it is added.
+  // A thread kit updates the listed kit with its `kit_id` and name, which is
+  // unique in a keyset (`kitIdentity`), whatever its review status: staff
+  // check it here before approving. These exact matches go first, so a
+  // category match cannot take a kit another thread kit names.
   const taken = new Set<number>()
-  const listedMatch = (kit: Record<string, any>) => {
+  const exact = candidate.payload.kits.map((kit) => {
+    const identity = kitIdentity(kit)
+    const listed = identity
+      ? Object.values(listedKits).find(
+          (row) => !taken.has(row.id) && kitIdentity(row) === identity,
+        )
+      : undefined
+
+    if (listed) taken.add(listed.id)
+
+    return listed
+  })
+
+  // Otherwise it updates the one published listed kit of its category not
+  // yet taken; with several (or none) staff pick it, else it is added.
+  const categoryMatch = (kit: Record<string, any>) => {
     const options = Object.values(listedKits).filter(
       (listed) =>
         isPublished(listed) &&
@@ -269,8 +285,8 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
     return options.length === 1 ? options[0] : undefined
   }
 
-  kits.value = candidate.payload.kits.map((kit) => {
-    const listed = listedMatch(kit)
+  kits.value = candidate.payload.kits.map((kit, index) => {
+    const listed = exact[index] || categoryMatch(kit)
 
     if (listed) taken.add(listed.id)
 
@@ -311,6 +327,39 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
 
     kits.value[index] = { ...item, ...fields, id: listed ? id : null }
   }
+
+  const kitLabel = (kit: Record<string, any>) =>
+    kit.name || categoryName(kit.kit_id) || kit.kit_id || 'This kit'
+
+  // Why a card would leave the keyset with two kits of one `kitIdentity`,
+  // checked against what approving leaves: the listed kits no card updates,
+  // and every card. Shown on the card as soon as it happens; the Kits step
+  // refuses to go on while one is left.
+  const duplicateMessages = computed(() => {
+    const targets = new Set(kits.value.map((kit) => kit.id).filter(Boolean))
+    const kept = Object.values(listedKits).filter(
+      (listed) => !targets.has(listed.id),
+    )
+    const identities = kits.value.map(kitIdentity)
+
+    return kits.value.map((kit, index) => {
+      const identity = identities[index]
+
+      if (!identity) return undefined
+
+      if (kept.some((listed) => kitIdentity(listed) === identity)) {
+        return `${kitLabel(kit)} is already on Keebdex: pick it in Keebdex Kit to update it, or remove this card.`
+      }
+
+      if (identities.some((other, i) => i !== index && other === identity)) {
+        return `Another card is also ${kitLabel(kit)}: give one of them a different kit or name, or remove it.`
+      }
+
+      return undefined
+    })
+  })
+
+  const duplicateMessage = (index: number) => duplicateMessages.value[index]
 
   if (!matched && !kits.value.length) {
     kits.value = [createKit({ kit_id: 'base', img: extracted.img || '' })]
@@ -368,13 +417,8 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
         return fail('Pick the kit of every card.')
       }
 
-      // Kits of one category differ by name ("Black Base", "Beige Base").
-      const names = kits.value.map(
-        (kit) => `${kit.kit_id}:${String(kit.name || '').toLowerCase()}`,
-      )
-      if (new Set(names).size !== names.length) {
-        return fail('Each kit can be added only once.')
-      }
+      const duplicate = duplicateMessages.value.find(Boolean)
+      if (duplicate) return fail(duplicate)
 
       const targets = kits.value.map((kit) => kit.id).filter(Boolean)
       if (new Set(targets).size !== targets.length) {
@@ -582,6 +626,7 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
     listedKitItems,
     kitTarget,
     setKitTarget,
+    duplicateMessage,
     addKit,
     removeKit,
     sections,

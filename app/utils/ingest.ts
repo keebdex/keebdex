@@ -174,6 +174,22 @@ export const KIT_INSERT_COLUMNS = [
 ]
 
 /**
+ * In one keyset, a `kit_id` and name pair belongs to one kit only ("Base"
+ * and "TKL Base" may both be `base`, two unnamed Bases may not). Names
+ * compare case-insensitively and a blank name counts as null. Older kits
+ * without a `kit_id` have no identity.
+ */
+export const kitIdentity = (kit: {
+  kit_id?: string | null
+  name?: string | null
+}) =>
+  kit.kit_id
+    ? `${kit.kit_id}:${String(kit.name ?? '')
+        .trim()
+        .toLowerCase()}`
+    : null
+
+/**
  * Kits as Keebdex names them: a kit keeps `name` null unless it has a name of
  * its own ("TKL Base"), so a name that only repeats its category's ("Base")
  * is dropped.

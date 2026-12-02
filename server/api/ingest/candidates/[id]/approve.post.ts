@@ -6,6 +6,7 @@ import {
   candidatesTable,
   getCandidate,
 } from '../../../../utils/ingest'
+import { kitIdentity } from '~/utils/ingest'
 import { urlSlugify } from '~/utils/slug'
 import {
   canManageAll,
@@ -109,6 +110,46 @@ export default defineEventHandler(async (event) => {
       ...MODERATION_FIELDS,
     ]),
   )
+
+  // In one keyset a `kit_id` and name pair belongs to one kit
+  // (`kitIdentity`), so check what approving leaves before writing anything:
+  // the matched keyset's kits this request does not update, and every kit
+  // sent (a stale wizard may not know a kit added since).
+  const { data: listedKits, error: listedError } = candidate.match_key
+    ? await client
+        .from('keyset_kits')
+        .select('id, kit_id, name')
+        .eq('profile_keyset_id', candidate.match_key)
+    : { data: [], error: null }
+
+  fail(listedError)
+
+  const updated = new Set(
+    kits.map((kit: Record<string, unknown>) => kit.id).filter(Boolean),
+  )
+  const seen = new Set<string>()
+  const finalKits = [
+    ...(listedKits || []).filter((kit) => !updated.has(kit.id)),
+    ...kits.map((kit: Record<string, unknown>) => ({
+      ...(listedKits || []).find((listed) => listed.id === kit.id),
+      ...kit,
+    })),
+  ] as { kit_id?: string | null; name?: string | null }[]
+
+  for (const kit of finalKits) {
+    const identity = kitIdentity(kit)
+
+    if (!identity) continue
+
+    if (seen.has(identity)) {
+      throw createError({
+        statusCode: 409,
+        statusMessage: `This keyset would list ${kit.name || kit.kit_id} twice; reload, then pick the listed kit to update it or remove the card.`,
+      })
+    }
+
+    seen.add(identity)
+  }
 
   const verified = {
     review_status: 'Approved' as const,
