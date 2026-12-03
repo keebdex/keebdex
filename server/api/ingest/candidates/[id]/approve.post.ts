@@ -180,7 +180,10 @@ export default defineEventHandler(async (event) => {
     if (target?.review_status && target.review_status !== 'Approved') {
       throw createError({
         statusCode: 409,
-        statusMessage: `${candidate.match_key} is ${target.review_status}; review its submission before approving this keyset.`,
+        statusMessage:
+          target.review_status === 'Rejected'
+            ? `${candidate.match_key} was rejected; dismiss this thread, or set the keyset's Review Status on its page first.`
+            : `${candidate.match_key} is ${target.review_status}; review its submission before approving this keyset.`,
       })
     }
 

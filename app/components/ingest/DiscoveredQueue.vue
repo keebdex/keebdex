@@ -169,10 +169,26 @@
             color="warning"
             variant="subtle"
             icon="solar:danger-triangle-line-duotone"
-            title="Keyset Under Review"
-            :description="`Keebdex's ${approveTarget!.match_key} is ${underReview}. Review its submission first, so the keyset and its kits are published together, then approve this thread.`"
+            :title="
+              underReview === 'Rejected' ? 'Keyset Rejected' : 'Keyset Under Review'
+            "
+            :description="
+              underReview === 'Rejected'
+                ? `Keebdex rejected ${approveTarget!.match_key}, so approving this thread would publish kits under a hidden keyset. Dismiss the thread, or set the keyset's Review Status on its page first if it should be published.`
+                : `Keebdex's ${approveTarget!.match_key} is ${underReview}. Review its submission first, so the keyset and its kits are published together, then approve this thread.`
+            "
           />
-          <UButton label="Close" @click="approveOpen = false" />
+          <div class="flex flex-wrap gap-2">
+            <UButton label="Close" @click="approveOpen = false" />
+            <UButton
+              v-if="underReview === 'Rejected'"
+              label="Open Keyset"
+              icon="solar:arrow-right-up-linear"
+              :to="`/keyset/${approveTarget!.match_key}`"
+              target="_blank"
+              :ui="{ label: 'block' }"
+            />
+          </div>
         </div>
 
         <IngestApproveWizard
