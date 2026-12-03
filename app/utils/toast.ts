@@ -25,6 +25,7 @@ export interface ToastMessage {
  * - `remove`: take an item out of a collection (the record itself stays)
  * - `move`: move an item to `target`
  * - `approve` / `reject`: moderate a submission
+ * - `dismiss` / `restore`: set aside crawled data, or bring it back to review
  */
 export type SuccessAction =
   | 'add'
@@ -34,6 +35,8 @@ export type SuccessAction =
   | 'move'
   | 'approve'
   | 'reject'
+  | 'dismiss'
+  | 'restore'
 
 const PAST_TENSE: Record<SuccessAction, string> = {
   add: 'added',
@@ -43,6 +46,8 @@ const PAST_TENSE: Record<SuccessAction, string> = {
   move: 'moved',
   approve: 'approved',
   reject: 'rejected',
+  dismiss: 'dismissed',
+  restore: 'restored',
 }
 
 const TARGET_PREPOSITION: Partial<Record<SuccessAction, string>> = {
@@ -245,6 +250,8 @@ export function validationToast(
 interface ErrorToastOptions {
   /** Show the server's `statusMessage` instead of the generic status copy. */
   showOriginalMessage?: boolean
+  /** A sentence added after the description, e.g. what the failure left. */
+  extra?: string
 }
 
 /** Maps a caught error to a toast and logs it for debugging. */
@@ -252,6 +259,17 @@ export function errorToast(
   error: any,
   options: ErrorToastOptions = {},
 ): ToastMessage {
+  const toast = statusToast(error, options)
+
+  return options.extra
+    ? { ...toast, description: `${toast.description} ${options.extra}` }
+    : toast
+}
+
+function statusToast(
+  error: any,
+  options: ErrorToastOptions,
+): ToastMessage & { description: string } {
   const status = error?.status || error?.statusCode || error?.response?.status
   const statusMessage =
     error?.statusMessage ||

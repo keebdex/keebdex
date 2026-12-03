@@ -93,7 +93,7 @@ Production runs on Cloudflare Workers, where CPU time per request is capped (`li
 
 ## Generated Data and Database Types
 
-`app/types/database.types.ts` is generated from the Supabase schema, and `server/utils/table-fields.generated.ts` is generated from those types via `bun run generate:table-fields`. Never hand-edit either file or run that script directly; the `pre*` hooks of `dev`, `build`, and `generate` rerun it from the committed types, which leaves it unchanged. Both files are refreshed outside of your changes once the user applies any related migration against their Supabase project. When a migration adds/changes columns, just describe the expected shape in the migration's comments and leave the generated files untouched.
+`app/types/database.types.ts` is generated from the Supabase schemas `public` and `ingest` by `bun run generate:types` (the Supabase CLI against the production project, then `generate:table-fields`), and `server/utils/table-fields.generated.ts` is generated from those types via `bun run generate:table-fields`. It lists only the `public` tables, since `pickTableFields` writes only there; the `ingest` endpoints write fixed columns. Never hand-edit either file or run either script yourself; the `pre*` hooks of `dev`, `build`, and `generate` rerun `generate:table-fields` from the committed types, which leaves it unchanged. The user runs `generate:types` once they apply any related migration against their Supabase project; a schema the app reads besides these two is added to its `--schema` list. When a migration adds/changes columns, just describe the expected shape in the migration's comments and leave the generated files untouched.
 
 Keep database relationships and table names aligned with the generated `Database` type. Do not silently invent columns, tables, or enum values.
 
@@ -112,7 +112,7 @@ Every toast has a short Title Case title (like HTTP status text: `Not Found`, `S
 - `notificationToast(view)` turns a rendered notification into a toast with a _View_ action.
 - `noticeToast(key)` covers fixed app events that are not record changes; add a key there instead of an inline toast.
 - `validationToast(message, title?)` is for client-side checks and shows the message verbatim; never route validation through `errorToast`.
-- `errorToast(error, { showOriginalMessage })` is for caught errors: it logs and maps by status, and `showOriginalMessage` shows the server `statusMessage` (use it where endpoints return user-facing messages, as the submission flows do).
+- `errorToast(error, { showOriginalMessage })` is for caught errors: it logs and maps by status, and `showOriginalMessage` shows the server `statusMessage` (use it where endpoints return user-facing messages, as the submission flows do); `extra` appends a sentence to the description (e.g. what a failed flow left behind) instead of editing the returned toast.
 - Site-wide news lives in the database as announcements, never as toasts written in code. Add toasts on mount through one `useToast()` instance and never reorder `toasts`; why is in "Toasts and the toaster" in `docs/agents/announcements.md`.
 
 ## Feature Reference
@@ -121,6 +121,7 @@ Read the matching file before working on one of these features; each holds its s
 
 - Community Submission Workflows, including the nested wizards and their direct links: `docs/agents/submissions.md`
 - Edit Suggestions: `docs/agents/edit-suggestions.md`
+- Discovered Keysets (crawled forum keysets, the Discovered tab, its approve wizard, and `/api/ingest`): `docs/agents/discovered-keysets.md`
 - Revision History: `docs/agents/revision-history.md`
 - Notifications: `docs/agents/notifications.md`
 - Announcements and the toaster: `docs/agents/announcements.md`
