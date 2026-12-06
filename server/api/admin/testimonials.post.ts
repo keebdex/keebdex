@@ -1,5 +1,6 @@
 import { createError, defineEventHandler } from 'h3'
 import { requireAdminClient } from '../../utils/admin'
+import { testimonialSchema } from '~/utils/schemas/testimonial'
 
 export default defineEventHandler(async (event) => {
   const client = await requireAdminClient(event)

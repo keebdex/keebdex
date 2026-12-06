@@ -1,9 +1,4 @@
-import { optionalSlugSchema } from '~/utils/schemas/common'
-import { keysetProfileSchema } from '~/utils/schemas/keyset'
-
-const bodySchema = keysetProfileSchema.partial().extend({
-  profile_id: optionalSlugSchema,
-})
+import { keysetProfileBodySchema } from '~/utils/schemas/keyset'
 
 /**
  * Creates or updates a keyset profile (`saveOwnerSubmission`): staff add
@@ -12,7 +7,7 @@ const bodySchema = keysetProfileSchema.partial().extend({
  */
 export default defineEventHandler(async (event) => {
   const profileId = getRouterParam(event, 'profile')!
-  const body = await validatedBody(event, bodySchema)
+  const body = await validatedBody(event, keysetProfileBodySchema)
 
   return omitSensitive(
     await saveOwnerSubmission(

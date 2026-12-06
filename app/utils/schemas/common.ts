@@ -42,9 +42,28 @@ export const deletionNoteSchema = noteSchema(
   'Add a reason for deleting this submission.',
 )
 
+/** The optional `{ note }` body of a staff delete; empty means none. */
+export const deletionNoteBodySchema = z
+  .object({
+    note: z.union([deletionNoteSchema, z.literal(''), z.null()]).optional(),
+  })
+  .nullish()
+
 export const resolutionNoteSchema = noteSchema(
   'Add a comment for the person who sent this feedback.',
 )
+
+/**
+ * An integer query value kept within `[min, max]`: a missing, zero, or
+ * non-numeric value falls back to `fallback`, and an out-of-range one is
+ * clamped, so a hand-edited or stale URL still lists a page.
+ */
+export const clampedInt = (fallback: number, min: number, max: number) =>
+  z.preprocess(
+    (value) =>
+      Math.min(Math.max(Math.trunc(Number(value)) || fallback, min), max),
+    z.number().int(),
+  )
 
 export const createPaginationQuerySchema = ({
   defaultSize = 20,
@@ -54,19 +73,44 @@ export const createPaginationQuerySchema = ({
   maxSize?: number
 } = {}) =>
   z.object({
-    page: z.coerce.number().int().min(1).default(1),
-    size: z.coerce.number().int().min(1).max(maxSize).default(defaultSize),
+    page: clampedInt(1, 1, Number.MAX_SAFE_INTEGER),
+    size: clampedInt(defaultSize, 1, maxSize),
   })
 
 export const paginationQuerySchema = createPaginationQuerySchema()
 
-export const uuidParamSchema = z.object({
-  id: z.uuid(),
-})
+/** A positive integer id, from a route param or a body. */
+export const recordIdSchema = z.coerce.number().int().positive()
 
 export const numericIdParamSchema = z.object({
-  id: z.coerce.number().int().positive(),
+  id: recordIdSchema,
 })
+
+/** Form inputs send `''` for an empty number field. */
+export const emptyToNull = (value: unknown) => (value === '' ? null : value)
+
+/** `schema`, reading an empty input (`''`) as `null`. */
+export const blankAsNull = <T extends z.ZodType>(schema: T) =>
+  z.preprocess(emptyToNull, schema)
+
+export const nullableNumber = blankAsNull(z.coerce.number().nullish())
+
+/**
+ * What staff send with a child save to review it in the same request
+ * (`getModerationOverride`): `action` and the reject `note`.
+ */
+export const moderationFieldsSchema = z.object({
+  action: z.enum(['update', 'approve', 'reject']).nullish(),
+  note: z.unknown().optional(),
+})
+
+/** Drag-and-drop order updates: `[{ id, order }]`. */
+export const orderUpdatesSchema = z.array(
+  z.object({
+    id: z.number().int().positive(),
+    order: z.number().int(),
+  }),
+)
 
 export const optionalSlugSchema = z
   .string()

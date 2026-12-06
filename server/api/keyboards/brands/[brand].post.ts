@@ -1,9 +1,4 @@
-import { z } from 'zod'
-import { brandSchema } from '~/utils/schemas/keyboard'
-
-const bodySchema = brandSchema.partial().extend({
-  invertible_logo: z.boolean().optional(),
-})
+import { brandBodySchema } from '~/utils/schemas/keyboard'
 
 /**
  * Creates or updates a keyboard brand (`saveOwnerSubmission`): staff add
@@ -12,7 +7,7 @@ const bodySchema = brandSchema.partial().extend({
  */
 export default defineEventHandler(async (event) => {
   const slug = getRouterParam(event, 'brand')!
-  const body = await validatedBody(event, bodySchema)
+  const body = await validatedBody(event, brandBodySchema)
 
   return omitSensitive(
     await saveOwnerSubmission(

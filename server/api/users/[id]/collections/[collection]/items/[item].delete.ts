@@ -1,15 +1,9 @@
 import { serverSupabaseClient } from '#supabase/server'
-import { z } from 'zod'
-
-const paramsSchema = z.object({
-  id: z.uuid(),
-  collection: z.uuid(),
-  item: z.coerce.number().int().positive(),
-})
+import { collectionItemParamsSchema } from '~/utils/schemas/collection'
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
-  const { id, item } = await validatedParams(event, paramsSchema)
+  const { id, item } = await validatedParams(event, collectionItemParamsSchema)
 
   const { data, error } = await client
     .from('user_collection_items')

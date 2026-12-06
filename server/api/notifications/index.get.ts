@@ -1,28 +1,27 @@
 import { z } from 'zod'
-import { booleanFlag } from '~/utils/schemas/common'
+import { booleanFlag, clampedInt } from '~/utils/schemas/common'
 
 const querySchema = z.object({
   before: z
     .string()
-    .refine((value) => !value || !Number.isNaN(Date.parse(value)), 'Invalid cursor')
+    .refine(
+      (value) => !value || !Number.isNaN(Date.parse(value)),
+      'Invalid cursor',
+    )
     .optional(),
   unread: booleanFlag,
-  limit: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(NOTIFICATION_PAGE_SIZE)
-    .default(NOTIFICATION_PAGE_SIZE),
+  limit: clampedInt(NOTIFICATION_PAGE_SIZE, 1, NOTIFICATION_PAGE_SIZE),
 })
 
 // The user's notifications, newest first. `before` (an ISO `created_at`) pages
 // to older ones; `unread=1` keeps unread ones only.
 export default defineEventHandler(async (event) => {
   const { client } = await getNotificationsContext(event)
-  const { before, unread, limit: size } = await validatedQuery(
-    event,
-    querySchema,
-  )
+  const {
+    before,
+    unread,
+    limit: size,
+  } = await validatedQuery(event, querySchema)
 
   let query = client
     .from('notifications')

@@ -1,9 +1,7 @@
 import { serverSupabaseClient, serverSupabaseUser } from '#supabase/server'
-import { z } from 'zod'
+import { collectionParamsSchema } from '~/utils/schemas/collection'
 
-const paramsSchema = z.object({
-  collection: z.uuid(),
-})
+const paramsSchema = collectionParamsSchema.pick({ collection: true })
 
 /**
  * A collection with its items. `uid`, `contact`, and each item's `uid` belong

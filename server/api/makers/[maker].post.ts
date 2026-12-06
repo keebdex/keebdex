@@ -1,10 +1,4 @@
-import { z } from 'zod'
-import { makerSchema } from '~/utils/schemas/artisan'
-
-const bodySchema = makerSchema.partial().extend({
-  bio: z.string().nullish().or(z.string().min(0).max(0)),
-  invertible_logo: z.boolean().optional(),
-})
+import { makerBodySchema } from '~/utils/schemas/artisan'
 
 /**
  * Creates or updates a maker (`saveOwnerSubmission`): staff add published
@@ -13,7 +7,7 @@ const bodySchema = makerSchema.partial().extend({
  */
 export default defineEventHandler(async (event) => {
   const makerId = getRouterParam(event, 'maker')!
-  const body = await validatedBody(event, bodySchema)
+  const body = await validatedBody(event, makerBodySchema)
 
   return omitSensitive(
     await saveOwnerSubmission(

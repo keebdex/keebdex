@@ -34,7 +34,6 @@ export const getReviewQueueContext = async (event: H3Event) => {
   const { page, size, status } = await validatedQuery(
     event,
     reviewQueueQuerySchema,
-    { statusMessage: 'Invalid status' },
   )
 
   return {

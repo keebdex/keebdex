@@ -12,17 +12,20 @@ const querySchema = createPaginationQuerySchema({
     status: z.enum(['ic', 'live']).optional(),
   })
   .refine(
-    (data) => data.status === 'ic' || data.status === 'live' || !!data.profile_id,
+    (data) =>
+      data.status === 'ic' || data.status === 'live' || !!data.profile_id,
     'profile_id or status is required',
   )
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
 
-  const { profile_id, page, size: pageSize, status } = await validatedQuery(
-    event,
-    querySchema,
-  )
+  const {
+    profile_id,
+    page,
+    size: pageSize,
+    status,
+  } = await validatedQuery(event, querySchema)
 
   const from = (page - 1) * pageSize
   const to = from + pageSize - 1

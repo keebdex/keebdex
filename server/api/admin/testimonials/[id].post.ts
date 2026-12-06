@@ -1,16 +1,19 @@
 import { createError, defineEventHandler } from 'h3'
 import { numericIdParamSchema } from '~/utils/schemas/common'
 import { requireAdminClient } from '../../../utils/admin'
-
-const bodySchema = testimonialSchema.partial()
+import { testimonialPatchSchema } from '~/utils/schemas/testimonial'
 
 export default defineEventHandler(async (event) => {
   const client = await requireAdminClient(event)
-  const { id: testimonialId } = await validatedParams(event, numericIdParamSchema)
+  const { id: testimonialId } = await validatedParams(
+    event,
+    numericIdParamSchema,
+  )
 
-  const { id, ...body } = pickTableFields(
+  const body = pickTableFields(
     'testimonials',
-    await validatedBody(event, bodySchema),
+    await validatedBody(event, testimonialPatchSchema),
+    ['id'],
   )
 
   const { data, error } = await client

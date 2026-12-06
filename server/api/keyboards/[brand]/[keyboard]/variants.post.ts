@@ -1,25 +1,5 @@
-import { z } from 'zod'
 import { normalizeFields, omitSensitive } from '../../../../utils'
-import { keyboardVariantSchema } from '~/utils/schemas/keyboard'
-
-const emptyToNull = (value: unknown) => (value === '' ? null : value)
-
-const bodySchema = keyboardVariantSchema
-  .extend({
-    id: z.coerce.number().int().positive().optional(),
-    units_produced: z.preprocess(
-      emptyToNull,
-      z.coerce.number().min(0).nullish(),
-    ),
-    release_year: z.preprocess(
-      emptyToNull,
-      z.coerce.number().min(1900).max(2100).nullish(),
-    ),
-    msrp_price: z.preprocess(emptyToNull, z.coerce.number().min(0).nullish()),
-    action: z.enum(['update', 'approve', 'reject']).nullish(),
-    note: z.unknown().optional(),
-  })
-  .partial()
+import { keyboardVariantBodySchema } from '~/utils/schemas/keyboard'
 
 export default defineEventHandler(async (event) => {
   const { brand, keyboard } = getRouterParams(event)
@@ -30,7 +10,7 @@ export default defineEventHandler(async (event) => {
     'keyboard',
     brandKeyboardSlug,
   )
-  const rawBody = await validatedBody(event, bodySchema)
+  const rawBody = await validatedBody(event, keyboardVariantBodySchema)
   const body = pickTableFields('keyboard_variants', rawBody, MODERATION_FIELDS)
   // Staff reviewing a proposal can approve/reject it while saving.
   const moderation = getModerationOverride(

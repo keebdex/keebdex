@@ -1,46 +1,20 @@
 import { serverSupabaseClient } from '#supabase/server'
-import { z } from 'zod'
-
-const paramsSchema = z.object({
-  id: z.uuid(),
-  collection: z.uuid(),
-})
-
-const itemKeys = [
-  'artisan_item_id',
-  'keyset_item_id',
-  'keyboard_item_id',
-] as const
-
-const bodySchema = z
-  .object({
-    uid: z.uuid(),
-    collection_id: z.uuid(),
-    artisan_item_id: z.coerce.number().int().positive().nullish(),
-    keyset_item_id: z.string().min(1).nullish(),
-    keyboard_item_id: z.coerce.number().int().positive().nullish(),
-    asking_price: z.number().nullish(),
-    exchange: z.boolean().optional(),
-    priority: z.boolean().optional(),
-    order: z.number().int().nullish(),
-  })
-  .refine(
-    (data) =>
-      itemKeys.filter((key) => data[key] !== undefined && data[key] !== null)
-        .length === 1,
-    'Collection item reference is required',
-  )
+import {
+  COLLECTION_ITEM_KEYS,
+  collectionItemBodySchema,
+  collectionParamsSchema,
+} from '~/utils/schemas/collection'
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
-  await validatedParams(event, paramsSchema)
+  await validatedParams(event, collectionParamsSchema)
 
   const body = pickTableFields(
     'user_collection_items',
-    await validatedBody(event, bodySchema),
+    await validatedBody(event, collectionItemBodySchema),
   )
 
-  const selectedItemKey = itemKeys.find(
+  const selectedItemKey = COLLECTION_ITEM_KEYS.find(
     (key) => body?.[key] !== undefined && body?.[key] !== null,
   )!
 

@@ -1,8 +1,9 @@
 import { createError, defineEventHandler } from 'h3'
 import { z } from 'zod'
 import { Constants } from '~/types/database.types'
-import { uuidParamSchema } from '~/utils/schemas/common'
 import { requireAdminClient } from '../../../utils/admin'
+
+const paramsSchema = z.object({ id: z.uuid() })
 
 const bodySchema = z.object({
   role: z.enum(Constants.public.Enums.user_role).nullish(),
@@ -12,7 +13,7 @@ const bodySchema = z.object({
 
 export default defineEventHandler(async (event) => {
   const client = await requireAdminClient(event)
-  const { id } = await validatedParams(event, uuidParamSchema)
+  const { id } = await validatedParams(event, paramsSchema)
   const body = await validatedBody(event, bodySchema)
 
   const role = body.role ?? null

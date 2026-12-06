@@ -16,7 +16,7 @@ import {
 import type { RevisionGrouping } from '~/utils/revisions'
 import { SUGGESTION_ENTITY_TYPES } from '~/utils/suggestions'
 import { KEEB_MODULES } from '~/utils/keeb-modules'
-import { booleanFlag } from '~/utils/schemas/common'
+import { booleanFlag, clampedInt } from '~/utils/schemas/common'
 
 const MAX_GROUPS = 50
 const appSources = Object.values(APP_REVISION_SOURCES).flat()
@@ -38,7 +38,7 @@ const querySchema = z
       (value) => (value === '' ? undefined : value),
       z.coerce.number().int().positive().optional(),
     ),
-    groups: z.coerce.number().int().min(1).max(MAX_GROUPS).default(20),
+    groups: clampedInt(20, 1, MAX_GROUPS),
   })
   .refine((data) => !data.parent_key || !!data.domain, 'Invalid parent key')
   .refine(

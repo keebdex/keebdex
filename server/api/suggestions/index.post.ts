@@ -20,8 +20,12 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
   }
 
-  const { entity_type, entity_id, reason, changes: rawChanges } =
-    await validatedBody(event, createSuggestionSchema)
+  const {
+    entity_type,
+    entity_id,
+    reason,
+    changes: rawChanges,
+  } = await validatedBody(event, createSuggestionSchema)
   const changes = parseSuggestionChanges(entity_type, rawChanges)
 
   const client = await serverSupabaseClient(event)

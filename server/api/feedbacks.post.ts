@@ -18,9 +18,7 @@ const guestSchema = z.object({
     .optional()
     .nullable()
     .transform((value) => value || null)
-    .pipe(
-      z.email({ error: 'Please enter a valid email address.' }).nullable(),
-    ),
+    .pipe(z.email({ error: 'Please enter a valid email address.' }).nullable()),
 })
 
 // Signed-in users only send a message: the database links the feedback to

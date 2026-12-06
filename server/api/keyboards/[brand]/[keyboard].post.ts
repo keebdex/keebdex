@@ -1,29 +1,11 @@
-import { z } from 'zod'
-import { Constants } from '~/types/database.types'
 import { omitSensitive, toNullableNumber } from '../../../utils'
 import { canManageAssignment } from '~/utils/permissions'
-import { keyboardBaseSchema } from '~/utils/schemas/keyboard'
-
-const emptyToNull = (value: unknown) => (value === '' ? null : value)
-
-const bodySchema = keyboardBaseSchema
-  .extend({
-    id: z.coerce.number().int().positive().optional(),
-    top_case_styles: z
-      .array(z.enum(Constants.public.Enums.keyboard_top_case_style))
-      .nullish(),
-    typing_angle: z.preprocess(
-      emptyToNull,
-      z.coerce.number().min(0).max(30).nullish(),
-    ),
-    review_status: z.enum(Constants.public.Enums.review_status).nullish(),
-  })
-  .partial()
+import { keyboardBodySchema } from '~/utils/schemas/keyboard'
 
 export default defineEventHandler(async (event) => {
   const { client, user, profile } = await getActorProfile(event)
   // The database builds brand_keyboard_slug from brand_slug and slug.
-  const rawBody = await validatedBody(event, bodySchema)
+  const rawBody = await validatedBody(event, keyboardBodySchema)
   const body = pickTableFields('keyboards', rawBody, [
     'brand_keyboard_slug',
     ...MODERATION_FIELDS,

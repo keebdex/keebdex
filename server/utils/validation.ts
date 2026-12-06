@@ -1,9 +1,4 @@
-import {
-  createError,
-  getValidatedQuery,
-  getValidatedRouterParams,
-  readValidatedBody,
-} from 'h3'
+import { createError, getQuery, getRouterParams, readBody } from 'h3'
 import type { H3Event } from 'h3'
 import { ZodError } from 'zod'
 import type { ZodType } from 'zod'
@@ -11,17 +6,6 @@ import type { ZodType } from 'zod'
 interface ValidationErrorOverride {
   statusCode?: number
   statusMessage?: string
-}
-
-const asZodError = (error: unknown): ZodError | null => {
-  const candidate =
-    error instanceof ZodError
-      ? error
-      : typeof error === 'object' && error !== null && 'data' in error
-        ? (error as { data?: unknown }).data
-        : null
-
-  return candidate instanceof ZodError ? candidate : null
 }
 
 /**
@@ -38,51 +22,44 @@ export const zodMessage = (error: ZodError, fallback = 'Invalid request') => {
   return `${path}: ${issue.message}`
 }
 
-const rethrowValidationError = (
-  error: unknown,
+/**
+ * Parses `data` with `schema`, turning a Zod failure into a `400` whose
+ * `statusMessage` is the first issue (or the override). Other errors pass
+ * through. The readers below are this applied to h3's body, query, and
+ * route params, as h3's own `readValidatedBody` and friends do.
+ */
+export const validate = <T>(
+  schema: ZodType<T>,
+  data: unknown,
   override?: ValidationErrorOverride,
-): never => {
-  const zodError = asZodError(error)
-  if (!zodError) throw error
+): T => {
+  try {
+    return schema.parse(data)
+  } catch (error) {
+    if (!(error instanceof ZodError)) throw error
 
-  throw createError({
-    statusCode: override?.statusCode ?? 400,
-    statusMessage: override?.statusMessage ?? zodMessage(zodError),
-  })
+    throw createError({
+      statusCode: override?.statusCode ?? 400,
+      statusMessage: override?.statusMessage ?? zodMessage(error),
+    })
+  }
 }
 
 export const validatedBody = async <T>(
   event: H3Event,
   schema: ZodType<T>,
   override?: ValidationErrorOverride,
-): Promise<T> => {
-  try {
-    return await readValidatedBody(event, (data) => schema.parse(data))
-  } catch (error) {
-    return rethrowValidationError(error, override)
-  }
-}
+): Promise<T> =>
+  validate(schema, await readBody(event, { strict: true }), override)
 
 export const validatedQuery = async <T>(
   event: H3Event,
   schema: ZodType<T>,
   override?: ValidationErrorOverride,
-): Promise<T> => {
-  try {
-    return await getValidatedQuery(event, (data) => schema.parse(data))
-  } catch (error) {
-    return rethrowValidationError(error, override)
-  }
-}
+): Promise<T> => validate(schema, getQuery(event), override)
 
 export const validatedParams = async <T>(
   event: H3Event,
   schema: ZodType<T>,
   override?: ValidationErrorOverride,
-): Promise<T> => {
-  try {
-    return await getValidatedRouterParams(event, (data) => schema.parse(data))
-  } catch (error) {
-    return rethrowValidationError(error, override)
-  }
-}
+): Promise<T> => validate(schema, getRouterParams(event), override)

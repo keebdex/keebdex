@@ -1,9 +1,9 @@
 import { z } from 'zod'
+import { numericIdParamSchema } from '~/utils/schemas/common'
 
-const paramsSchema = z.object({
+const paramsSchema = numericIdParamSchema.extend({
   maker: z.string().min(1),
   sculpt: z.string().min(1),
-  id: z.coerce.number().int().positive(),
 })
 
 export default defineEventHandler(async (event) => {

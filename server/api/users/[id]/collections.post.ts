@@ -1,13 +1,5 @@
 import { serverSupabaseClient, serverSupabaseUser } from '#supabase/server'
-import { z } from 'zod'
-import { collectionFieldsSchema } from '~/utils/schemas/collection'
-
-const bodySchema = collectionFieldsSchema
-  .extend({
-    published: z.boolean().optional(),
-  })
-  .partial()
-  .refine((data) => !!data.name?.trim(), 'Name is required')
+import { collectionCreateBodySchema } from '~/utils/schemas/collection'
 
 export default defineEventHandler(async (event) => {
   const user = await serverSupabaseUser(event)
@@ -20,7 +12,7 @@ export default defineEventHandler(async (event) => {
 
   const body = pickTableFields(
     'user_collections',
-    await validatedBody(event, bodySchema),
+    await validatedBody(event, collectionCreateBodySchema),
   )
 
   // A new collection always belongs to the session user

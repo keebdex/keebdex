@@ -1,11 +1,14 @@
 import { Constants } from '~/types/database.types'
 import { discordInviteRegex, instagramProfileRegex } from '~/utils'
-import { optionalSlugSchema } from '~/utils/schemas/common'
+import {
+  blankAsNull,
+  moderationFieldsSchema,
+  optionalSlugSchema,
+  recordIdSchema,
+} from '~/utils/schemas/common'
 import { z, type RefinementCtx } from 'zod'
 
 export const keyboardTopCaseStylesEnabled = ['60%', 'TKL']
-
-export { optionalSlugSchema }
 
 export const brandSchema = z.object({
   name: z.string().min(1),
@@ -134,3 +137,63 @@ export const keyboardVariantSchema = z.object({
 export const keyboardVariantStandaloneSchema = keyboardVariantSchema.extend({
   release_id: z.coerce.number().min(1),
 })
+
+// Request bodies of the save endpoints. They are partial and loose: keys they
+// don't list pass through to `pickTableFields`, which decides the writable
+// columns.
+
+// Fields the forms send as `''` or `null` when empty
+const keyboardBodyFields = {
+  top_case_styles: keyboardReleaseSchema.shape.top_case_styles,
+  typing_angle: blankAsNull(keyboardBaseSchema.shape.typing_angle),
+}
+
+export const brandBodySchema = brandSchema
+  .partial()
+  .extend({ invertible_logo: z.boolean().optional() })
+  .loose()
+
+export const keyboardBodySchema = keyboardBaseSchema
+  .partial()
+  .extend({
+    id: recordIdSchema.optional(),
+    ...keyboardBodyFields,
+    review_status: z.enum(Constants.public.Enums.review_status).nullish(),
+  })
+  .loose()
+
+/** `POST /api/submissions/keyboard`: `{ keyboard }` with a name and a brand. */
+export const keyboardSubmissionBodySchema = z
+  .object({
+    keyboard: keyboardBaseSchema
+      .partial()
+      .extend({ name: z.string().optional(), ...keyboardBodyFields })
+      .loose()
+      .optional(),
+  })
+  .refine(
+    (data) =>
+      !!data.keyboard?.name?.trim() && !!data.keyboard?.brand_slug?.trim(),
+    'Missing keyboard name or brand',
+  )
+
+export const keyboardReleaseBodySchema = keyboardReleaseSchema
+  .partial()
+  .extend({
+    id: recordIdSchema.optional(),
+    order: blankAsNull(z.coerce.number().int().nullish()),
+    release_year: blankAsNull(keyboardReleaseSchema.shape.release_year),
+    msrp_price: blankAsNull(keyboardReleaseSchema.shape.msrp_price),
+  })
+  .loose()
+
+export const keyboardVariantBodySchema = keyboardVariantSchema
+  .partial()
+  .extend({
+    id: recordIdSchema.optional(),
+    units_produced: blankAsNull(keyboardVariantSchema.shape.units_produced),
+    release_year: blankAsNull(keyboardVariantSchema.shape.release_year),
+    msrp_price: blankAsNull(keyboardVariantSchema.shape.msrp_price),
+    ...moderationFieldsSchema.shape,
+  })
+  .loose()

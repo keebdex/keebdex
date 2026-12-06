@@ -1,26 +1,14 @@
 import { serverSupabaseClient } from '#supabase/server'
-import { z } from 'zod'
-
-const paramsSchema = z.object({
-  id: z.uuid(),
-  collection: z.uuid(),
-})
-
-const bodySchema = z.array(
-  z.object({
-    id: z.number().int().positive(),
-    order: z.number().int(),
-  }),
-)
+import { orderUpdatesSchema } from '~/utils/schemas/common'
+import { collectionParamsSchema } from '~/utils/schemas/collection'
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
-  await validatedParams(event, paramsSchema)
+  await validatedParams(event, collectionParamsSchema)
 
-  const body = await validatedBody(event, bodySchema)
+  const body = await validatedBody(event, orderUpdatesSchema)
 
   const updates = body.map(async ({ id, order }) => {
-
     const { error } = await client
       .from('user_collection_items')
       .update({ order })

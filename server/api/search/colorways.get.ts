@@ -1,6 +1,9 @@
 import { serverSupabaseClient } from '#supabase/server'
 import { z } from 'zod'
-import { booleanFlag, createPaginationQuerySchema } from '~/utils/schemas/common'
+import {
+  booleanFlag,
+  createPaginationQuerySchema,
+} from '~/utils/schemas/common'
 import { omitSensitive } from '../../utils'
 
 const MAX_PAGE_SIZE = 72
@@ -29,8 +32,12 @@ const querySchema = createPaginationQuerySchema({
  */
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
-  const { q: term, page, size: pageSize, exact: exactMatch } =
-    await validatedQuery(event, querySchema)
+  const {
+    q: term,
+    page,
+    size: pageSize,
+    exact: exactMatch,
+  } = await validatedQuery(event, querySchema)
 
   const from = (page - 1) * pageSize
   const to = from + pageSize - 1

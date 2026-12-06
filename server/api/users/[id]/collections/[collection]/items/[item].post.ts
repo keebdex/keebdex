@@ -1,26 +1,15 @@
 import { serverSupabaseClient } from '#supabase/server'
-import { z } from 'zod'
-
-const paramsSchema = z.object({
-  id: z.uuid(),
-  collection: z.uuid(),
-  item: z.coerce.number().int().positive(),
-})
-
-const bodySchema = z.object({
-  collection_id: z.uuid().optional(),
-  asking_price: z.number().nullish(),
-  exchange: z.boolean().optional(),
-  priority: z.boolean().optional(),
-  order: z.number().int().nullish(),
-})
+import {
+  collectionItemParamsSchema,
+  collectionItemPatchSchema,
+} from '~/utils/schemas/collection'
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
-  const { id, item } = await validatedParams(event, paramsSchema)
+  const { id, item } = await validatedParams(event, collectionItemParamsSchema)
   const body = pickTableFields(
     'user_collection_items',
-    await validatedBody(event, bodySchema),
+    await validatedBody(event, collectionItemPatchSchema),
   )
 
   const { data, error } = await client

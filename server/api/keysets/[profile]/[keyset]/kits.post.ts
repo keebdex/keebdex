@@ -1,17 +1,4 @@
-import { z } from 'zod'
-import { keysetKitSchema } from '~/utils/schemas/keyset'
-
-const emptyToNull = (value: unknown) => (value === '' ? null : value)
-const nullableNumber = z.preprocess(emptyToNull, z.coerce.number().nullish())
-
-const bodySchema = keysetKitSchema.partial().extend({
-  id: z.coerce.number().int().positive().optional(),
-  qty: nullableNumber,
-  price: nullableNumber,
-  cancelled: z.boolean().nullish(),
-  action: z.enum(['update', 'approve', 'reject']).nullish(),
-  note: z.unknown().optional(),
-})
+import { keysetKitBodySchema } from '~/utils/schemas/keyset'
 
 export default defineEventHandler(async (event) => {
   const { profile, keyset } = getRouterParams(event)
@@ -22,7 +9,7 @@ export default defineEventHandler(async (event) => {
     'keyset',
     profileKeysetId,
   )
-  const body = await validatedBody(event, bodySchema)
+  const body = await validatedBody(event, keysetKitBodySchema)
   const kit = pickTableFields('keyset_kits', body, MODERATION_FIELDS)
   // Staff reviewing a kit can approve/reject it while saving.
   const moderation = getModerationOverride(
@@ -67,7 +54,12 @@ export default defineEventHandler(async (event) => {
   }
 
   if (moderation && body.action) {
-    await cascadeKeysetReview(client, profileKeysetId, body.action as 'approve' | 'reject', user.sub)
+    await cascadeKeysetReview(
+      client,
+      profileKeysetId,
+      body.action as 'approve' | 'reject',
+      user.sub,
+    )
   }
 
   return { success: true }

@@ -1,5 +1,8 @@
 import { serverSupabaseClient } from '#supabase/server'
-import { booleanFlag, createPaginationQuerySchema } from '~/utils/schemas/common'
+import {
+  booleanFlag,
+  createPaginationQuerySchema,
+} from '~/utils/schemas/common'
 
 const querySchema = createPaginationQuerySchema({
   defaultSize: 12,

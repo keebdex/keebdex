@@ -1,20 +1,9 @@
 import { serverSupabaseClient } from '#supabase/server'
-import { z } from 'zod'
-import { keysetColorSchema } from '~/utils/schemas/keyset'
-
-const bodySchema = keysetColorSchema
-  .partial()
-  .extend({
-    id: z.coerce.number().int().positive().optional(),
-  })
-  .refine(
-    (data) => !!data.id || (!!data.system && !!data.code && !!data.hex),
-    'System, code, and hex are required.',
-  )
+import { colorBodySchema } from '~/utils/schemas/keyset'
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
-  const rawBody = await validatedBody(event, bodySchema)
+  const rawBody = await validatedBody(event, colorBodySchema)
   const body = pickTableFields('colors', rawBody)
 
   const query = body.id

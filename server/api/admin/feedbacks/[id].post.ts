@@ -1,7 +1,10 @@
 import { createError, defineEventHandler } from 'h3'
 import { z } from 'zod'
 import { requireAdminClient } from '../../../utils/admin'
-import { numericIdParamSchema, resolutionNoteSchema } from '~/utils/schemas/common'
+import {
+  numericIdParamSchema,
+  resolutionNoteSchema,
+} from '~/utils/schemas/common'
 
 const bodySchema = z.object({
   resolved: z.boolean(),

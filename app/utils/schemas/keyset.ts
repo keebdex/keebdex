@@ -1,6 +1,12 @@
 import { Constants } from '~/types/database.types'
 import { z } from 'zod'
 import { KEYSET_STATUSES } from '~/utils/keyset-status'
+import {
+  moderationFieldsSchema,
+  nullableNumber,
+  optionalSlugSchema,
+  recordIdSchema,
+} from '~/utils/schemas/common'
 
 const optionalUrlSchema = z.httpUrl().nullish().or(z.string().min(0).max(0))
 const optionalTextSchema = z.string().nullish().or(z.string().min(0).max(0))
@@ -85,3 +91,61 @@ export const keysetProfileSchema = z.object({
   manufacturer_id: optionalTextSchema,
   description: optionalTextSchema,
 })
+
+// Request bodies of the save endpoints. They are partial and loose: keys they
+// don't list pass through to `pickTableFields`, which decides the writable
+// columns.
+
+export const keysetBodySchema = keysetFieldsSchema
+  .partial()
+  .extend({ id: recordIdSchema.optional() })
+  .loose()
+
+/** `POST /api/submissions/keyset`: `{ keyset }` with a name and a profile. */
+export const keysetSubmissionBodySchema = z
+  .object({
+    keyset: keysetFieldsSchema
+      .extend({
+        name: z.string().optional(),
+        profile_id: z.string().optional(),
+      })
+      .partial()
+      .loose()
+      .optional(),
+  })
+  .refine(
+    (data) => !!data.keyset?.name?.trim() && !!data.keyset?.profile_id?.trim(),
+    'Missing keyset name or profile',
+  )
+
+export const keysetKitBodySchema = keysetKitSchema
+  .partial()
+  .extend({
+    id: recordIdSchema.optional(),
+    qty: nullableNumber,
+    price: nullableNumber,
+    cancelled: z.boolean().nullish(),
+    ...moderationFieldsSchema.shape,
+  })
+  .loose()
+
+export const keysetColorLinkBodySchema = keysetColorLinkSchema.extend({
+  profile_keyset_id: z.string().min(1),
+  color_ids: z.number().int().positive().array().min(1),
+})
+
+/** A color update (`POST /api/colors/:id`): the route names the color. */
+export const colorPatchSchema = keysetColorSchema.partial().loose()
+
+/** `POST /api/colors`: an update with `id`, or a new color. */
+export const colorBodySchema = colorPatchSchema
+  .extend({ id: recordIdSchema.optional() })
+  .refine(
+    (data) => !!data.id || (!!data.system && !!data.code && !!data.hex),
+    'System, code, and hex are required.',
+  )
+
+export const keysetProfileBodySchema = keysetProfileSchema
+  .partial()
+  .extend({ profile_id: optionalSlugSchema })
+  .loose()

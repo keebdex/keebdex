@@ -1,7 +1,10 @@
 import { serverSupabaseClient } from '#supabase/server'
 import { z } from 'zod'
 import { Constants } from '~/types/database.types'
-import { booleanFlag, createPaginationQuerySchema } from '~/utils/schemas/common'
+import {
+  booleanFlag,
+  createPaginationQuerySchema,
+} from '~/utils/schemas/common'
 
 // What the pickers, the color form, and the Colors page use
 const COLUMNS = 'id, system, code, name, hex'
@@ -22,8 +25,14 @@ const querySchema = createPaginationQuerySchema({
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
 
-  const { page, size, system: rawSystem, term: rawTerm, ids: rawIds, usage } =
-    await validatedQuery(event, querySchema)
+  const {
+    page,
+    size,
+    system: rawSystem,
+    term: rawTerm,
+    ids: rawIds,
+    usage,
+  } = await validatedQuery(event, querySchema)
   const system = rawSystem?.trim()
   const term = cleanSearchTerm(rawTerm)
   // `ids=1,2,3`: the colors a keyset or a suggestion names
