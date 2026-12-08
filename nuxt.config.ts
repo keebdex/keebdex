@@ -257,8 +257,6 @@ export default defineNuxtConfig({
     optimizeDeps: {
       include: [
         '@internationalized/date',
-        '@vue/devtools-core',
-        '@vue/devtools-kit',
         '@vueuse/core',
         'es-toolkit/compat',
         'modern-screenshot',
