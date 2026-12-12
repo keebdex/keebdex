@@ -11,7 +11,7 @@ import { paginationQuerySchema } from '~/utils/schemas/common'
 const reviewQueueQuerySchema = paginationQuerySchema.extend({
   status: z.preprocess(
     (value) => (value === '' ? undefined : value),
-    z.enum(REVIEW_STATUSES).default('Pending'),
+    z.enum(REVIEW_STATUSES, 'Invalid status.').default('Pending'),
   ),
 })
 

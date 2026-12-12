@@ -6,14 +6,16 @@ import { requireAdminClient } from '../../../utils/admin'
 const paramsSchema = z.object({ id: z.uuid() })
 
 const bodySchema = z.object({
-  role: z.enum(Constants.public.Enums.user_role).nullish(),
-  assignments: z.array(z.string()).nullish(),
-  supporter: z.boolean().optional(),
+  role: z.enum(Constants.public.Enums.user_role, 'Invalid role.').nullish(),
+  assignments: z.array(z.string(), 'Invalid assignments.').nullish(),
+  supporter: z.boolean('Invalid supporter.').optional(),
 })
 
 export default defineEventHandler(async (event) => {
   const client = await requireAdminClient(event)
-  const { id } = await validatedParams(event, paramsSchema)
+  const { id } = await validatedParams(event, paramsSchema, {
+    statusMessage: 'Invalid user id',
+  })
   const body = await validatedBody(event, bodySchema)
 
   const role = body.role ?? null

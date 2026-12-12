@@ -3,9 +3,14 @@ import { Constants } from '~/types/database.types'
 import { canManageAll } from '~/utils/permissions'
 import { normalizeRalCode, parsePantoneCode } from '~/utils/color'
 
+const SYSTEM_AND_CODE = 'System and code are required.'
+
 const bodySchema = z.object({
-  system: z.enum(Constants.public.Enums.keyset_color_matching_system),
-  code: z.string().trim().min(1),
+  system: z.enum(
+    Constants.public.Enums.keyset_color_matching_system,
+    SYSTEM_AND_CODE,
+  ),
+  code: z.string(SYSTEM_AND_CODE).trim().min(1, SYSTEM_AND_CODE),
 })
 
 /**

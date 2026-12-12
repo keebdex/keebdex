@@ -7,7 +7,9 @@ const paramsSchema = numericIdParamSchema.extend({
 })
 
 export default defineEventHandler(async (event) => {
-  const { maker, sculpt, id } = await validatedParams(event, paramsSchema)
+  const { maker, sculpt, id } = await validatedParams(event, paramsSchema, {
+    statusMessage: 'Invalid colorway id',
+  })
   const makerSculptId = `${maker}/${sculpt}`
 
   const { client, parent, isOfficial, isStaff } =

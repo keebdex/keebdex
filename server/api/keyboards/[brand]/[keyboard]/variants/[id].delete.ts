@@ -7,7 +7,9 @@ const paramsSchema = numericIdParamSchema.extend({
 })
 
 export default defineEventHandler(async (event) => {
-  const { id, brand, keyboard } = await validatedParams(event, paramsSchema)
+  const { id, brand, keyboard } = await validatedParams(event, paramsSchema, {
+    statusMessage: 'Invalid variant ID',
+  })
   const brandKeyboardSlug = `${brand}/${keyboard}`
 
   const { client, parent, isOfficial, isStaff } =
