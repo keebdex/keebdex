@@ -17,7 +17,9 @@ const candidateActionSchema = z.discriminatedUnion(
       action: z.literal('dismiss'),
       note: z.preprocess(
         (value) => (typeof value === 'string' ? value.trim() || null : null),
-        z.enum(DISMISS_REASONS, { error: 'Invalid dismiss reason.' }).nullable(),
+        z
+          .enum(DISMISS_REASONS, { error: 'Invalid dismiss reason.' })
+          .nullable(),
       ),
     }),
     z.object({ action: z.literal('restore') }),
