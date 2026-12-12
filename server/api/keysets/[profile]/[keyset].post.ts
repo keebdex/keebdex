@@ -11,8 +11,7 @@ export default defineEventHandler(async (event) => {
     ...MODERATION_FIELDS,
   ])
 
-  const isStaff =
-    canManageAssignment(profile, `${profileId}/${keysetSlug}`)
+  const isStaff = canManageAssignment(profile, `${profileId}/${keysetSlug}`)
 
   // Staff set the Review Status from the form; the server writes the rest,
   // and approving keeps the keyset's status-less kits in review.

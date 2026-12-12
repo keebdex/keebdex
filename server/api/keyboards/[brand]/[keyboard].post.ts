@@ -12,8 +12,7 @@ export default defineEventHandler(async (event) => {
   ])
   const { brand } = getRouterParams(event)
 
-  const isStaff =
-    canManageAssignment(profile, brand)
+  const isStaff = canManageAssignment(profile, brand)
 
   // Approving keeps the keyboard's status-less releases and variants in
   // review.

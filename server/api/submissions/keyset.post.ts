@@ -16,8 +16,10 @@ export default defineEventHandler(async (event) => {
   const slug = urlSlugify(String(keysetInput.name))
 
   // Staff submitting through the community form don't need to self-approve.
-  const isModerator =
-    canManageAssignment(profile, `${keysetInput.profile_id}/${slug}`)
+  const isModerator = canManageAssignment(
+    profile,
+    `${keysetInput.profile_id}/${slug}`,
+  )
 
   const keysetPayload = {
     ...keysetInput,

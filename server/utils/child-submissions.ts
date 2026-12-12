@@ -3,10 +3,7 @@ import type { H3Event } from 'h3'
 import { omit } from 'es-toolkit'
 import { getActorProfile } from './admin'
 import type { ModeratorProfile } from './admin'
-import {
-  canManageAll,
-  canManageAssignment,
-} from '~/utils/permissions'
+import { canManageAll, canManageAssignment } from '~/utils/permissions'
 import {
   deletionNoteBodySchema,
   reviewNoteSchema,
@@ -269,8 +266,7 @@ export const getChildSubmissionContext = async (
   }
 
   const parent = data as Moderated
-  const isStaff =
-    canManageAssignment(profile, data[config.scope])
+  const isStaff = canManageAssignment(profile, data[config.scope])
   const isOfficial =
     !parent.review_status || parent.review_status === 'Approved'
 
@@ -671,7 +667,11 @@ export const saveOwnerSubmission = async (
 
   if (existing) {
     if (newKey !== key) {
-      if (!['Pending', 'Rejected'].includes((existing as Moderated).review_status!)) {
+      if (
+        !['Pending', 'Rejected'].includes(
+          (existing as Moderated).review_status!,
+        )
+      ) {
         throw createError({
           statusCode: 409,
           statusMessage: `A published ${config.label} keeps its slug.`,
@@ -681,7 +681,8 @@ export const saveOwnerSubmission = async (
       if (!newKey || urlSlugify(newKey) !== newKey) {
         throw createError({
           statusCode: 400,
-          statusMessage: 'Use lowercase letters, numbers, and dashes for the slug.',
+          statusMessage:
+            'Use lowercase letters, numbers, and dashes for the slug.',
         })
       }
     }

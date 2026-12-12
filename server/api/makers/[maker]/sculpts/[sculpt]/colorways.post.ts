@@ -8,8 +8,11 @@ export default defineEventHandler(async (event) => {
   const { maker, sculpt } = getRouterParams(event)
   const makerSculptId = `${maker}/${sculpt}`
 
-  const { client, user, isStaff, attribute } =
-    await getChildSubmissionContext(event, 'artisan', makerSculptId)
+  const { client, user, isStaff, attribute } = await getChildSubmissionContext(
+    event,
+    'artisan',
+    makerSculptId,
+  )
   const body = await validatedBody(event, colorwayBodySchema)
   // Staff reviewing a colorway can approve/reject it while saving.
   const moderation = getModerationOverride(

@@ -20,11 +20,7 @@ export default defineEventHandler(async (event) => {
 
   const role = body.role ?? null
   const assignments = Array.isArray(body.assignments)
-    ? [
-        ...new Set(
-          body.assignments.map((item) => item.trim()).filter(Boolean),
-        ),
-      ]
+    ? [...new Set(body.assignments.map((item) => item.trim()).filter(Boolean))]
     : null
 
   // The Supporter badge is independent of the role; left as is when omitted

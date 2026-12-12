@@ -306,9 +306,7 @@ export default defineEventHandler(async (event) => {
 
     const unpublished = new Set(
       (statuses || [])
-        .filter(
-          (kit) => kit.review_status && kit.review_status !== 'Approved',
-        )
+        .filter((kit) => kit.review_status && kit.review_status !== 'Approved')
         .map((kit) => kit.id),
     )
 
@@ -316,7 +314,9 @@ export default defineEventHandler(async (event) => {
       const { submitted_by: _submitter, ...approval } = verified
       const { data, error } = await client
         .from('keyset_kits')
-        .update(unpublished.has(kitId as number) ? { ...kit, ...approval } : kit)
+        .update(
+          unpublished.has(kitId as number) ? { ...kit, ...approval } : kit,
+        )
         .eq('id', kitId as number)
         .eq('profile_keyset_id', keyset.profile_keyset_id)
         .select('id')
@@ -347,16 +347,17 @@ export default defineEventHandler(async (event) => {
       inserted.push(...(data || []).map((kit) => kit.id))
     }
 
-    const { data: promoted, error: promoteError } =
-      await candidatesTable(client)
-        .update({
-          state: 'promoted',
-          promoted_kind: 'keyset',
-          promoted_id: keyset.id,
-        })
-        .eq('id', id)
-        .eq('state', 'new')
-        .select('id')
+    const { data: promoted, error: promoteError } = await candidatesTable(
+      client,
+    )
+      .update({
+        state: 'promoted',
+        promoted_kind: 'keyset',
+        promoted_id: keyset.id,
+      })
+      .eq('id', id)
+      .eq('state', 'new')
+      .select('id')
 
     fail(promoteError)
 

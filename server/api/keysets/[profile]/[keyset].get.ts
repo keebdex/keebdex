@@ -35,7 +35,8 @@ export default defineEventHandler(async (event) => {
       keepAll
         ? data.kits
         : data.kits.filter(
-            (kit: any) => !kit.review_status || kit.review_status === 'Approved',
+            (kit: any) =>
+              !kit.review_status || kit.review_status === 'Approved',
           ),
       'id',
     )

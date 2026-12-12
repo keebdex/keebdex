@@ -44,14 +44,10 @@ export const createKeysetSchema = (manufacturers?: any, options: any = {}) => {
     .min(1, options?.profileMessage || 'Invalid keyset profile')
 
   if (manufacturers) {
-    profileSchema = profileSchema.refine(
-      (value: string) => {
-        const map =
-          'value' in manufacturers ? manufacturers.value : manufacturers
-        return !map || !!map[value]
-      },
-      'Invalid keyset profile',
-    )
+    profileSchema = profileSchema.refine((value: string) => {
+      const map = 'value' in manufacturers ? manufacturers.value : manufacturers
+      return !map || !!map[value]
+    }, 'Invalid keyset profile')
   }
 
   return keysetFieldsSchema

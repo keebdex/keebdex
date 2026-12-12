@@ -37,10 +37,11 @@ export default defineEventHandler(async (event) => {
   })
   const suggestion = await getSuggestion(client, id)
 
-  const { action, reason, changes: rawChanges } = await validatedBody(
-    event,
-    bodySchema,
-  )
+  const {
+    action,
+    reason,
+    changes: rawChanges,
+  } = await validatedBody(event, bodySchema)
   const changes =
     rawChanges === undefined
       ? undefined
@@ -74,7 +75,8 @@ export default defineEventHandler(async (event) => {
       if (!data?.length) {
         throw createError({
           statusCode: 403,
-          statusMessage: 'You do not have permission to reject this suggestion.',
+          statusMessage:
+            'You do not have permission to reject this suggestion.',
         })
       }
     }
