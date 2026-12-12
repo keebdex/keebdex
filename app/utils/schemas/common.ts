@@ -42,10 +42,19 @@ export const deletionNoteSchema = noteSchema(
   'Add a reason for deleting this submission.',
 )
 
-/** The optional `{ note }` body of a staff delete; empty means none. */
+/**
+ * The optional `{ note }` body of a staff delete; empty means none. `''` is
+ * read as `null` before `deletionNoteSchema` runs (not a union with it), so a
+ * blank or too long note fails with that schema's own message.
+ */
 export const deletionNoteBodySchema = z
   .object({
-    note: z.union([deletionNoteSchema, z.literal(''), z.null()]).optional(),
+    note: z
+      .preprocess(
+        (value) => (value === '' ? null : value),
+        deletionNoteSchema.nullish(),
+      )
+      .optional(),
   })
   .nullish()
 

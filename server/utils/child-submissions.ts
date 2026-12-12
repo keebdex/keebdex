@@ -411,9 +411,7 @@ export const readDeletionNote = async (event: H3Event, isStaff: boolean) => {
   const body = await readBody(event).catch(() => null)
   const note = validate(deletionNoteBodySchema, body)?.note
 
-  if (note === undefined || note === null || note === '') return undefined
-
-  return note
+  return note ?? undefined
 }
 
 /**
