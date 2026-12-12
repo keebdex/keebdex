@@ -95,6 +95,19 @@ export const numericIdParamSchema = z.object({
   id: recordIdSchema,
 })
 
+/**
+ * Route params of a child record under a page, e.g. `kits/[id]` under
+ * `[profile]/[keyset]`: the two parent segments plus the numeric `id`.
+ */
+export const childIdParamSchema = <P extends string, S extends string>(
+  parent: P,
+  page: S,
+) =>
+  numericIdParamSchema.extend({
+    [parent]: z.string().min(1),
+    [page]: z.string().min(1),
+  } as Record<P | S, z.ZodString>)
+
 /** Form inputs send `''` for an empty number field. */
 export const emptyToNull = (value: unknown) => (value === '' ? null : value)
 

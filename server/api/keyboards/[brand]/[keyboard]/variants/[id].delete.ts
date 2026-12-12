@@ -1,10 +1,6 @@
-import { z } from 'zod'
-import { numericIdParamSchema } from '~/utils/schemas/common'
+import { childIdParamSchema } from '~/utils/schemas/common'
 
-const paramsSchema = numericIdParamSchema.extend({
-  brand: z.string().min(1),
-  keyboard: z.string().min(1),
-})
+const paramsSchema = childIdParamSchema('brand', 'keyboard')
 
 export default defineEventHandler(async (event) => {
   const { id, brand, keyboard } = await validatedParams(event, paramsSchema, {
