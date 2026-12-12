@@ -1,12 +1,29 @@
-import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
+import { createError, defineEventHandler } from 'h3'
+import { z } from 'zod'
 import { getActorProfile } from '../../../utils/admin'
 import {
-  candidateId,
+  candidateParamsError,
   candidatesTable,
   getCandidate,
 } from '../../../utils/ingest'
-import { DISMISS_REASONS, type DismissReason } from '~/utils/ingest'
+import { DISMISS_REASONS } from '~/utils/ingest'
 import { canManageAnyAssignment } from '~/utils/permissions'
+import { numericIdParamSchema } from '~/utils/schemas/common'
+
+const candidateActionSchema = z.discriminatedUnion(
+  'action',
+  [
+    z.object({
+      action: z.literal('dismiss'),
+      note: z.preprocess(
+        (value) => (typeof value === 'string' ? value.trim() || null : null),
+        z.enum(DISMISS_REASONS, { error: 'Invalid dismiss reason.' }).nullable(),
+      ),
+    }),
+    z.object({ action: z.literal('restore') }),
+  ],
+  { error: 'Invalid action' },
+)
 
 const NEWER_WAITING =
   'A newer reading of this thread is waiting for review; review that one instead.'
@@ -18,31 +35,20 @@ const NEWER_WAITING =
  * these moves and stamps who and when.
  */
 export default defineEventHandler(async (event) => {
-  const id = candidateId(getRouterParam(event, 'id'))
+  const { id } = await validatedParams(
+    event,
+    numericIdParamSchema,
+    candidateParamsError,
+  )
   const { client, profile } = await getActorProfile(event)
 
   if (!canManageAnyAssignment(profile)) {
     throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
   }
 
-  const body = await readBody(event)
-  const action = body?.action
-
-  if (action !== 'dismiss' && action !== 'restore') {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid action' })
-  }
-
-  const note =
-    action === 'dismiss' && typeof body?.note === 'string'
-      ? body.note.trim() || null
-      : null
-
-  if (note && !DISMISS_REASONS.includes(note as DismissReason)) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Invalid dismiss reason.',
-    })
-  }
+  const body = await validatedBody(event, candidateActionSchema)
+  const { action } = body
+  const note = body.action === 'dismiss' ? body.note : null
 
   const candidate = await getCandidate(client, id)
   const from = action === 'dismiss' ? 'new' : 'dismissed'

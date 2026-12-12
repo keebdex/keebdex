@@ -7,7 +7,10 @@ import {
   canManageAll,
   canManageAssignment,
 } from '~/utils/permissions'
-import { deletionNoteSchema, reviewNoteSchema } from '~/utils/schemas/common'
+import {
+  deletionNoteBodySchema,
+  reviewNoteSchema,
+} from '~/utils/schemas/common'
 import type { KeebModule } from '~/utils/keeb-modules'
 import { urlSlugify } from '~/utils/slug'
 import { SUGGESTION_ENTITIES } from '~/utils/suggestions'
@@ -403,21 +406,12 @@ export const resubmitRejectedParent = async (
 export const readDeletionNote = async (event: H3Event, isStaff: boolean) => {
   if (!isStaff) return undefined
 
+  // A missing or unreadable body means no note; only a note that is there
+  // and too long (or blank) is rejected.
   const body = await readBody(event).catch(() => null)
-  const note = body?.note
+  const note = validate(deletionNoteBodySchema, body)?.note
 
-  if (note === undefined || note === null || note === '') return undefined
-
-  const parsed = deletionNoteSchema.safeParse(note)
-
-  if (!parsed.success) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: parsed.error.issues[0]?.message || 'Invalid note',
-    })
-  }
-
-  return parsed.data
+  return note ?? undefined
 }
 
 /**

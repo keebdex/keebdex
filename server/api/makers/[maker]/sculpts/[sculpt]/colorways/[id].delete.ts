@@ -1,10 +1,16 @@
-export default defineEventHandler(async (event) => {
-  const { maker, sculpt, id } = getRouterParams(event)
-  const makerSculptId = `${maker}/${sculpt}`
+import { z } from 'zod'
+import { numericIdParamSchema } from '~/utils/schemas/common'
 
-  if (!id) {
-    throw createError({ statusCode: 400, statusMessage: 'Missing colorway id' })
-  }
+const paramsSchema = numericIdParamSchema.extend({
+  maker: z.string().min(1),
+  sculpt: z.string().min(1),
+})
+
+export default defineEventHandler(async (event) => {
+  const { maker, sculpt, id } = await validatedParams(event, paramsSchema, {
+    statusMessage: 'Invalid colorway id',
+  })
+  const makerSculptId = `${maker}/${sculpt}`
 
   const { client, parent, isOfficial, isStaff } =
     await getChildSubmissionContext(event, 'artisan', makerSculptId)

@@ -1,16 +1,14 @@
 import { z } from 'zod'
 
+const paramsSchema = z.object({ id: z.uuid() })
+
 // Deletes one of the user's notifications.
 export default defineEventHandler(async (event) => {
   const { client } = await getNotificationsContext(event)
-  const { id } = getRouterParams(event)
-
-  if (!z.uuid().safeParse(id).success) {
-    throw createError({
-      statusCode: 404,
-      statusMessage: 'Notification not found',
-    })
-  }
+  const { id } = await validatedParams(event, paramsSchema, {
+    statusCode: 404,
+    statusMessage: 'Notification not found',
+  })
 
   const { data, error } = await client
     .from('notifications')

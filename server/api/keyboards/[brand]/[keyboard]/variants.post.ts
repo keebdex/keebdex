@@ -1,4 +1,5 @@
 import { normalizeFields, omitSensitive } from '../../../../utils'
+import { keyboardVariantBodySchema } from '~/utils/schemas/keyboard'
 
 export default defineEventHandler(async (event) => {
   const { brand, keyboard } = getRouterParams(event)
@@ -9,7 +10,7 @@ export default defineEventHandler(async (event) => {
     'keyboard',
     brandKeyboardSlug,
   )
-  const rawBody = await readBody(event)
+  const rawBody = await validatedBody(event, keyboardVariantBodySchema)
   const body = pickTableFields('keyboard_variants', rawBody, MODERATION_FIELDS)
   // Staff reviewing a proposal can approve/reject it while saving.
   const moderation = getModerationOverride(
@@ -85,12 +86,12 @@ export default defineEventHandler(async (event) => {
     variant = data
   }
 
-  if (moderation) {
+  if (moderation && rawBody.action) {
     await cascadeKeyboardReview(
       client,
       brandKeyboardSlug,
       Number(variant.release_id),
-      rawBody.action,
+      rawBody.action as 'approve' | 'reject',
       user.sub,
     )
   }

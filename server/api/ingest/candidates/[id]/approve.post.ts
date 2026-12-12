@@ -1,8 +1,9 @@
-import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
+import { createError, defineEventHandler } from 'h3'
+import { z } from 'zod'
 import { getActorProfile } from '../../../../utils/admin'
 import { MODERATION_FIELDS } from '../../../../utils/child-submissions'
 import {
-  candidateId,
+  candidateParamsError,
   candidatesTable,
   getCandidate,
 } from '../../../../utils/ingest'
@@ -13,6 +14,7 @@ import {
   canManageAnyAssignment,
   canManageAssignment,
 } from '~/utils/permissions'
+import { numericIdParamSchema, recordIdSchema } from '~/utils/schemas/common'
 import {
   createKeysetSchema,
   isoDateSchema,
@@ -20,6 +22,36 @@ import {
 } from '~/utils/schemas/keyset'
 
 type KeysetRow = { id: number; profile_keyset_id: string }
+
+const PICK_KIT = 'Pick the kit of every card.'
+
+// A kit card: a listed kit (`id`) or a new one. Unknown keys stay for
+// `pickTableFields`, and nothing is coerced, so updates write what was sent.
+const approveKitSchema = keysetKitSchema
+  .extend({
+    id: recordIdSchema.optional(),
+    kit_id: z.string({ error: PICK_KIT }).min(1, PICK_KIT),
+    cancelled: z.boolean().nullish(),
+  })
+  .loose()
+
+const fullKeysetSchema = createKeysetSchema().extend({
+  ic_date: isoDateSchema,
+  start_date: isoDateSchema,
+  end_date: isoDateSchema,
+})
+
+// A matched keyset sends only the columns staff changed.
+const approveBodySchema = (matched: boolean) =>
+  z.object({
+    keyset: z.preprocess(
+      (value) => value || {},
+      (matched ? fullKeysetSchema.partial() : fullKeysetSchema).loose(),
+    ),
+    kits: z
+      .array(approveKitSchema, { error: 'Invalid kits' })
+      .max(50, 'Invalid kits'),
+  })
 
 const fail = (error: { message: string } | null) => {
   if (error) {
@@ -41,14 +73,17 @@ const fail = (error: { message: string } | null) => {
  * the image sync copies them to Cloudflare Images.
  */
 export default defineEventHandler(async (event) => {
-  const id = candidateId(getRouterParam(event, 'id'))
+  const { id } = await validatedParams(
+    event,
+    numericIdParamSchema,
+    candidateParamsError,
+  )
   const { client, user, profile } = await getActorProfile(event)
 
   if (!canManageAnyAssignment(profile)) {
     throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
   }
 
-  const body = await readBody(event)
   const candidate = await getCandidate(client, id)
 
   if (candidate.module !== 'Keyset') {
@@ -65,47 +100,12 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const fullKeysetSchema = createKeysetSchema().extend({
-    ic_date: isoDateSchema,
-    start_date: isoDateSchema,
-    end_date: isoDateSchema,
-  })
-  const keysetSchema = candidate.match_key
-    ? fullKeysetSchema.partial()
-    : fullKeysetSchema
+  const body = await validatedBody(
+    event,
+    approveBodySchema(!!candidate.match_key),
+  )
 
-  const keysetValidation = keysetSchema.safeParse(body?.keyset || {})
-  if (!keysetValidation.success) {
-    throw createError({
-      statusCode: 400,
-      statusMessage:
-        keysetValidation.error.issues[0]?.message || 'Invalid keyset data',
-    })
-  }
-
-  if (!Array.isArray(body?.kits) || body.kits.length > 50) {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid kits' })
-  }
-
-  if (body.kits.some((kit: Record<string, unknown>) => !kit?.kit_id)) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Pick the kit of every card.',
-    })
-  }
-
-  for (const kit of body.kits) {
-    const kitValidation = keysetKitSchema.safeParse(kit)
-    if (!kitValidation.success) {
-      throw createError({
-        statusCode: 400,
-        statusMessage:
-          kitValidation.error.issues[0]?.message || 'Invalid kit data',
-      })
-    }
-  }
-
-  const kits = body.kits.map((kit: unknown) =>
+  const kits = body.kits.map((kit) =>
     pickTableFields('keyset_kits', kit, [
       'profile_keyset_id',
       ...MODERATION_FIELDS,
@@ -189,7 +189,7 @@ export default defineEventHandler(async (event) => {
 
     const changes: Record<string, unknown> = pickTableFields(
       'keysets',
-      body?.keyset || {},
+      body.keyset,
       ['id', 'profile_keyset_id', 'profile_id', 'slug', ...MODERATION_FIELDS],
     )
 
@@ -241,7 +241,7 @@ export default defineEventHandler(async (event) => {
 
     keyset = data[0] as KeysetRow
   } else {
-    const fields = pickTableFields('keysets', body?.keyset || {}, [
+    const fields = pickTableFields('keysets', body.keyset, [
       'id',
       'profile_keyset_id',
       'slug',

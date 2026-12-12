@@ -18,9 +18,7 @@ const guestSchema = z.object({
     .optional()
     .nullable()
     .transform((value) => value || null)
-    .refine((value) => !value || z.email().safeParse(value).success, {
-      message: 'Please enter a valid email address.',
-    }),
+    .pipe(z.email({ error: 'Please enter a valid email address.' }).nullable()),
 })
 
 // Signed-in users only send a message: the database links the feedback to
@@ -31,20 +29,12 @@ export default defineEventHandler(async (event) => {
     serverSupabaseClient(event),
     serverSupabaseUser(event),
   ])
-  const body = await readBody(event)
+  const data = await validatedBody(
+    event,
+    user ? z.object({ message: messageSchema }) : guestSchema,
+  )
 
-  const result = user
-    ? z.object({ message: messageSchema }).safeParse(body)
-    : guestSchema.safeParse(body)
-
-  if (!result.success) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: result.error.issues[0]?.message,
-    })
-  }
-
-  const { error } = await client.from('feedbacks').insert(result.data)
+  const { error } = await client.from('feedbacks').insert(data)
 
   if (error) {
     throw createError({

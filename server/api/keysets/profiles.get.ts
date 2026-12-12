@@ -1,18 +1,22 @@
 import { serverSupabaseClient } from '#supabase/server'
+import { z } from 'zod'
 import { omitSensitive, publishedOrOwnFilter } from '../../utils'
 import { Constants } from '~/types/database.types'
+import { booleanFlag } from '~/utils/schemas/common'
 
 const groups = new Set(Constants.public.Enums.keyset_profile_group)
+const querySchema = z.object({ own: booleanFlag })
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
+  const { own } = await validatedQuery(event, querySchema)
 
   const { data, error } = await client
     .from('keyset_profiles')
     .select('*')
     // Profiles under review stay out of the catalog (`?own=1` adds the
     // caller's, for the keyset wizard).
-    .or(await publishedOrOwnFilter(event, getQuery(event).own))
+    .or(await publishedOrOwnFilter(event, own))
     .order('profile')
     .order('name')
 

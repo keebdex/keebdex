@@ -1,3 +1,5 @@
+import { brandBodySchema } from '~/utils/schemas/keyboard'
+
 /**
  * Creates or updates a keyboard brand (`saveOwnerSubmission`): staff add
  * published brands, everyone else proposes one for review; the route param
@@ -5,13 +7,14 @@
  */
 export default defineEventHandler(async (event) => {
   const slug = getRouterParam(event, 'brand')!
+  const body = await validatedBody(event, brandBodySchema)
 
   return omitSensitive(
     await saveOwnerSubmission(
       event,
       'keyboard',
       slug,
-      pickTableFields('keyboard_brands', await readBody(event)),
+      pickTableFields('keyboard_brands', body),
     ),
   )
 })

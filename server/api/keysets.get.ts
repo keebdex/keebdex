@@ -1,14 +1,33 @@
 import { serverSupabaseClient } from '#supabase/server'
+import { z } from 'zod'
+import { createPaginationQuerySchema } from '~/utils/schemas/common'
 import { PUBLISHED_FILTER, liveGroupBuys, omitSensitive } from '../utils'
+
+const querySchema = createPaginationQuerySchema({
+  defaultSize: 36,
+  maxSize: 100,
+})
+  .extend({
+    profile_id: z.string().min(1).optional(),
+    status: z.enum(['ic', 'live']).optional(),
+  })
+  .refine(
+    (data) =>
+      data.status === 'ic' || data.status === 'live' || !!data.profile_id,
+    'profile_id or status is required',
+  )
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
 
-  const { profile_id, page, size, status }: Record<string, any> =
-    getQuery(event)
+  const {
+    profile_id,
+    page,
+    size: pageSize,
+    status,
+  } = await validatedQuery(event, querySchema)
 
-  const pageSize = Math.max(Number(size) || 36, 1)
-  const from = (Math.max(Number(page) || 1, 1) - 1) * pageSize
+  const from = (page - 1) * pageSize
   const to = from + pageSize - 1
 
   // Group buy tabs: Interest Check is a status; Live goes by the group buy

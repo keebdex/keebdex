@@ -1,26 +1,18 @@
-import { createError, defineEventHandler, readBody } from 'h3'
+import { createError, defineEventHandler } from 'h3'
 import { getActorProfile } from '../../utils/admin'
 import { urlSlugify } from '~/utils/slug'
 import { toNullableNumber } from '../../utils'
-import {
-  canManageAssignment,
-} from '~/utils/permissions'
+import { canManageAssignment } from '~/utils/permissions'
+import { keyboardSubmissionBodySchema } from '~/utils/schemas/keyboard'
 
 export default defineEventHandler(async (event) => {
   const { client, user, profile } = await getActorProfile(event)
 
-  const body = await readBody(event)
+  const body = await validatedBody(event, keyboardSubmissionBodySchema)
   // The database builds brand_keyboard_slug from brand_slug and slug.
-  const keyboardInput = pickTableFields('keyboards', body?.keyboard || {}, [
+  const keyboardInput = pickTableFields('keyboards', body.keyboard || {}, [
     'brand_keyboard_slug',
   ])
-
-  if (!keyboardInput.name || !keyboardInput.brand_slug) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Missing keyboard name or brand',
-    })
-  }
 
   const slug = urlSlugify(String(keyboardInput.name))
 

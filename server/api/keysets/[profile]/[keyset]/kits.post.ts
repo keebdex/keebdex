@@ -1,3 +1,5 @@
+import { keysetKitBodySchema } from '~/utils/schemas/keyset'
+
 export default defineEventHandler(async (event) => {
   const { profile, keyset } = getRouterParams(event)
   const profileKeysetId = `${profile}/${keyset}`
@@ -7,7 +9,7 @@ export default defineEventHandler(async (event) => {
     'keyset',
     profileKeysetId,
   )
-  const body = await readBody(event)
+  const body = await validatedBody(event, keysetKitBodySchema)
   const kit = pickTableFields('keyset_kits', body, MODERATION_FIELDS)
   // Staff reviewing a kit can approve/reject it while saving.
   const moderation = getModerationOverride(
@@ -51,8 +53,13 @@ export default defineEventHandler(async (event) => {
     }
   }
 
-  if (moderation) {
-    await cascadeKeysetReview(client, profileKeysetId, body.action, user.sub)
+  if (moderation && body.action) {
+    await cascadeKeysetReview(
+      client,
+      profileKeysetId,
+      body.action as 'approve' | 'reject',
+      user.sub,
+    )
   }
 
   return { success: true }

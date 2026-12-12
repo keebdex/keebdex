@@ -1,12 +1,11 @@
 import { omitSensitive, toNullableNumber } from '../../../utils'
-import {
-  canManageAssignment,
-} from '~/utils/permissions'
+import { canManageAssignment } from '~/utils/permissions'
+import { keyboardBodySchema } from '~/utils/schemas/keyboard'
 
 export default defineEventHandler(async (event) => {
   const { client, user, profile } = await getActorProfile(event)
   // The database builds brand_keyboard_slug from brand_slug and slug.
-  const rawBody = await readBody(event)
+  const rawBody = await validatedBody(event, keyboardBodySchema)
   const body = pickTableFields('keyboards', rawBody, [
     'brand_keyboard_slug',
     ...MODERATION_FIELDS,

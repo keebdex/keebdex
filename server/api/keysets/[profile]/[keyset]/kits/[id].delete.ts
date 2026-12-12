@@ -1,5 +1,13 @@
+import { z } from 'zod'
+import { numericIdParamSchema } from '~/utils/schemas/common'
+
+const paramsSchema = numericIdParamSchema.extend({
+  profile: z.string().min(1),
+  keyset: z.string().min(1),
+})
+
 export default defineEventHandler(async (event) => {
-  const { id, profile, keyset } = getRouterParams(event)
+  const { id, profile, keyset } = await validatedParams(event, paramsSchema)
   const profileKeysetId = `${profile}/${keyset}`
 
   const { client, parent, isOfficial, isStaff } =
@@ -9,7 +17,7 @@ export default defineEventHandler(async (event) => {
   await deleteChildSubmission({
     client,
     table: 'keyset_kits',
-    match: { ...match, id: id! },
+    match: { ...match, id },
     label: 'kit',
     note: await readDeletionNote(event, isStaff),
   })

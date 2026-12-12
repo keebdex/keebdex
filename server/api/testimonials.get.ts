@@ -1,12 +1,19 @@
 import { serverSupabaseClient } from '#supabase/server'
+import {
+  booleanFlag,
+  createPaginationQuerySchema,
+} from '~/utils/schemas/common'
+
+const querySchema = createPaginationQuerySchema({
+  defaultSize: 12,
+  maxSize: 48,
+}).extend({
+  featured: booleanFlag,
+})
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
-  const query = getQuery(event)
-
-  const page = Math.max(Number(query.page) || 1, 1)
-  const size = Math.min(Math.max(Number(query.size) || 12, 1), 48)
-  const featured = String(query.featured ?? '').trim() === 'true'
+  const { page, size, featured } = await validatedQuery(event, querySchema)
 
   const from = (page - 1) * size
   const to = from + size - 1

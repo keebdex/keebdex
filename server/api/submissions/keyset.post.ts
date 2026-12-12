@@ -1,25 +1,17 @@
-import { createError, defineEventHandler, readBody } from 'h3'
+import { createError, defineEventHandler } from 'h3'
 import { getActorProfile } from '../../utils/admin'
 import { urlSlugify } from '~/utils/slug'
-import {
-  canManageAssignment,
-} from '~/utils/permissions'
+import { canManageAssignment } from '~/utils/permissions'
+import { keysetSubmissionBodySchema } from '~/utils/schemas/keyset'
 
 export default defineEventHandler(async (event) => {
   const { client, user, profile } = await getActorProfile(event)
 
-  const body = await readBody(event)
+  const body = await validatedBody(event, keysetSubmissionBodySchema)
   // The database builds profile_keyset_id from profile_id and slug.
-  const keysetInput = pickTableFields('keysets', body?.keyset || {}, [
+  const keysetInput = pickTableFields('keysets', body.keyset || {}, [
     'profile_keyset_id',
   ])
-
-  if (!keysetInput.name || !keysetInput.profile_id) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Missing keyset name or profile',
-    })
-  }
 
   const slug = urlSlugify(String(keysetInput.name))
 

@@ -1,5 +1,6 @@
 import { crc32 } from 'crc'
 import slugify from 'slugify'
+import { colorwayBodySchema } from '~/utils/schemas/artisan'
 
 const selfMakers = ['alpha-keycaps', 'gooey-keys']
 
@@ -9,7 +10,7 @@ export default defineEventHandler(async (event) => {
 
   const { client, user, isStaff, attribute } =
     await getChildSubmissionContext(event, 'artisan', makerSculptId)
-  const body = await readBody(event)
+  const body = await validatedBody(event, colorwayBodySchema)
   // Staff reviewing a colorway can approve/reject it while saving.
   const moderation = getModerationOverride(
     body?.action,
@@ -82,8 +83,14 @@ export default defineEventHandler(async (event) => {
     result = data
   }
 
-  if (moderation) {
-    await cascadeSculptReview(client, maker, sculpt, body.action, user.sub)
+  if (moderation && body.action) {
+    await cascadeSculptReview(
+      client,
+      maker!,
+      sculpt!,
+      body.action as 'approve' | 'reject',
+      user.sub,
+    )
   }
 
   return result

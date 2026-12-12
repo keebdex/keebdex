@@ -1,6 +1,13 @@
 import { serverSupabaseClient } from '#supabase/server'
+import { z } from 'zod'
 import { PUBLISHED_FILTER } from '../utils'
 import { logoUrl } from '~/utils/logo'
+
+const querySchema = z.object({
+  term: z.string().optional(),
+  query: z.string().optional(),
+  module: z.string().optional(),
+})
 
 const {
   public: { imgUrl },
@@ -74,7 +81,7 @@ const SELECT = {
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
 
-  const { term, query, module } = getQuery(event)
+  const { term, query, module } = await validatedQuery(event, querySchema)
   // Trimmed and cut to the longest accepted term
   const queryText = cleanSearchTerm(term || query)
 

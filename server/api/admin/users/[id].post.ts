@@ -1,37 +1,34 @@
-import { createError, defineEventHandler, readBody } from 'h3'
+import { createError, defineEventHandler } from 'h3'
+import { z } from 'zod'
 import { Constants } from '~/types/database.types'
 import { requireAdminClient } from '../../../utils/admin'
 
-const ALLOWED_ROLES = new Set(Constants.public.Enums.user_role)
+const paramsSchema = z.object({ id: z.uuid() })
+
+const bodySchema = z.object({
+  role: z.enum(Constants.public.Enums.user_role).nullish(),
+  assignments: z.array(z.string()).nullish(),
+  supporter: z.boolean().optional(),
+})
 
 export default defineEventHandler(async (event) => {
   const client = await requireAdminClient(event)
+  const { id } = await validatedParams(event, paramsSchema, {
+    statusMessage: 'Invalid user id',
+  })
+  const body = await validatedBody(event, bodySchema)
 
-  const id = event.context.params?.id
-  if (!id) {
-    throw createError({ statusCode: 400, statusMessage: 'Missing user id' })
-  }
-
-  const body = await readBody(event)
-
-  const role = body?.role ?? null
-  const assignments = Array.isArray(body?.assignments)
+  const role = body.role ?? null
+  const assignments = Array.isArray(body.assignments)
     ? [
         ...new Set(
-          body.assignments.map((item: unknown) => String(item).trim()).filter(Boolean),
+          body.assignments.map((item) => item.trim()).filter(Boolean),
         ),
       ]
     : null
 
-  if (role !== null && !ALLOWED_ROLES.has(role)) {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid role' })
-  }
-
   // The Supporter badge is independent of the role; left as is when omitted
-  const supporter = body?.supporter
-  if (supporter !== undefined && typeof supporter !== 'boolean') {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid supporter' })
-  }
+  const supporter = body.supporter
 
   const payload = {
     role,

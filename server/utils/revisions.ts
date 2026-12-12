@@ -50,16 +50,6 @@ export const requireRevisionStaff = async (event: H3Event) => {
   return actor
 }
 
-export const parseRevisionId = (id: unknown) => {
-  const revisionId = Number(id)
-
-  if (!Number.isInteger(revisionId) || revisionId <= 0) {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid revision id' })
-  }
-
-  return revisionId
-}
-
 /**
  * Maps database errors from `revert_revision()` to HTTP errors; their
  * messages are written for users. A conflicting undo (`RV409`) lists the
