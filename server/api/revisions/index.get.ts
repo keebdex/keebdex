@@ -25,16 +25,17 @@ const appSources = Object.values(APP_REVISION_SOURCES).flat()
 const BATCH_SIZE = 200
 const MAX_BATCHES = 10
 
-// Messages end in a period, so `zodMessage` shows them without the field
-// name. A message on the base schema also covers its checks (`.min()`, ...).
+// `validate` words a bad value as `Invalid <field>.`; the messages here are
+// for fields whose noun differs or whose limits should not show. A message on
+// the base schema also covers its checks (`.min()`, ...).
 const querySchema = z
   .object({
-    domain: z.enum(KEEB_MODULES, 'Invalid domain.').optional(),
+    domain: z.enum(KEEB_MODULES).optional(),
     parent_key: z.string('Invalid parent key.').min(1).optional(),
     entity_type: z.enum(SUGGESTION_ENTITY_TYPES, 'Invalid record.').optional(),
     entity_id: z.coerce.number('Invalid record.').int().positive().optional(),
     run_id: z.string('Invalid run.').min(1).max(100).optional(),
-    source: z.enum(REVISION_SOURCE_GROUPS, 'Invalid source.').optional(),
+    source: z.enum(REVISION_SOURCE_GROUPS).optional(),
     hide_syncs: booleanFlag,
     before: z.preprocess(
       (value) => (value === '' ? undefined : value),

@@ -4,10 +4,10 @@ import { KEEB_MODULES } from '~/utils/keeb-modules'
 import { LEADERBOARD_PERIODS } from '~/utils/leaderboard'
 
 const querySchema = z.object({
-  period: z.enum(LEADERBOARD_PERIODS, 'Invalid period.').default('all'),
+  period: z.enum(LEADERBOARD_PERIODS).default('all'),
   module: z.preprocess(
     (value) => (value === '' ? undefined : value),
-    z.enum(KEEB_MODULES, 'Invalid module.').optional(),
+    z.enum(KEEB_MODULES).optional(),
   ),
 })
 

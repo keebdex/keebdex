@@ -6,9 +6,9 @@ import { requireAdminClient } from '../../../utils/admin'
 const paramsSchema = z.object({ id: z.uuid() })
 
 const bodySchema = z.object({
-  role: z.enum(Constants.public.Enums.user_role, 'Invalid role.').nullish(),
-  assignments: z.array(z.string(), 'Invalid assignments.').nullish(),
-  supporter: z.boolean('Invalid supporter.').optional(),
+  role: z.enum(Constants.public.Enums.user_role).nullish(),
+  assignments: z.array(z.string()).nullish(),
+  supporter: z.boolean().optional(),
 })
 
 export default defineEventHandler(async (event) => {
