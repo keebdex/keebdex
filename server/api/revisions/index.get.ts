@@ -25,30 +25,20 @@ const appSources = Object.values(APP_REVISION_SOURCES).flat()
 const BATCH_SIZE = 200
 const MAX_BATCHES = 10
 
-// A positive integer, every failure reported as `message`
-const positiveInt = (message: string) =>
-  z.coerce.number(message).int(message).positive(message)
-
-// Messages end in a period, so `zodMessage` shows them without the field name
+// Messages end in a period, so `zodMessage` shows them without the field
+// name. A message on the base schema also covers its checks (`.min()`, ...).
 const querySchema = z
   .object({
     domain: z.enum(KEEB_MODULES, 'Invalid domain.').optional(),
-    parent_key: z
-      .string('Invalid parent key.')
-      .min(1, 'Invalid parent key.')
-      .optional(),
+    parent_key: z.string('Invalid parent key.').min(1).optional(),
     entity_type: z.enum(SUGGESTION_ENTITY_TYPES, 'Invalid record.').optional(),
-    entity_id: positiveInt('Invalid record.').optional(),
-    run_id: z
-      .string('Invalid run.')
-      .min(1, 'Invalid run.')
-      .max(100, 'Invalid run.')
-      .optional(),
+    entity_id: z.coerce.number('Invalid record.').int().positive().optional(),
+    run_id: z.string('Invalid run.').min(1).max(100).optional(),
     source: z.enum(REVISION_SOURCE_GROUPS, 'Invalid source.').optional(),
     hide_syncs: booleanFlag,
     before: z.preprocess(
       (value) => (value === '' ? undefined : value),
-      positiveInt('Invalid cursor.').optional(),
+      z.coerce.number('Invalid cursor.').int().positive().optional(),
     ),
     groups: clampedInt(20, 1, MAX_GROUPS),
   })

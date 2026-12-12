@@ -10,7 +10,7 @@ const bodySchema = z.object({
     Constants.public.Enums.keyset_color_matching_system,
     SYSTEM_AND_CODE,
   ),
-  code: z.string(SYSTEM_AND_CODE).trim().min(1, SYSTEM_AND_CODE),
+  code: z.string(SYSTEM_AND_CODE).trim().min(1),
 })
 
 /**
