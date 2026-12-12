@@ -82,10 +82,12 @@ export const COLLECTION_ITEM_KEYS = [
   'keyboard_item_id',
 ] as const
 
+/**
+ * A new item. Its `uid` and `collection_id` come from the route, so any in the
+ * body are ignored.
+ */
 export const collectionItemBodySchema = collectionItemFieldsSchema
   .extend({
-    uid: z.uuid(),
-    collection_id: z.uuid(),
     artisan_item_id: recordIdSchema.nullish(),
     keyset_item_id: z.string().min(1).nullish(),
     keyboard_item_id: recordIdSchema.nullish(),

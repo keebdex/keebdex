@@ -7,12 +7,21 @@ import {
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
-  await validatedParams(event, collectionParamsSchema)
-
-  const body = pickTableFields(
-    'user_collection_items',
-    await validatedBody(event, collectionItemBodySchema),
+  const { id, collection } = await validatedParams(
+    event,
+    collectionParamsSchema,
   )
+
+  // The route names the owner and the collection, never the body
+  const body = {
+    ...pickTableFields(
+      'user_collection_items',
+      await validatedBody(event, collectionItemBodySchema),
+      ['id', 'uid', 'collection_id'],
+    ),
+    uid: id,
+    collection_id: collection,
+  }
 
   const selectedItemKey = COLLECTION_ITEM_KEYS.find(
     (key) => body?.[key] !== undefined && body?.[key] !== null,

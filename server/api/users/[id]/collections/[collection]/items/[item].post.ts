@@ -6,10 +6,16 @@ import {
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
-  const { id, item } = await validatedParams(event, collectionItemParamsSchema)
+  const { id, collection, item } = await validatedParams(
+    event,
+    collectionItemParamsSchema,
+  )
+  // The route names the item and its owner; `collection_id` in the body
+  // moves it to another collection
   const body = pickTableFields(
     'user_collection_items',
     await validatedBody(event, collectionItemPatchSchema),
+    ['id', 'uid'],
   )
 
   const { data, error } = await client
@@ -17,6 +23,7 @@ export default defineEventHandler(async (event) => {
     .update(body)
     .eq('id', item)
     .eq('uid', id)
+    .eq('collection_id', collection)
 
   if (error) {
     throw createError({
