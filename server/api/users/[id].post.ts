@@ -26,7 +26,7 @@ export default defineEventHandler(async (event) => {
   if (user.sub !== id)
     throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
 
-  const payload = await readValidatedBody(event, profileSchema.parse)
+  const payload = await validatedBody(event, profileSchema)
 
   const client = await serverSupabaseClient(event)
   const { data, error } = await client

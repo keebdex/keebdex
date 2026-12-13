@@ -1,8 +1,10 @@
 import { serverSupabaseClient } from '#supabase/server'
+import { colorBodySchema } from '~/utils/schemas/keyset'
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
-  const body = pickTableFields('colors', await readBody(event))
+  const rawBody = await validatedBody(event, colorBodySchema)
+  const body = pickTableFields('colors', rawBody)
 
   const query = body.id
     ? client.from('colors').update(body).eq('id', body.id)

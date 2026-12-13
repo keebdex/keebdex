@@ -1,4 +1,5 @@
-import { createError, defineEventHandler, getRouterParam } from 'h3'
+import { createError, defineEventHandler } from 'h3'
+import { numericIdParamSchema } from '~/utils/schemas/common'
 import { getActorProfile } from '../../utils/admin'
 import {
   getSuggestion,
@@ -12,7 +13,10 @@ import {
  */
 export default defineEventHandler(async (event) => {
   const { client } = await getActorProfile(event)
-  const suggestion = await getSuggestion(client, getRouterParam(event, 'id'))
+  const { id } = await validatedParams(event, numericIdParamSchema, {
+    statusMessage: 'Invalid suggestion id',
+  })
+  const suggestion = await getSuggestion(client, id)
 
   const { data, error } = await suggestionsTable(client)
     .delete()

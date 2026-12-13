@@ -1,19 +1,17 @@
-import {
-  canManageAssignment,
-} from '~/utils/permissions'
+import { canManageAssignment } from '~/utils/permissions'
+import { keysetBodySchema } from '~/utils/schemas/keyset'
 
 export default defineEventHandler(async (event) => {
   const { profile: profileId, keyset: keysetSlug } = getRouterParams(event)
   const { client, user, profile } = await getActorProfile(event)
   // The database builds profile_keyset_id from profile_id and slug.
-  const rawBody = await readBody(event)
+  const rawBody = await validatedBody(event, keysetBodySchema)
   const body = pickTableFields('keysets', rawBody, [
     'profile_keyset_id',
     ...MODERATION_FIELDS,
   ])
 
-  const isStaff =
-    canManageAssignment(profile, `${profileId}/${keysetSlug}`)
+  const isStaff = canManageAssignment(profile, `${profileId}/${keysetSlug}`)
 
   // Staff set the Review Status from the form; the server writes the rest,
   // and approving keeps the keyset's status-less kits in review.

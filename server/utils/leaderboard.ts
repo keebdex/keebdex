@@ -1,17 +1,16 @@
 import type { H3Event } from 'h3'
-import { isKeebModule } from '~/utils/keeb-modules'
-import { isLeaderboardPeriod } from '~/utils/leaderboard'
+import { z } from 'zod'
+import { KEEB_MODULES } from '~/utils/keeb-modules'
+import { LEADERBOARD_PERIODS } from '~/utils/leaderboard'
+
+const querySchema = z.object({
+  period: z.enum(LEADERBOARD_PERIODS).default('all'),
+  module: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.enum(KEEB_MODULES).optional(),
+  ),
+})
 
 /** `?period=all|month&module=` of the leaderboard endpoints, validated. */
-export const getLeaderboardQuery = (event: H3Event) => {
-  const { period = 'all', module } = getQuery(event)
-
-  if (!isLeaderboardPeriod(period)) {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid period' })
-  }
-  if (module && !isKeebModule(module)) {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid module' })
-  }
-
-  return { period, module: module || undefined }
-}
+export const getLeaderboardQuery = (event: H3Event) =>
+  validatedQuery(event, querySchema)

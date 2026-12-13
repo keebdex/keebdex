@@ -1,15 +1,18 @@
 import { serverSupabaseClient } from '#supabase/server'
+import { collectionParamsSchema } from '~/utils/schemas/collection'
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
-
-  const { params } = event.context
+  const { id, collection } = await validatedParams(
+    event,
+    collectionParamsSchema,
+  )
 
   const { error: itemsError } = await client
     .from('user_collection_items')
     .delete()
-    .eq('uid', params?.id)
-    .eq('collection_id', params?.collection)
+    .eq('uid', id)
+    .eq('collection_id', collection)
 
   if (itemsError) {
     throw createError({
@@ -21,8 +24,8 @@ export default defineEventHandler(async (event) => {
   const { data, error } = await client
     .from('user_collections')
     .delete()
-    .eq('id', params?.collection)
-    .eq('uid', params?.id)
+    .eq('id', collection)
+    .eq('uid', id)
 
   if (error) {
     throw createError({

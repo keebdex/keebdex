@@ -36,13 +36,5 @@ export const getCandidate = async (client: SupabaseClient, id: number) => {
   return data as IngestCandidateRow
 }
 
-/** The `[id]` route param as a candidate id. */
-export const candidateId = (value: string | undefined) => {
-  const id = Number(value)
-
-  if (!Number.isInteger(id) || id <= 0) {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid candidate' })
-  }
-
-  return id
-}
+/** The 400 a malformed `[id]` route param answers (`validatedParams`). */
+export const candidateParamsError = { statusMessage: 'Invalid candidate' }

@@ -1,12 +1,12 @@
-import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
+import { createError, defineEventHandler } from 'h3'
 import { z } from 'zod'
 import {
-  parseRevisionId,
   requireRevisionStaff,
   revisionError,
   revisionsTable,
 } from '../../../utils/revisions'
 import { canManageAssignment } from '~/utils/permissions'
+import { numericIdParamSchema } from '~/utils/schemas/common'
 
 const bodySchema = z.object({ mode: z.enum(['undo', 'restore']) })
 
@@ -18,12 +18,12 @@ const bodySchema = z.object({ mode: z.enum(['undo', 'restore']) })
  */
 export default defineEventHandler(async (event) => {
   const { client, profile } = await requireRevisionStaff(event)
-  const id = parseRevisionId(getRouterParam(event, 'id'))
-  const body = bodySchema.safeParse(await readBody(event))
-
-  if (!body.success) {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid revert mode' })
-  }
+  const { id } = await validatedParams(event, numericIdParamSchema, {
+    statusMessage: 'Invalid revision id',
+  })
+  const { mode } = await validatedBody(event, bodySchema, {
+    statusMessage: 'Invalid revert mode',
+  })
 
   const { data: revision, error } = await revisionsTable(client)
     .select('id, scope')
@@ -47,7 +47,7 @@ export default defineEventHandler(async (event) => {
 
   const { data, error: revertError } = await (client as any).rpc(
     'revert_revision',
-    { p_id: id, p_mode: body.data.mode },
+    { p_id: id, p_mode: mode },
   )
 
   if (revertError) throw revisionError(revertError)

@@ -1,26 +1,31 @@
 import { serverSupabaseClient } from '#supabase/server'
+import {
+  COLLECTION_ITEM_KEYS,
+  collectionItemBodySchema,
+  collectionParamsSchema,
+} from '~/utils/schemas/collection'
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
-
-  const body = pickTableFields('user_collection_items', await readBody(event))
-
-  const keys = [
-    'artisan_item_id',
-    'keyset_item_id',
-    'keyboard_item_id',
-  ] as const
-
-  const selectedItemKey = keys.find(
-    (key) => body?.[key] !== undefined && body?.[key] !== null,
+  const { id, collection } = await validatedParams(
+    event,
+    collectionParamsSchema,
   )
 
-  if (!selectedItemKey) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Collection item reference is required',
-    })
+  // The route names the owner and the collection, never the body
+  const body = {
+    ...pickTableFields(
+      'user_collection_items',
+      await validatedBody(event, collectionItemBodySchema),
+      ['id', 'uid', 'collection_id'],
+    ),
+    uid: id,
+    collection_id: collection,
   }
+
+  const selectedItemKey = COLLECTION_ITEM_KEYS.find(
+    (key) => body?.[key] !== undefined && body?.[key] !== null,
+  )!
 
   const { data: exist, error: checkError } = await client
     .from('user_collection_items')

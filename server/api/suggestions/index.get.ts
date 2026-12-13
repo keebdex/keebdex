@@ -1,11 +1,16 @@
-import { createError, defineEventHandler, getQuery } from 'h3'
+import { createError, defineEventHandler } from 'h3'
+import { z } from 'zod'
 import { getReviewQueueContext } from '../../utils/submission-queue'
 import {
   SUGGESTION_COLUMNS,
   suggestionsTable,
   withSuggestionRecords,
 } from '../../utils/edit-suggestions'
-import { isKeebModule } from '~/utils/keeb-modules'
+import { KEEB_MODULES } from '~/utils/keeb-modules'
+
+const querySchema = z.object({
+  domain: z.enum(KEEB_MODULES),
+})
 
 /**
  * Edits tab of `/{domain}/submissions`: suggestions of one domain and status,
@@ -14,14 +19,11 @@ import { isKeebModule } from '~/utils/keeb-modules'
  * users are narrowed to their own here too.
  */
 export default defineEventHandler(async (event) => {
-  const { client, user, isModerator, status, page, size, from } =
-    await getReviewQueueContext(event)
-
-  const domain = String(getQuery(event).domain || '')
-
-  if (!isKeebModule(domain)) {
-    throw createError({ statusCode: 400, statusMessage: 'Invalid domain' })
-  }
+  const [{ domain }, { client, user, isModerator, status, page, size, from }] =
+    await Promise.all([
+      validatedQuery(event, querySchema, { statusMessage: 'Invalid domain' }),
+      getReviewQueueContext(event),
+    ])
 
   let request = suggestionsTable(client)
     .select(SUGGESTION_COLUMNS, { count: 'exact' })

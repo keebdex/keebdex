@@ -4,6 +4,8 @@ import type { RevisionColor } from '~/utils/revisions'
 // fetched again on every change.
 const requested = new Set<number>()
 
+const MAX_COLORS_PER_REQUEST = 200
+
 /**
  * Colors by id, shared across the app, for a keyset's colors in forms and
  * diffs (which hold them as ids): ids not known yet are fetched from
@@ -19,7 +21,9 @@ export const useKeysetColorDetails = (
   )
 
   const remember = (colors: RevisionColor[]) => {
-    const unknown = colors.filter((color) => color?.id && !details.value[color.id])
+    const unknown = colors.filter(
+      (color) => color?.id && !details.value[color.id],
+    )
 
     if (unknown.length) {
       details.value = {
@@ -36,17 +40,31 @@ export const useKeysetColorDetails = (
 
       missing.forEach((id) => requested.add(id))
 
-      try {
-        const { data } = await $fetch<{ data: RevisionColor[] }>(
-          '/api/colors',
-          { query: { ids: missing.join(','), size: missing.length } },
-        )
+      // `/api/colors` answers at most this many colors per request
+      const batches = Array.from(
+        { length: Math.ceil(missing.length / MAX_COLORS_PER_REQUEST) },
+        (_, index) =>
+          missing.slice(
+            index * MAX_COLORS_PER_REQUEST,
+            (index + 1) * MAX_COLORS_PER_REQUEST,
+          ),
+      )
 
-        remember(data)
-      } catch (error) {
-        missing.forEach((id) => requested.delete(id))
-        console.error('fetch colors error', error)
-      }
+      await Promise.all(
+        batches.map(async (batch) => {
+          try {
+            const { data } = await $fetch<{ data: RevisionColor[] }>(
+              '/api/colors',
+              { query: { ids: batch.join(','), size: batch.length } },
+            )
+
+            remember(data)
+          } catch (error) {
+            batch.forEach((id) => requested.delete(id))
+            console.error('fetch colors error', error)
+          }
+        }),
+      )
     },
     { immediate: true },
   )

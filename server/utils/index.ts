@@ -46,7 +46,7 @@ export const liveGroupBuys = <
  * keyboard. Public lists never pass it.
  */
 export const publishedOrOwnFilter = async (event: H3Event, own: unknown) => {
-  if (own !== '1' && own !== 'true') return PUBLISHED_FILTER
+  if (own !== true && own !== '1' && own !== 'true') return PUBLISHED_FILTER
 
   const user = await serverSupabaseUser(event)
 

@@ -21,16 +21,10 @@ const bodySchema = z
 export default defineEventHandler(async (event) => {
   const { client, user } = await getNotificationsContext(event)
 
-  const result = bodySchema.safeParse(await readBody(event))
-  if (!result.success) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: result.error.issues[0]?.message,
-    })
-  }
+  const patch = await validatedBody(event, bodySchema)
 
   const updatedAt = new Date().toISOString()
-  const rows = Object.entries(result.data).map(([preference, enabled]) => ({
+  const rows = Object.entries(patch).map(([preference, enabled]) => ({
     user_id: user.sub,
     preference,
     enabled,

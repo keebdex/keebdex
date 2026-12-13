@@ -4,7 +4,7 @@ import { toLeaderboardEntry } from '~/utils/leaderboard'
 // The public board, the same for every visitor; the caller's own rank is
 // /api/leaderboard/me
 export default defineEventHandler(async (event) => {
-  const { period, module } = getLeaderboardQuery(event)
+  const { period, module } = await getLeaderboardQuery(event)
   const client = await serverSupabaseClient(event)
 
   const { data, error } = await client.rpc('leaderboard', {

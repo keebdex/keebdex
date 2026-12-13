@@ -1,9 +1,29 @@
 import { serverSupabaseClient } from '#supabase/server'
+import { z } from 'zod'
+import {
+  booleanFlag,
+  createPaginationQuerySchema,
+} from '~/utils/schemas/common'
 import { omitSensitive } from '../../utils'
 
 const MAX_PAGE_SIZE = 72
 // matches SEARCH_TERM_MIN_LENGTH in app/utils
 const MIN_TERM_LENGTH = 3
+
+const querySchema = createPaginationQuerySchema({
+  defaultSize: 24,
+  maxSize: MAX_PAGE_SIZE,
+}).extend({
+  q: z
+    .string()
+    .default('')
+    .transform(cleanSearchTerm)
+    .refine(
+      (term) => term.length >= MIN_TERM_LENGTH,
+      `Search term must be at least ${MIN_TERM_LENGTH} characters.`,
+    ),
+  exact: booleanFlag,
+})
 
 /**
  * Every artisan colorway whose name matches the term, ordered by maker then
@@ -12,21 +32,15 @@ const MIN_TERM_LENGTH = 3
  */
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
-  const { q, page, size, exact } = getQuery(event)
+  const {
+    q: term,
+    page,
+    size: pageSize,
+    exact: exactMatch,
+  } = await validatedQuery(event, querySchema)
 
-  const term = cleanSearchTerm(q)
-
-  if (term.length < MIN_TERM_LENGTH) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: `Search term must be at least ${MIN_TERM_LENGTH} characters.`,
-    })
-  }
-
-  const pageSize = Math.min(Math.max(Number(size) || 24, 1), MAX_PAGE_SIZE)
-  const from = (Math.max(Number(page) || 1, 1) - 1) * pageSize
+  const from = (page - 1) * pageSize
   const to = from + pageSize - 1
-  const exactMatch = exact === '1' || exact === 'true'
 
   const { data, count, error } = await matchColorwaysByName(client, term, {
     count: 'exact',

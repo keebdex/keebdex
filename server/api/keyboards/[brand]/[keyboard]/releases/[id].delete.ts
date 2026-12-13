@@ -1,15 +1,11 @@
 import { serverSupabaseClient } from '#supabase/server'
+import { numericIdParamSchema } from '~/utils/schemas/common'
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
-  const { id } = getRouterParams(event)
-
-  if (!id) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Release ID is required',
-    })
-  }
+  const { id } = await validatedParams(event, numericIdParamSchema, {
+    statusMessage: 'Invalid release ID',
+  })
 
   // Check if release has variants
   const { count, error: countError } = await client

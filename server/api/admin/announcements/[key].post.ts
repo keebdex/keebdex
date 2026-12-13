@@ -1,4 +1,4 @@
-import { createError, defineEventHandler, getRouterParam, readBody } from 'h3'
+import { createError, defineEventHandler, getRouterParam } from 'h3'
 import { requireAdminClient } from '../../../utils/admin'
 import { announcementPatchSchema } from '~/utils/schemas/announcement'
 
@@ -7,10 +7,7 @@ import { announcementPatchSchema } from '~/utils/schemas/announcement'
 export default defineEventHandler(async (event) => {
   const client = await requireAdminClient(event)
 
-  const body = parseAnnouncementBody(
-    announcementPatchSchema,
-    await readBody(event),
-  )
+  const body = await validatedBody(event, announcementPatchSchema)
 
   const { data, error } = await client
     .from('announcements')

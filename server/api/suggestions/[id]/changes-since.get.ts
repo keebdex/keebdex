@@ -1,5 +1,6 @@
-import { createError, defineEventHandler, getRouterParam } from 'h3'
+import { createError, defineEventHandler } from 'h3'
 import { isEqual } from 'es-toolkit'
+import { numericIdParamSchema } from '~/utils/schemas/common'
 import {
   getSuggestion,
   suggestionError,
@@ -24,7 +25,12 @@ const LIMIT = 100
  */
 export default defineEventHandler(async (event) => {
   const { client } = await requireRevisionStaff(event)
-  const { id } = await getSuggestion(client, getRouterParam(event, 'id'))
+  const { id: suggestionId } = await validatedParams(
+    event,
+    numericIdParamSchema,
+    { statusMessage: 'Invalid suggestion id' },
+  )
+  const { id } = await getSuggestion(client, suggestionId)
 
   const { data: suggestion, error: suggestionReadError } =
     await suggestionsTable(client)

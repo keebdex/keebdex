@@ -1,4 +1,8 @@
 import { serverSupabaseClient, serverSupabaseUser } from '#supabase/server'
+import {
+  collectionBodySchema,
+  collectionParamsSchema,
+} from '~/utils/schemas/collection'
 
 export default defineEventHandler(async (event) => {
   const user = await serverSupabaseUser(event)
@@ -7,18 +11,19 @@ export default defineEventHandler(async (event) => {
   if (user.sub !== event.context.params?.id)
     throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
 
+  const { collection } = await validatedParams(event, collectionParamsSchema)
   const client = await serverSupabaseClient(event)
   // Ownership and identity never change through this endpoint
-  const {
-    id: _id,
-    uid: _uid,
-    ...body
-  } = pickTableFields('user_collections', await readBody(event))
+  const body = pickTableFields(
+    'user_collections',
+    await validatedBody(event, collectionBodySchema),
+    ['id', 'uid'],
+  )
 
   const { data, error } = await client
     .from('user_collections')
     .update(body)
-    .eq('id', event.context.params?.collection)
+    .eq('id', collection)
     .eq('uid', user.sub)
     .select('id')
 

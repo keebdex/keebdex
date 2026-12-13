@@ -1,6 +1,5 @@
-import {
-  canManageAssignment,
-} from '~/utils/permissions'
+import { canManageAssignment } from '~/utils/permissions'
+import { sculptBodySchema } from '~/utils/schemas/artisan'
 
 export default defineEventHandler(async (event) => {
   const { client, user, profile } = await getActorProfile(event)
@@ -11,14 +10,17 @@ export default defineEventHandler(async (event) => {
   // `bun run generate:table-fields` regenerated.
   // The database builds maker_sculpt_id (update_maker_sculpt_id) and sets
   // source_slug on the first rename of a synced sculpt (keep_source_slug).
+  const rawBody = await validatedBody(event, sculptBodySchema)
   const body: Record<string, unknown> = pickTableFields(
     'artisan_sculpts',
-    await readBody(event),
+    rawBody,
     [...MODERATION_FIELDS, 'maker_sculpt_id', 'source_slug'],
   )
 
-  const isStaff =
-    canManageAssignment(profile, String(body.maker_id || makerId || ''))
+  const isStaff = canManageAssignment(
+    profile,
+    String(body.maker_id || makerId || ''),
+  )
 
   // Moderation fields are only ever set by the server, never trusted from
   // the client.

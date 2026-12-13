@@ -1,4 +1,4 @@
-import { defineEventHandler, readBody } from 'h3'
+import { defineEventHandler } from 'h3'
 import { requireAdminClient } from '../../utils/admin'
 import { announcementSchema } from '~/utils/schemas/announcement'
 
@@ -6,7 +6,7 @@ import { announcementSchema } from '~/utils/schemas/announcement'
 export default defineEventHandler(async (event) => {
   const client = await requireAdminClient(event)
 
-  const body = parseAnnouncementBody(announcementSchema, await readBody(event))
+  const body = await validatedBody(event, announcementSchema)
 
   const { data, error } = await client
     .from('announcements')

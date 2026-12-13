@@ -1,5 +1,5 @@
 import { serverSupabaseClient, serverSupabaseUser } from '#supabase/server'
-import { createError, defineEventHandler, readBody } from 'h3'
+import { createError, defineEventHandler } from 'h3'
 import { z } from 'zod'
 import { themePresets } from '~/utils/theme-presets'
 
@@ -28,14 +28,7 @@ export default defineEventHandler(async (event) => {
   if (user.sub !== id)
     throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
 
-  const result = appearanceSchema.safeParse(await readBody(event))
-  if (!result.success) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: result.error.issues[0]?.message,
-    })
-  }
-  const patch = result.data
+  const patch = await validatedBody(event, appearanceSchema)
 
   const client = await serverSupabaseClient(event)
   const { data: existing, error: readError } = await client

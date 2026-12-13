@@ -4,7 +4,7 @@ import { toLeaderboardEntry } from '~/utils/leaderboard'
 // The caller's own row on the board, ranked even when they hid themselves;
 // null when signed out or without contributions in the period
 export default defineEventHandler(async (event) => {
-  const { period, module } = getLeaderboardQuery(event)
+  const { period, module } = await getLeaderboardQuery(event)
   const user = await serverSupabaseUser(event)
 
   if (!user) return null

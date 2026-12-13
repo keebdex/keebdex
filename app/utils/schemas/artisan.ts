@@ -1,5 +1,10 @@
 import { Constants } from '~/types/database.types'
 import { discordInviteRegex, instagramProfileRegex } from '~/utils'
+import {
+  moderationFieldsSchema,
+  nullableNumber,
+  recordIdSchema,
+} from '~/utils/schemas/common'
 import { z } from 'zod'
 
 const optionalTextSchema = z.string().nullish().or(z.string().min(0).max(0))
@@ -101,3 +106,41 @@ export const colorwaySchema = z.object({
   sculpt_id: z.string().min(1),
   maker_sculpt_id: z.string().min(1),
 })
+
+// Request bodies of the save endpoints. They are partial (a save sends only
+// what changed, or the whole record) and loose: keys they don't list pass
+// through to `pickTableFields`, which decides the writable columns.
+
+/** `artisan_*.overridden_fields`: Google Doc fields edited in the app. */
+const overriddenFieldsSchema = z.string().array().nullish()
+
+export const makerBodySchema = makerSchema
+  .partial()
+  .extend({
+    bio: optionalTextSchema,
+    invertible_logo: z.boolean().nullish(),
+  })
+  .loose()
+
+export const sculptBodySchema = sculptSchema
+  .partial()
+  .extend({
+    id: recordIdSchema.optional(),
+    maker_id: z.string().min(1).optional(),
+    sculpt_id: z.string().min(1).optional(),
+    overridden_fields: overriddenFieldsSchema,
+  })
+  .loose()
+
+export const colorwayBodySchema = colorwaySchema
+  .partial()
+  .extend({
+    id: recordIdSchema.optional(),
+    qty: nullableNumber,
+    order: nullableNumber,
+    price: nullableNumber,
+    colorway_id: z.string().nullish(),
+    overridden_fields: overriddenFieldsSchema,
+    ...moderationFieldsSchema.shape,
+  })
+  .loose()

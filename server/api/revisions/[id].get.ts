@@ -1,8 +1,8 @@
-import { createError, defineEventHandler, getRouterParam } from 'h3'
+import { createError, defineEventHandler } from 'h3'
+import { numericIdParamSchema } from '~/utils/schemas/common'
 import {
   REVISION_COLUMNS,
   getRevisionRecord,
-  parseRevisionId,
   requireRevisionStaff,
   revisionBefore,
   revisionsTable,
@@ -16,7 +16,9 @@ import {
  */
 export default defineEventHandler(async (event) => {
   const { client } = await requireRevisionStaff(event)
-  const id = parseRevisionId(getRouterParam(event, 'id'))
+  const { id } = await validatedParams(event, numericIdParamSchema, {
+    statusMessage: 'Invalid revision id',
+  })
 
   const { data, error } = await revisionsTable(client)
     .select(`${REVISION_COLUMNS}, snapshot`)

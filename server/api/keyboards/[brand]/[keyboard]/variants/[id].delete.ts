@@ -1,13 +1,12 @@
-export default defineEventHandler(async (event) => {
-  const { id, brand, keyboard } = getRouterParams(event)
-  const brandKeyboardSlug = `${brand}/${keyboard}`
+import { childIdParamSchema } from '~/utils/schemas/common'
 
-  if (!id) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: 'Variant ID is required',
-    })
-  }
+const paramsSchema = childIdParamSchema('brand', 'keyboard')
+
+export default defineEventHandler(async (event) => {
+  const { id, brand, keyboard } = await validatedParams(event, paramsSchema, {
+    statusMessage: 'Invalid variant ID',
+  })
+  const brandKeyboardSlug = `${brand}/${keyboard}`
 
   const { client, parent, isOfficial, isStaff } =
     await getChildSubmissionContext(event, 'keyboard', brandKeyboardSlug)

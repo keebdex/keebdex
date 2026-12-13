@@ -1,4 +1,5 @@
 import { normalizeFields, omitSensitive } from '../../../../utils'
+import { keyboardReleaseBodySchema } from '~/utils/schemas/keyboard'
 
 export default defineEventHandler(async (event) => {
   const { brand, keyboard } = getRouterParams(event)
@@ -11,7 +12,7 @@ export default defineEventHandler(async (event) => {
   )
   const body = pickTableFields(
     'keyboard_releases',
-    await readBody(event),
+    await validatedBody(event, keyboardReleaseBodySchema),
     MODERATION_FIELDS,
   )
 

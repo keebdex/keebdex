@@ -1,8 +1,13 @@
 import { serverSupabaseClient } from '#supabase/server'
+import { z } from 'zod'
+
+const querySchema = z.object({
+  term: z.string().optional(),
+})
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
-  const { term } = getQuery(event)
+  const { term } = await validatedQuery(event, querySchema)
 
   const searchTerm = cleanSearchTerm(term)
 
