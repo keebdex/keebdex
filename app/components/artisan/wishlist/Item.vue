@@ -1,13 +1,10 @@
 <template>
-  <figure class="flex h-full flex-col" :class="featured ? 'gap-3' : 'gap-2'">
-    <!-- A featured photo is at least square and grows to fill the rows it
-    spans, which the caps around it set -->
+  <figure class="flex h-full flex-col" :class="featured ? 'gap-4' : 'gap-2'">
+    <!-- Always square, featured too: the rows a featured cap spans leave
+    room to spare under its caption, which keeps it large and centered -->
     <div
       class="relative aspect-square overflow-hidden rounded-xl bg-elevated ring"
-      :class="[
-        highlighted ? 'ring-2 ring-primary' : 'ring-default',
-        featured && 'flex-1',
-      ]"
+      :class="frameClass"
     >
       <NuxtImg
         loading="lazy"
@@ -29,11 +26,8 @@
       </div>
     </div>
 
-    <figcaption class="min-w-0 px-0.5">
-      <p
-        class="truncate font-semibold text-highlighted"
-        :class="nameClass"
-      >
+    <figcaption class="min-w-0 px-0.5" :class="featured && 'text-center'">
+      <p class="truncate text-highlighted" :class="nameClass">
         {{ item.artisan.name }}
       </p>
       <p class="truncate text-muted" :class="captionClass">
@@ -57,15 +51,28 @@ const { item, buying, compact, featured } = defineProps({
 })
 
 const nameClass = computed(() => {
-  if (featured) return compact ? 'text-base' : 'text-2xl'
-  return compact ? 'text-sm' : 'text-base'
+  if (featured) return ['font-bold', compact ? 'text-lg' : 'text-3xl']
+  return ['font-semibold', compact ? 'text-sm' : 'text-base']
 })
 
 const captionClass = computed(() => {
-  if (featured) return compact ? 'text-sm' : 'text-lg'
+  if (featured) return compact ? 'text-sm' : 'text-xl'
   return compact ? 'text-xs' : 'text-sm'
 })
 
 // Top priority only means something on a list of caps wanted
 const highlighted = computed(() => buying && !!item.priority)
+
+// Featured caps stand out like Top Priority ones, with a thicker ring and a
+// glow; Top Priority keeps its badge to tell the two apart
+const frameClass = computed(() => {
+  if (featured) {
+    return [
+      'ring-primary shadow-xl shadow-primary/30',
+      compact ? 'ring-2' : 'ring-4',
+    ]
+  }
+
+  return highlighted.value ? 'ring-2 ring-primary' : 'ring-default'
+})
 </script>
