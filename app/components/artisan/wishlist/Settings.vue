@@ -98,10 +98,44 @@
         <legend :class="legendClass">Layout</legend>
 
         <UFormField
-          :label="countLabel(tradingConfig.columns, 'column')"
+          :label="columnsLabel"
           name="layout_columns"
         >
-          <USlider v-model="tradingConfig.columns" :min="1" :max="10" />
+          <USlider
+            v-model="tradingConfig.columns"
+            :min="1"
+            :max="WISHLIST_MAX_COLUMNS"
+          />
+        </UFormField>
+
+        <UFormField
+          label="Featured Size"
+          description="How large a featured cap shows, in cells."
+          name="layout_featured_size"
+        >
+          <!-- Featured caps will become a Supporter perk; marked ahead of
+          time, open to everyone for now -->
+          <template #hint>
+            <UTooltip text="A Supporter perk, free for everyone for now">
+              <UBadge
+                :label="SUPPORTER_BADGE.label"
+                :icon="SUPPORTER_BADGE.icon"
+                :color="SUPPORTER_BADGE.color"
+                variant="subtle"
+                size="sm"
+              />
+            </UTooltip>
+          </template>
+
+          <UTabs
+            v-model="tradingConfig.featured_size"
+            :items="featuredSizeItems"
+            :content="false"
+            size="xs"
+            aria-label="Featured size"
+            :ui="{ trigger: 'flex-1' }"
+            class="mt-2"
+          />
         </UFormField>
       </fieldset>
 
@@ -163,6 +197,23 @@ const { collectionItems, setType } = useWishlistPicker()
 
 // Each group of settings opens with a small mono heading
 const legendClass = ['mb-3 text-muted', eyebrowClass]
+
+// Featured caps may take a column more or less, to center them evenly
+const balancedColumns = useWishlistBalancedColumns()
+
+const columnsLabel = computed(() => {
+  const label = countLabel(tradingConfig.value.columns, 'column')
+
+  return balancedColumns.value
+    ? `${label} (${balancedColumns.value} with featured caps)`
+    : label
+})
+
+// 2×2, 3×3, 4×4 cells for each featured cap
+const featuredSizeItems = WISHLIST_FEATURED_SIZES.map((size) => ({
+  label: `${size}×${size}`,
+  value: size,
+}))
 
 const trading = computed(() => tradingConfig.value.type === 'trading')
 

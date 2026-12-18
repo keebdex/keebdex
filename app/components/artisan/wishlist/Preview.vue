@@ -36,6 +36,7 @@
         @remove="remove"
         @highlight="changePriority"
         @reorder="saveOrder"
+        @feature="toggleFeatured"
       />
 
       <SharedSnapshot ref="snapshot">
@@ -171,6 +172,18 @@ const changePriority = (itemId) => {
   })
 }
 
+// Shown large for this image only, up to WISHLIST_FEATURED_MAX per section
+const toggleFeatured = (item) => {
+  const section = [buyingItems.value, sellingItems.value].find((items) =>
+    items.includes(item),
+  )
+  const count = section?.filter((i) => i.featured).length || 0
+
+  if (!item.featured && count >= WISHLIST_FEATURED_MAX) return
+
+  item.featured = !item.featured
+}
+
 const remove = (item) => {
   // Replace array → ensures Vue updates UI
   if (item.collection_id === tradingCfg.value.buying.collection) {
@@ -247,6 +260,34 @@ const filename = computed(() => `wishlist-${tradingCfg.value.type}`)
 const capture = () => snapshot.value.capture()
 
 const shareOpen = ref(false)
+
+// Featured caps may move a section by a column; the settings show it
+const balancedColumns = useWishlistBalancedColumns()
+
+watchEffect(() => {
+  const { columns, featured_size, type } = tradingCfg.value
+  const sections =
+    type === 'trading'
+      ? [buyingItems.value, sellingItems.value]
+      : [buyingItems.value]
+  const moved = sections
+    .filter((items) => items.some((item) => item.featured))
+    .map((items) => {
+      const size = featured_size || 3
+
+      return {
+        before: wishlistColumns(wishlistCellCount(items, size), columns),
+        after: wishlistSectionColumns(items, columns, size),
+      }
+    })
+    .find(({ before, after }) => before !== after)
+
+  balancedColumns.value = moved?.after ?? null
+})
+
+onBeforeUnmount(() => {
+  balancedColumns.value = null
+})
 
 const textSections = computed(() =>
   wishlistSections(tradingCfg.value, buyingItems.value, sellingItems.value),

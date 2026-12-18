@@ -18,6 +18,8 @@ const createDefaultTradingConfig = (social: Record<string, string> = {}) => ({
   fnf_only: false,
   shipping_included: false,
   columns: 5,
+  // Cells per side of a featured cap (see `WISHLIST_FEATURED_SIZES`)
+  featured_size: 3,
 })
 
 export const useTradingConfig = () => {
@@ -37,6 +39,15 @@ export { createDefaultTradingConfig }
  */
 export const useWishlistSidebar = () =>
   useState('wishlist-sidebar-open', () => true)
+
+/**
+ * Columns the image uses instead of the configured ones, when featured caps
+ * move a section by one column to center them (see `wishlistSectionColumns`);
+ * `null` when every section keeps the configured count. Set by the preview,
+ * shown beside the Layout slider.
+ */
+export const useWishlistBalancedColumns = () =>
+  useState<number | null>('wishlist-balanced-columns', () => null)
 
 /** The kinds of list a wishlist image can be, in the order they are offered. */
 export const WISHLIST_TYPE_ITEMS = [
@@ -69,9 +80,14 @@ export const useWishlistPicker = () => {
     )
 
   const setType = (type: string) => {
-    const { social, columns } = config.value
+    const { social, columns, featured_size } = config.value
 
-    config.value = { ...createDefaultTradingConfig(social), columns, type }
+    config.value = {
+      ...createDefaultTradingConfig(social),
+      columns,
+      featured_size,
+      type,
+    }
   }
 
   return { collectionItems, setType }

@@ -58,6 +58,11 @@ const tips = computed(() => [
     } The order is saved to the collection, so the image opens the same way next time.`,
   },
   {
+    icon: 'solar:maximize-square-minimalistic-line-duotone',
+    title: 'Feature Your Grails',
+    description: `Feature up to ${WISHLIST_FEATURED_MAX} caps per list to show them large in the middle, with the rest around them. Featured Size in Layout sets how large; more columns leave room on both sides.`,
+  },
+  {
     icon: 'solar:trash-bin-minimalistic-line-duotone',
     title: 'Remove Is Just for This Image',
     description:
