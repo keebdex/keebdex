@@ -123,7 +123,7 @@ const groupedChildRequest = async (
     )
   }
 
-  return (columns: string, options?: { count: 'exact'; head: true }) => {
+  return (columns: string, options?: { count: 'exact'; head?: boolean }) => {
     const request = client
       .from(childTable)
       .select(columns, options)
@@ -246,7 +246,9 @@ export const countGroupedPending = async (
     status: 'Pending',
   })
 
-  const { count, error } = await children('id', { count: 'exact', head: true })
+  // GET with no rows rather than HEAD: a failed HEAD has no body, so its
+  // error would carry no message
+  const { count, error } = await children('id', { count: 'exact' }).limit(0)
 
   if (error) {
     throw createError({ statusCode: 500, statusMessage: error.message })

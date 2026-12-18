@@ -29,11 +29,13 @@ export default defineEventHandler(async (event) => {
 
   const scope = getAssignmentScope(profile)
 
+  // GET with no rows rather than HEAD, so a failed count carries a message
   const countColorways = async () => {
     let request = client
       .from('artisan_colorways')
-      .select('id', { count: 'exact', head: true })
+      .select('id', { count: 'exact' })
       .eq('review_status', 'Pending')
+      .limit(0)
 
     if (scope) request = request.in('maker_id', scope)
 
@@ -50,10 +52,11 @@ export default defineEventHandler(async (event) => {
   // own (made outside their scope) are left out.
   const countEdits = async (domain: KeebModule) => {
     const { count, error } = await suggestionsTable(client)
-      .select('id', { count: 'exact', head: true })
+      .select('id', { count: 'exact' })
       .eq('domain', domain)
       .eq('review_status', 'Pending')
       .neq('submitted_by', user.sub)
+      .limit(0)
 
     if (error) {
       throw createError({ statusCode: 500, statusMessage: error.message })
@@ -78,12 +81,26 @@ export default defineEventHandler(async (event) => {
     return (count as number) || 0
   }
 
+  // A count that fails (a statement timeout when the database stalls) shows
+  // as 0 instead of failing every badge; the error is logged with its label
+  const orZero = (label: string, count: Promise<number>) =>
+    count.catch((error) => {
+      console.error(`count pending ${label} error`, error)
+      return 0
+    })
+
   const [artisan, keyset, keyboard, discovered, ...edits] = await Promise.all([
-    countColorways(),
-    countGroupedPending(client, KEYSET_QUEUE, { userId: user.sub, scope }),
-    countGroupedPending(client, KEYBOARD_QUEUE, { userId: user.sub, scope }),
+    orZero('colorways', countColorways()),
+    orZero(
+      'kits',
+      countGroupedPending(client, KEYSET_QUEUE, { userId: user.sub, scope }),
+    ),
+    orZero(
+      'variants',
+      countGroupedPending(client, KEYBOARD_QUEUE, { userId: user.sub, scope }),
+    ),
     countDiscovered(),
-    ...KEEB_MODULES.map(countEdits),
+    ...KEEB_MODULES.map((domain) => orZero(`${domain} edits`, countEdits(domain))),
   ])
 
   const submissions = { artisan, keyset, keyboard }

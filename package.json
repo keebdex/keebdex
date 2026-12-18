@@ -43,15 +43,15 @@
     "prepare": "husky"
   },
   "dependencies": {
-    "@nuxtjs/sitemap": "9.4.0",
-    "@pinia/nuxt": "^1.0.3",
+    "@nuxtjs/sitemap": "9.4.1",
+    "@pinia/nuxt": "^1.0.4",
     "@takumi-rs/core": "2.23.2",
     "crc": "4.3.2",
     "es-toolkit": "^1.54.0",
-    "flag-icons": "^7.8.0",
+    "flag-icons": "^7.9.0",
     "modern-screenshot": "^4.6.8",
-    "papaparse": "5.7.1",
-    "pinia": "^4.1.0",
+    "papaparse": "5.7.2",
+    "pinia": "^4.1.1",
     "slugify": "^1.6.9",
     "vuedraggable": "^4.1.0",
     "zod": "^4.6.5"
@@ -59,19 +59,19 @@
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
-    "@iconify-json/simple-icons": "^1.2.106",
+    "@iconify-json/simple-icons": "^1.2.107",
     "@iconify-json/solar": "^1.2.18",
     "@nuxt/content": "^3.17.0",
     "@nuxt/devtools": "^4.3.0",
     "@nuxt/eslint": "^1.17.0",
     "@nuxt/fonts": "^1.2.2",
     "@nuxt/image": "^2.2.1",
-    "@nuxt/ui": "^4.13.2",
+    "@nuxt/ui": "^4.13.3",
     "@nuxtjs/device": "^4.0.0",
     "@nuxtjs/supabase": "2.1.0",
     "@tailwindcss/typography": "^0.5.20",
     "@takumi-rs/wasm": "2.23.2",
-    "@types/papaparse": "^5.5.2",
+    "@types/papaparse": "^5.5.3",
     "better-sqlite3": "^13.2.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
@@ -80,8 +80,8 @@
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "nuxt": "4.7.1",
-    "nuxt-og-image": "^7.4.0",
+    "nuxt-og-image": "^7.4.1",
     "nuxtseo-devtools-host": "^1.0.4",
-    "prettier": "^3.10.2"
+    "prettier": "^3.10.3"
   }
 }
