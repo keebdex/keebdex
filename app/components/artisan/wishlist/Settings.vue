@@ -113,6 +113,20 @@
           description="How large a featured cap shows, in cells."
           name="layout_featured_size"
         >
+          <!-- Featured caps will become a Supporter perk; marked ahead of
+          time, open to everyone for now -->
+          <template #hint>
+            <UTooltip text="A Supporter perk, free for everyone for now">
+              <UBadge
+                :label="SUPPORTER_BADGE.label"
+                :icon="SUPPORTER_BADGE.icon"
+                :color="SUPPORTER_BADGE.color"
+                variant="subtle"
+                size="sm"
+              />
+            </UTooltip>
+          </template>
+
           <UTabs
             v-model="tradingConfig.featured_size"
             :items="featuredSizeItems"
