@@ -69,6 +69,7 @@
         @on-remove="$emit('remove', $event)"
         @on-highlight="$emit('highlight', $event)"
         @on-reorder="$emit('reorder', $event)"
+        @on-feature="$emit('feature', $event)"
       />
     </section>
 
@@ -82,7 +83,7 @@
 </template>
 
 <script setup>
-defineEmits(['remove', 'highlight', 'reorder'])
+defineEmits(['remove', 'highlight', 'reorder', 'feature'])
 
 const { buyingItems, sellingItems, editable, compact } = defineProps({
   buyingItems: {
@@ -145,8 +146,11 @@ const contacts = computed(() => {
 
 // Widest section decides the sheet width (plus the p-6 padding).
 const sheetColumns = computed(() => {
+  const { columns: configured, featured_size } = tradingCfg.value
   const columns = (items) =>
-    items.length ? wishlistColumns(items.length, tradingCfg.value.columns) : 0
+    items.length
+      ? wishlistSectionColumns(items, configured, featured_size || 3)
+      : 0
 
   return Math.max(
     1,
