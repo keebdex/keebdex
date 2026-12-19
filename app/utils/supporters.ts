@@ -12,6 +12,32 @@ export const SUPPORT_LINKS = {
   paypal: 'https://paypal.me/anhthangbui',
 }
 
+// The support buttons, in the payment brands' colors on hover: the Support
+// modal and the Supporter settings show the same ones
+export const SUPPORT_BUTTONS = [
+  {
+    label: 'Join Keeb Spark',
+    icon: 'simple-icons:buymeacoffee',
+    to: SUPPORT_LINKS.membership,
+    target: '_blank',
+    class: 'hover:bg-buymeacoffee hover:text-black',
+  },
+  {
+    label: 'Buy a Coffee',
+    icon: 'simple-icons:buymeacoffee',
+    to: SUPPORT_LINKS.coffee,
+    target: '_blank',
+    class: 'hover:bg-buymeacoffee hover:text-black',
+  },
+  {
+    label: 'PayPal',
+    icon: 'simple-icons:paypal',
+    to: SUPPORT_LINKS.paypal,
+    target: '_blank',
+    class: 'hover:bg-paypal hover:text-white',
+  },
+]
+
 export interface SupporterRate {
   usd_per_month: number
   bonus_multiplier: number

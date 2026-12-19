@@ -22,14 +22,10 @@
       required
       help="Other unmatched payments of the same membership or payer are linked too."
     >
-      <USelectMenu
+      <!-- Starts from the payer's email, the likeliest match -->
+      <SharedUserSelect
         v-model="selected"
-        v-model:search-term="term"
-        :items="users"
-        :loading="status === 'pending'"
-        ignore-filter
-        placeholder="Search by email, name, or discord"
-        class="w-full"
+        :initial-term="payment.supporter_email"
       />
     </UFormField>
 
@@ -46,7 +42,7 @@
 </template>
 
 <script setup lang="ts">
-import { refDebounced } from '@vueuse/core'
+import type { AdminUserOption } from '~/types/admin'
 
 const props = defineProps<{
   payment: {
@@ -65,24 +61,7 @@ const emit = defineEmits<{ onSuccess: [linked: number] }>()
 
 const toast = useToast()
 
-// Starts from the payer's email, the likeliest match
-const term = ref(props.payment.supporter_email || '')
-const debouncedTerm = refDebounced(term, 300)
-const selected = ref<{ label: string; value: string } | undefined>()
-
-const { data, status } = useFetch<{ data: any[] }>('/api/admin/users', {
-  key: `supporter-link-users-${props.payment.id}`,
-  query: { term: debouncedTerm, size: 20 },
-})
-
-const users = computed(() =>
-  (data.value?.data || []).map((user) => ({
-    label: [user.full_name, user.email, user.discord]
-      .filter(Boolean)
-      .join(' · '),
-    value: user.id as string,
-  })),
-)
+const selected = ref<AdminUserOption>()
 
 const paymentAmount = computed(() =>
   props.payment.amount == null
@@ -96,13 +75,13 @@ const onLink = async () => {
   try {
     const { linked } = await $fetch<{ linked: number }>(
       `/api/admin/supporter-events/${props.payment.id}`,
-      { method: 'post', body: { user_id: selected.value.value } },
+      { method: 'post', body: { user_id: selected.value.id } },
     )
 
     toast.add(
       successToast('add', {
         entity: countLabel(linked, 'payment'),
-        target: selected.value.label.split(' · ')[0],
+        target: selected.value.full_name || selected.value.email,
       }),
     )
     emit('onSuccess', linked)

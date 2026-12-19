@@ -29,18 +29,18 @@ Migration `supabase/migrations/20261219000000_supporter_membership.sql`:
 - `GET /api/users/:id/supporter-payments`: the session owner's live payment events, newest first.
 - `POST /api/admin/users/:id`: also takes `supporter_until` (ISO date-time, `'infinity'`, or `null`).
 - `POST /api/admin/users/:id/payments`: `supporterPaymentBodySchema`; returns the user's `supporter` and `supporter_until`.
-- `GET /api/admin/supporter-events`: unmatched events (test ones included), paginated.
+- `GET /api/admin/supporter-events`: `view=unmatched` (default) or `view=all` (with each event's `user`), test events included, paginated.
 - `POST /api/admin/supporter-events/:id`: `{ user_id }`; returns `{ linked }`.
 
 Request schemas live in `app/utils/schemas/supporter.ts`. Until `generate:types` runs after the migration, the handlers reach the new tables and functions through `(client as any)`; drop the casts once the types include them.
 
 ## App
 
-- `app/utils/supporters.ts`: `SUPPORT_LINKS` (membership, coffee, PayPal), `SUPPORTER_DEFAULT_RATE`, `supporterRateLabel` (_Every $5 = 2 months of Supporter perks_), `supporterUntilLabel` (_Lifetime_ or a date), `creditDaysLabel`, event and provider labels.
+- `app/utils/supporters.ts`: `SUPPORT_LINKS` (membership, coffee, PayPal) and `SUPPORT_BUTTONS` (the same three as buttons in the brands' hover colors, shared by the Support modal and the settings tab), `SUPPORTER_DEFAULT_RATE`, `supporterRateLabel` (_Every $5 = 2 months of Supporter perks_), `supporterUntilLabel` (_Lifetime_ or a date), `creditDaysLabel`, event and provider labels.
 - User store: `supporterUntil`, `supporterLinkCode`, and the `isSupporterActive` getter, loaded with the profile.
 - `/account/settings/supporter`: status, the link code with a copy button, the support links, and the payment list.
 - `ModalDonate`: the three support links, the rate, and how a payment finds the account (the link code for signed-in users).
-- `/admin/users`: a perks-until badge per user, and in the editor a _Supporter Perks Until_ picker (a day, _Lifetime_, or none) plus _Add Payment_ (`ModalSupporterPayment`). `/admin/supporters` (_Supporter Payments_ in the Management menu) lists unmatched payments to link with `ModalSupporterLink`.
+- `/admin/users`: a perks-until badge per user, and in the editor a _Supporter Perks Until_ picker (a day, _Lifetime_, or none) plus _Add Payment_ (`ModalSupporterPayment`). `/admin/supporters` (_Supporter Payments_ in the Management menu) has _Unmatched_ and _All_ tabs (`?view=all`): unmatched payments are linked with `ModalSupporterLink`, and _Add Payment_ in the navbar opens `ModalSupporterPayment` without a user, so it asks for the account. Both pick accounts with `SharedUserSelect` (admin search through `GET /api/admin/users`, `AdminUserOption` in `app/types/admin.ts`).
 
 ## Setup (once)
 

@@ -65,11 +65,10 @@
 
       <div class="grid gap-2 sm:grid-cols-3">
         <UButton
-          v-for="link in supportLinks"
-          :key="link.label"
-          v-bind="link"
+          v-for="button in SUPPORT_BUTTONS"
+          :key="button.label"
+          v-bind="button"
           block
-          target="_blank"
           :ui="{ label: 'block' }"
         />
       </div>
@@ -187,26 +186,6 @@ const status = computed(() => {
     icon: 'solar:heart-line-duotone',
   }
 })
-
-const supportLinks = [
-  {
-    label: 'Join Keeb Spark',
-    icon: 'simple-icons:buymeacoffee',
-    to: SUPPORT_LINKS.membership,
-    color: 'supporter' as const,
-    variant: 'solid' as const,
-  },
-  {
-    label: 'Buy a Coffee',
-    icon: 'simple-icons:buymeacoffee',
-    to: SUPPORT_LINKS.coffee,
-  },
-  {
-    label: 'PayPal',
-    icon: 'simple-icons:paypal',
-    to: SUPPORT_LINKS.paypal,
-  },
-]
 
 const columns = [
   { accessorKey: 'paid_at', header: 'Date' },

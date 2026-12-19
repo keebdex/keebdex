@@ -33,30 +33,5 @@ const { data } = useFetch<SupporterRate>('/api/supporters/settings', {
 })
 const rate = computed(() => data.value || SUPPORTER_DEFAULT_RATE)
 
-const links = [
-  {
-    label: 'Join Keeb Spark',
-    icon: 'simple-icons:buymeacoffee',
-    block: true,
-    to: SUPPORT_LINKS.membership,
-    target: '_blank',
-    class: 'hover:bg-buymeacoffee hover:text-black',
-  },
-  {
-    label: 'Buy a Coffee',
-    icon: 'simple-icons:buymeacoffee',
-    block: true,
-    to: SUPPORT_LINKS.coffee,
-    target: '_blank',
-    class: 'hover:bg-buymeacoffee hover:text-black',
-  },
-  {
-    label: 'PayPal',
-    icon: 'simple-icons:paypal',
-    block: true,
-    to: SUPPORT_LINKS.paypal,
-    target: '_blank',
-    class: 'hover:bg-paypal hover:text-white',
-  },
-]
+const links = SUPPORT_BUTTONS.map((button) => ({ ...button, block: true }))
 </script>

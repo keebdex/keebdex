@@ -3,7 +3,28 @@
 
   <UDashboardPanel v-else id="admin-supporters">
     <template #header>
-      <UDashboardNavbar title="Supporter Payments" />
+      <UDashboardNavbar title="Supporter Payments">
+        <template #right>
+          <UButton
+            label="Add Payment"
+            icon="solar:add-circle-line-duotone"
+            color="primary"
+            @click="paymentVisible = true"
+          />
+        </template>
+      </UDashboardNavbar>
+
+      <UDashboardToolbar>
+        <template #left>
+          <UTabs
+            v-model="view"
+            :items="viewItems"
+            :content="false"
+            size="xs"
+            aria-label="Show"
+          />
+        </template>
+      </UDashboardToolbar>
     </template>
 
     <template #body>
@@ -13,9 +34,15 @@
         :ui="{ container: 'min-w-0', wrapper: 'min-w-0' }"
       >
         <template #header>
-          Payments no account matched yet: no link code or Discord username in
-          the note, and a payer email no account signs in with. Link each to
-          its account to add its days of perks.
+          <template v-if="view === 'unmatched'">
+            Payments no account matched yet: no link code or Discord username
+            in the note, and a payer email no account signs in with. Link each
+            to its account to add its days of perks.
+          </template>
+          <template v-else>
+            Every payment, matched or not, with the account it went to and the
+            days of perks it added.
+          </template>
         </template>
 
         <UTable
@@ -62,6 +89,28 @@
             }}
           </template>
 
+          <template #user-cell="{ row }">
+            <div v-if="row.original.user" class="flex flex-col max-w-56">
+              <span class="font-medium text-highlighted truncate">
+                {{ row.original.user.full_name || row.original.user.email }}
+              </span>
+              <span class="text-muted text-xs truncate">
+                {{ row.original.user.email }}
+              </span>
+            </div>
+            <span v-else class="text-muted">Unmatched</span>
+          </template>
+
+          <template #credit_days-cell="{ row }">
+            <UBadge
+              v-if="row.original.credit_days"
+              :label="creditDaysLabel(row.original.credit_days)"
+              :color="row.original.credit_days > 0 ? 'supporter' : 'error'"
+              variant="subtle"
+            />
+            <span v-else class="text-muted">—</span>
+          </template>
+
           <template #note-cell="{ row }">
             <p class="text-muted max-w-64 truncate">
               {{ row.original.note }}
@@ -70,6 +119,7 @@
 
           <template #action-cell="{ row }">
             <UButton
+              v-if="!row.original.user"
               label="Link"
               size="sm"
               icon="solar:link-round-line-duotone"
@@ -80,10 +130,17 @@
         </UTable>
 
         <UEmpty
-          v-else
+          v-else-if="view === 'unmatched'"
           icon="solar:hand-money-bold-duotone"
           title="All Payments Matched"
           description="Every payment found its account. New ones that don't will wait here."
+        />
+
+        <UEmpty
+          v-else
+          icon="solar:hand-money-bold-duotone"
+          title="No Payments Yet"
+          description="Payments from Buy Me a Coffee, and the ones you add, show up here."
         />
 
         <div
@@ -108,6 +165,12 @@
           />
         </template>
       </UModal>
+
+      <UModal v-model:open="paymentVisible" title="Add Supporter Payment">
+        <template #body>
+          <ModalSupporterPayment @on-success="onPaymentAdded" />
+        </template>
+      </UModal>
     </template>
   </UDashboardPanel>
 </template>
@@ -115,22 +178,56 @@
 <script setup>
 const { isAdmin } = storeToRefs(useUserStore())
 
+const route = useRoute()
+const router = useRouter()
+
 const { page, size, setPage } = usePagination(10)
+
+const viewItems = [
+  { label: 'Unmatched', value: 'unmatched' },
+  { label: 'All', value: 'all' },
+]
+
+// Kept in the URL like the page; switching starts from the first page
+const view = computed({
+  get: () => (route.query.view === 'all' ? 'all' : 'unmatched'),
+  set: (value) =>
+    router.replace({
+      path: route.path,
+      query: {
+        ...route.query,
+        view: value === 'all' ? 'all' : undefined,
+        page: undefined,
+      },
+    }),
+})
 
 const { data, status, refresh } = useFetch('/api/admin/supporter-events', {
   key: 'admin-supporter-events',
-  query: { page, size },
+  query: { page, size, view },
   default: () => ({ data: [], count: 0 }),
 })
 
-const columns = [
-  { accessorKey: 'paid_at', header: 'Date' },
-  { accessorKey: 'supporter_name', header: 'Payer' },
-  { accessorKey: 'type', header: 'Payment' },
-  { accessorKey: 'amount', header: 'Amount' },
-  { accessorKey: 'note', header: 'Note' },
-  { id: 'action' },
-]
+const columns = computed(() =>
+  view.value === 'all'
+    ? [
+        { accessorKey: 'paid_at', header: 'Date' },
+        { accessorKey: 'supporter_name', header: 'Payer' },
+        { accessorKey: 'user', header: 'Account' },
+        { accessorKey: 'type', header: 'Payment' },
+        { accessorKey: 'amount', header: 'Amount' },
+        { accessorKey: 'credit_days', header: 'Perks' },
+        { id: 'action' },
+      ]
+    : [
+        { accessorKey: 'paid_at', header: 'Date' },
+        { accessorKey: 'supporter_name', header: 'Payer' },
+        { accessorKey: 'type', header: 'Payment' },
+        { accessorKey: 'amount', header: 'Amount' },
+        { accessorKey: 'note', header: 'Note' },
+        { id: 'action' },
+      ],
+)
 
 const linkVisible = ref(false)
 const selectedPayment = ref(null)
@@ -138,6 +235,15 @@ const selectedPayment = ref(null)
 const openLink = (payment) => {
   selectedPayment.value = payment
   linkVisible.value = true
+}
+
+const paymentVisible = ref(false)
+
+// A payment added here is already matched, so the All tab shows it
+const onPaymentAdded = async () => {
+  paymentVisible.value = false
+  if (view.value === 'all') await refresh()
+  else view.value = 'all'
 }
 
 const onLinked = async () => {

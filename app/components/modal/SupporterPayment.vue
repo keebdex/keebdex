@@ -11,6 +11,11 @@
       user's current perks.
     </p>
 
+    <!-- Opened from a user, it records for them; otherwise the admin picks -->
+    <UFormField v-if="!user" label="Account" name="user_id" required>
+      <SharedUserSelect v-model="picked" />
+    </UFormField>
+
     <UFormField label="Paid With" name="provider" required>
       <USelect
         v-model="form.provider"
@@ -65,7 +70,13 @@
       />
     </UFormField>
 
-    <UButton type="submit" block color="primary" loading-auto>
+    <UButton
+      type="submit"
+      block
+      color="primary"
+      :disabled="!account"
+      loading-auto
+    >
       Add Payment
     </UButton>
   </UForm>
@@ -81,9 +92,11 @@ import {
   type SupporterPaymentBody,
   supporterPaymentBodySchema,
 } from '~/utils/schemas/supporter'
+import type { AdminUserOption } from '~/types/admin'
 
 const props = defineProps<{
-  user: { id: string; full_name?: string | null; email: string }
+  // The account to record for; without it the form asks for one
+  user?: Pick<AdminUserOption, 'id' | 'full_name' | 'email'> | null
 }>()
 
 const emit = defineEmits<{
@@ -91,6 +104,9 @@ const emit = defineEmits<{
 }>()
 
 const toast = useToast()
+
+const picked = ref<AdminUserOption>()
+const account = computed(() => props.user || picked.value)
 
 const { data: rateData } = useFetch<SupporterRate>('/api/supporters/settings', {
   key: 'supporter-settings',
@@ -115,11 +131,14 @@ const form = reactive<Partial<SupporterPaymentBody>>({
 })
 
 const onSubmit = async () => {
+  const user = account.value
+  if (!user) return
+
   try {
-    const user = await $fetch<{
+    const saved = await $fetch<{
       supporter: boolean
       supporter_until: string | null
-    }>(`/api/admin/users/${props.user.id}/payments`, {
+    }>(`/api/admin/users/${user.id}/payments`, {
       method: 'post',
       body: { ...form, paid_at: paidOn.value.toString() },
     })
@@ -127,10 +146,10 @@ const onSubmit = async () => {
     toast.add(
       successToast('add', {
         entity: 'Payment',
-        target: props.user.full_name || props.user.email,
+        target: user.full_name || user.email,
       }),
     )
-    emit('onSuccess', user)
+    emit('onSuccess', saved)
   } catch (error) {
     toast.add(errorToast(error, { showOriginalMessage: true }))
   }
