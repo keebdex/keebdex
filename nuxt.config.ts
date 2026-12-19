@@ -26,6 +26,9 @@ const isCloudflare =
 export default defineNuxtConfig({
   compatibilityDate: '2026-10-14',
 
+  // Nuxt DevTools stays installed but off; set to true to open it in dev
+  devtools: { enabled: false },
+
   build: {
     // fixing @babel/runtime issue in production build
     transpile: [...(isProduction ? ['@babel/runtime'] : [])],

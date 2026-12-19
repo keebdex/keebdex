@@ -58,7 +58,32 @@
           </template>
 
           <template #supporter_name-cell="{ row }">
-            <div class="flex flex-col max-w-56">
+            <!-- Added by hand: the channel, Manual, and who added it, with
+                 the admin's note on hover -->
+            <UTooltip
+              v-if="isManual(row.original)"
+              :text="row.original.note"
+              :disabled="!row.original.note"
+            >
+              <div class="flex flex-col max-w-56">
+                <span
+                  class="flex items-center gap-1.5 font-medium text-highlighted"
+                >
+                  <span class="truncate">
+                    {{
+                      SUPPORTER_PROVIDER_LABELS[row.original.provider] ||
+                      row.original.provider
+                    }}
+                  </span>
+                  <UBadge label="Manual" size="sm" variant="subtle" />
+                </span>
+                <span class="text-muted text-xs truncate">
+                  Added by {{ recorderName(row.original) }}
+                </span>
+              </div>
+            </UTooltip>
+
+            <div v-else class="flex flex-col max-w-56">
               <span class="font-medium text-highlighted truncate">
                 {{ row.original.supporter_name || 'Anonymous' }}
               </span>
@@ -228,6 +253,12 @@ const columns = computed(() =>
         { id: 'action' },
       ],
 )
+
+// Payments an admin added by hand have no webhook payload, so no payer
+const isManual = (payment) => !payment.webhook_type
+
+const recorderName = (payment) =>
+  payment.recorder?.full_name || payment.recorder?.email || 'an admin'
 
 const linkVisible = ref(false)
 const selectedPayment = ref(null)
