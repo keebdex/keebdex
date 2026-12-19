@@ -40,7 +40,7 @@ Request schemas live in `app/utils/schemas/supporter.ts`. Until `generate:types`
 - User store: `supporterUntil`, `supporterLinkCode`, and the `isSupporterActive` getter, loaded with the profile.
 - `/account/settings/supporter`: status, the link code with a copy button, the support links, and the payment list.
 - `ModalDonate`: the three support links, the rate, and how a payment finds the account (the link code for signed-in users).
-- `/admin/users`: a perks-until badge per user, and in the editor a _Supporter Perks Until_ picker (a day, _Lifetime_, or none) plus _Add Payment_ (`ModalSupporterPayment`). `/admin/supporters` (_Supporter Payments_ in the Management menu) has _Unmatched_ and _All_ tabs (`?view=all`): unmatched payments are linked with `ModalSupporterLink`, and _Add Payment_ in the navbar opens `ModalSupporterPayment` without a user, so it asks for the account. Both pick accounts with `SharedUserSelect` (admin search through `GET /api/admin/users`, `AdminUserOption` in `app/types/admin.ts`).
+- `/admin/users`: a perks-until badge per user, and in the editor a _Supporter Perks_ field (pick the last day, add +1, +3, +6, or +12 months after today or the current end, _Lifetime_, or none) plus _Add Payment_ (`ModalSupporterPayment`). `/admin/supporters` (_Supporter Payments_ in the Management menu) has _Unmatched_ and _All_ tabs (`?view=all`): unmatched payments are linked with `ModalSupporterLink`, and _Add Payment_ in the navbar opens `ModalSupporterPayment` without a user, so it asks for the account. Both pick accounts with `SharedUserSelect` (admin search through `GET /api/admin/users`, `AdminUserOption` in `app/types/admin.ts`).
 
 ## Setup (once)
 

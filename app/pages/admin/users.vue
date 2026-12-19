@@ -192,9 +192,9 @@
             </UFormField>
 
             <UFormField
-              label="Supporter Perks Until"
+              label="Supporter Perks"
               name="supporter_until"
-              help="Payments set this on their own; change it only to correct it."
+              :help="perksHelp"
             >
               <UFieldGroup class="w-full">
                 <UPopover>
@@ -236,6 +236,29 @@
                   @click="form.supporterUntil = null"
                 />
               </UFieldGroup>
+
+              <div class="flex flex-wrap gap-2 mt-2">
+                <UButton
+                  v-for="months in PERK_MONTH_STEPS"
+                  :key="months"
+                  :label="`+${countLabel(months, 'month')}`"
+                  size="xs"
+                  variant="outline"
+                  :disabled="form.supporterUntil === 'infinity'"
+                  :ui="{ label: 'block' }"
+                  @click="addPerkMonths(months)"
+                />
+
+                <UButton
+                  v-if="perksEdited"
+                  label="Reset"
+                  icon="solar:restart-line-duotone"
+                  size="xs"
+                  variant="ghost"
+                  :ui="{ label: 'block' }"
+                  @click="form.supporterUntil = selectedUser.supporter_until || null"
+                />
+              </div>
             </UFormField>
 
             <div class="flex flex-col gap-2 sm:flex-row">
@@ -423,14 +446,19 @@ const form = ref({
   supporterUntil: null,
 })
 
-// Perks are picked by day in the admin's time zone and last through it
+// Payments set perks on their own, so these only correct them: a day picked
+// in the admin's time zone (perks last through it), or months added after
+// today or the current end, like a payment
 const timeZone = getLocalTimeZone()
+const PERK_MONTH_STEPS = [1, 3, 6, 12]
 
 const perksDay = computed(() => {
   const until = form.value.supporterUntil
   if (!until || until === 'infinity') return undefined
 
-  return toCalendarDate(fromDate(new Date(new Date(until).getTime() - 1), timeZone))
+  return toCalendarDate(
+    fromDate(new Date(new Date(until).getTime() - 1), timeZone),
+  )
 })
 
 const onPerksDay = (day) => {
@@ -441,6 +469,37 @@ const onPerksDay = (day) => {
     .toDate(timeZone)
     .toISOString()
 }
+
+const addPerkMonths = (months) => {
+  const until = form.value.supporterUntil
+  if (until === 'infinity') return
+
+  const now = Date.now()
+  const base = until && new Date(until).getTime() > now ? new Date(until) : new Date(now)
+
+  form.value.supporterUntil = fromDate(base, timeZone)
+    .add({ months })
+    .toDate()
+    .toISOString()
+}
+
+// Back to the saved value, e.g. after adding months by mistake
+const perksEdited = computed(
+  () =>
+    !!selectedUser.value &&
+    !sameInstant(form.value.supporterUntil, selectedUser.value.supporter_until),
+)
+
+const perksHelp = computed(() => {
+  const until = form.value.supporterUntil
+  if (!until) return 'No perks. Pick a day, add months, or make them lifetime.'
+  if (until === 'infinity') return 'Lifetime perks.'
+
+  const label = supporterUntilLabel(until)
+  return isSupporterActive({ supporter_until: until })
+    ? `On until ${label}. Adding months extends from there.`
+    : `Ended on ${label}. Adding months starts from today.`
+})
 
 const paymentVisible = ref(false)
 
