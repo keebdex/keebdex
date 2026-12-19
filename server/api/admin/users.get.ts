@@ -22,7 +22,7 @@ export default defineEventHandler(async (event) => {
   let request = client
     .from('users')
     .select(
-      'id, full_name, email, role, supporter, assignments, discord, reddit, qq',
+      'id, full_name, email, role, supporter, supporter_until, assignments, discord, reddit, qq',
       {
         count: 'exact',
       },

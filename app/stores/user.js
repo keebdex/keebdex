@@ -4,6 +4,7 @@ import {
   canManageAll,
   canManageAnyAssignment,
   canManageAssignment,
+  isSupporterActive,
 } from '~/utils/permissions'
 
 export const useUserStore = defineStore('user', {
@@ -12,6 +13,10 @@ export const useUserStore = defineStore('user', {
     role: null,
     // users.supporter: the Supporter badge, independent of the role
     supporter: false,
+    // users.supporter_until: Supporter perks are on until then ('infinity':
+    // lifetime), and users.supporter_link_code, pasted into payment notes
+    supporterUntil: null,
+    supporterLinkCode: null,
     assignments: null,
     collections: [],
     // users.pins: per catalog (`artisan`, `keyboard`), each pinned maker or
@@ -28,6 +33,8 @@ export const useUserStore = defineStore('user', {
     isAdmin: (state) => state.role === 'admin',
     isModerator: (state) => canManageAnyAssignment(state),
     canManageAll: (state) => canManageAll(state),
+    isSupporterActive: (state) =>
+      isSupporterActive({ supporter_until: state.supporterUntil }),
     pinnedMakers: (state) => state.pins.artisan || {},
     pinnedBrands: (state) => state.pins.keyboard || {},
   },
@@ -75,6 +82,8 @@ export const useUserStore = defineStore('user', {
           this.pins = {}
           this.role = null
           this.supporter = false
+          this.supporterUntil = null
+          this.supporterLinkCode = null
           this.assignments = []
           this.appearance = {}
           this.appearanceLoaded = true
@@ -92,6 +101,8 @@ export const useUserStore = defineStore('user', {
         this.leaderboardHidden = !!data.leaderboard_hidden
         this.role = data.role
         this.supporter = !!data.supporter
+        this.supporterUntil = data.supporter_until || null
+        this.supporterLinkCode = data.supporter_link_code || null
         this.assignments = data.assignments
         this.appearance =
           data.appearance &&

@@ -30,7 +30,8 @@
         </div>
 
         <template #header>
-          Manage roles, assignments, and Supporter badges for platform users.
+          Manage roles, assignments, Supporter badges, and Supporter perks for
+          platform users.
         </template>
 
         <UTable
@@ -68,6 +69,23 @@
                 :color="SUPPORTER_BADGE.color"
                 :icon="SUPPORTER_BADGE.icon"
               />
+              <UTooltip
+                v-if="row.original.supporter_until"
+                :text="
+                  isSupporterActive(row.original)
+                    ? 'Supporter perks are on'
+                    : 'Supporter perks ended'
+                "
+              >
+                <UBadge
+                  :label="supporterUntilLabel(row.original.supporter_until)"
+                  variant="outline"
+                  :color="
+                    isSupporterActive(row.original) ? 'supporter' : undefined
+                  "
+                  icon="solar:calendar-line-duotone"
+                />
+              </UTooltip>
             </div>
           </template>
 
@@ -173,10 +191,85 @@
               />
             </UFormField>
 
-            <UButton type="submit" block color="primary" :loading="saving">
-              Save
-            </UButton>
+            <UFormField
+              label="Supporter Perks Until"
+              name="supporter_until"
+              help="Payments set this on their own; change it only to correct it."
+            >
+              <UFieldGroup class="w-full">
+                <UPopover>
+                  <UButton
+                    icon="solar:calendar-line-duotone"
+                    variant="outline"
+                    class="flex-1"
+                  >
+                    {{
+                      form.supporterUntil
+                        ? supporterUntilLabel(form.supporterUntil)
+                        : 'No perks'
+                    }}
+                  </UButton>
+
+                  <template #content>
+                    <UCalendar
+                      :model-value="perksDay"
+                      @update:model-value="onPerksDay"
+                    />
+                  </template>
+                </UPopover>
+
+                <UButton
+                  label="Lifetime"
+                  variant="outline"
+                  :color="
+                    form.supporterUntil === 'infinity' ? 'supporter' : undefined
+                  "
+                  :ui="{ label: 'block' }"
+                  @click="form.supporterUntil = 'infinity'"
+                />
+
+                <UButton
+                  v-if="form.supporterUntil"
+                  icon="solar:close-line-duotone"
+                  variant="outline"
+                  aria-label="Clear Supporter perks"
+                  @click="form.supporterUntil = null"
+                />
+              </UFieldGroup>
+            </UFormField>
+
+            <div class="flex flex-col gap-2 sm:flex-row">
+              <UButton
+                label="Add Payment"
+                icon="solar:hand-money-line-duotone"
+                block
+                variant="outline"
+                :ui="{ label: 'block' }"
+                class="sm:flex-1"
+                @click="paymentVisible = true"
+              />
+
+              <UButton
+                type="submit"
+                block
+                color="primary"
+                :loading="saving"
+                class="sm:flex-1"
+              >
+                Save
+              </UButton>
+            </div>
           </UForm>
+        </template>
+      </UModal>
+
+      <UModal v-model:open="paymentVisible" title="Add Supporter Payment">
+        <template #body>
+          <ModalSupporterPayment
+            v-if="selectedUser"
+            :user="selectedUser"
+            @on-success="onPaymentAdded"
+          />
         </template>
       </UModal>
     </template>
@@ -184,6 +277,13 @@
 </template>
 
 <script setup>
+import {
+  fromDate,
+  getLocalTimeZone,
+  toCalendarDate,
+} from '@internationalized/date'
+import { isSupporterActive } from '~/utils/permissions'
+
 const userStore = useUserStore()
 const { isAdmin } = storeToRefs(userStore)
 const toast = useToast()
@@ -303,6 +403,14 @@ const normalizeAssignments = (values) => {
   return parsed.length ? [...new Set(parsed)] : null
 }
 
+// Supporter perk dates compare as instants: the API may format them
+// differently from what the form sent
+const sameInstant = (a, b) => {
+  if (!a || !b || a === 'infinity' || b === 'infinity') return (a || null) === (b || null)
+
+  return new Date(a).getTime() === new Date(b).getTime()
+}
+
 const editVisible = ref(false)
 const saving = ref(false)
 const selectedUser = ref(null)
@@ -311,12 +419,45 @@ const form = ref({
   role: null,
   assignments: [],
   supporter: false,
+  // users.supporter_until: an ISO date-time, 'infinity', or null
+  supporterUntil: null,
 })
+
+// Perks are picked by day in the admin's time zone and last through it
+const timeZone = getLocalTimeZone()
+
+const perksDay = computed(() => {
+  const until = form.value.supporterUntil
+  if (!until || until === 'infinity') return undefined
+
+  return toCalendarDate(fromDate(new Date(new Date(until).getTime() - 1), timeZone))
+})
+
+const onPerksDay = (day) => {
+  if (!day) return
+
+  form.value.supporterUntil = toCalendarDate(day)
+    .add({ days: 1 })
+    .toDate(timeZone)
+    .toISOString()
+}
+
+const paymentVisible = ref(false)
+
+// A recorded payment saves on its own: the table and the open form follow it
+const onPaymentAdded = async ({ supporter, supporter_until }) => {
+  paymentVisible.value = false
+  form.value.supporter = supporter
+  form.value.supporterUntil = supporter_until
+  selectedUser.value = { ...selectedUser.value, supporter, supporter_until }
+  await refresh()
+}
 
 const openEditor = (user) => {
   selectedUser.value = user
   form.value.role = user.role || null
   form.value.supporter = !!user.supporter
+  form.value.supporterUntil = user.supporter_until || null
   form.value.assignments = Array.isArray(user.assignments)
     ? [...user.assignments]
     : []
@@ -340,11 +481,18 @@ const onSubmit = async () => {
     JSON.stringify(assignments) !==
       JSON.stringify(normalizeAssignments(user.assignments))
   const supporterChanged = supporter !== !!user.supporter
+  const supporterUntil = form.value.supporterUntil
+  const perksChanged = !sameInstant(supporterUntil, user.supporter_until)
 
   try {
     await $fetch(`/api/admin/users/${user.id}`, {
       method: 'post',
-      body: { role, assignments, supporter },
+      body: {
+        role,
+        assignments,
+        supporter,
+        ...(perksChanged && { supporter_until: supporterUntil }),
+      },
     })
 
     if (accessChanged) {
@@ -359,6 +507,12 @@ const onSubmit = async () => {
         }),
       )
     }
+    if (perksChanged) {
+      toast.add(
+        successToast('update', { entity: 'Supporter perks', plural: true }),
+      )
+    }
+
     editVisible.value = false
     await refresh()
   } catch (error) {

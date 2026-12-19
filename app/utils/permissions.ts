@@ -72,3 +72,25 @@ export function canManageAll(
     (profile?.role === 'editor' && !profile.assignments)
   )
 }
+
+export type SupporterProfile = {
+  // users.supporter_until: an ISO date, or 'infinity' for lifetime
+  supporter_until?: string | null
+}
+
+/**
+ * Whether a user's Supporter perks are on: `supporter_until` is in the
+ * future. The badge (`users.supporter`) is a thank-you and grants nothing;
+ * every perk checks this instead. Mirrors is_supporter() in the database.
+ */
+export function isSupporterActive(
+  profile: SupporterProfile | null | undefined,
+  now: number = Date.now(),
+): boolean {
+  const until = profile?.supporter_until
+  if (!until) return false
+  if (until === 'infinity') return true
+
+  const time = Date.parse(until)
+  return Number.isFinite(time) && time > now
+}
