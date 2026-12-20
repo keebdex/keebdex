@@ -305,7 +305,6 @@ import {
   getLocalTimeZone,
   toCalendarDate,
 } from '@internationalized/date'
-import { isSupporterActive } from '~/utils/permissions'
 
 const userStore = useUserStore()
 const { isAdmin } = storeToRefs(userStore)
@@ -504,12 +503,15 @@ const perksHelp = computed(() => {
 const paymentVisible = ref(false)
 
 // A recorded payment saves on its own: the table and the open form follow it
-const onPaymentAdded = async ({ supporter, supporter_until }) => {
+const onPaymentAdded = ({ supporter, supporter_until }) => {
   paymentVisible.value = false
   form.value.supporter = supporter
   form.value.supporterUntil = supporter_until
+  // The payment returned the new values: update the row instead of
+  // reloading the list
+  const row = data.value?.data?.find(({ id }) => id === selectedUser.value.id)
+  if (row) Object.assign(row, { supporter, supporter_until })
   selectedUser.value = { ...selectedUser.value, supporter, supporter_until }
-  await refresh()
 }
 
 const openEditor = (user) => {

@@ -6,9 +6,14 @@ export const supporterUntilSchema = z
   .union([z.literal('infinity'), z.iso.datetime({ offset: true })])
   .nullable()
 
+/** Where a payment came from; a webhook only ever records `buymeacoffee`. */
+export const SUPPORTER_PROVIDERS = ['paypal', 'buymeacoffee', 'manual'] as const
+
+export type SupporterProvider = (typeof SUPPORTER_PROVIDERS)[number]
+
 /** A payment an admin records by hand (PayPal, or a past donation). */
 export const supporterPaymentBodySchema = z.object({
-  provider: z.enum(['paypal', 'buymeacoffee', 'manual']),
+  provider: z.enum(SUPPORTER_PROVIDERS),
   amount: z.coerce.number().positive().max(100000),
   currency: z
     .string()

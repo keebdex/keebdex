@@ -5,6 +5,9 @@
  */
 
 import { formatDate } from './date'
+import { formatPrice } from './index'
+import type { SupporterProvider } from './schemas/supporter'
+import { countLabel } from './toast'
 
 export const SUPPORT_LINKS = {
   membership: 'https://www.buymeacoffee.com/anhthang/membership',
@@ -12,31 +15,58 @@ export const SUPPORT_LINKS = {
   paypal: 'https://paypal.me/anhthangbui',
 }
 
-// The support buttons, in the payment brands' colors on hover: the Support
-// modal and the Supporter settings show the same ones
-export const SUPPORT_BUTTONS = [
+// Each payment brand's colors: its mark, and a button's hover
+const SUPPORT_BRANDS = {
+  buymeacoffee: {
+    mark: 'bg-buymeacoffee text-black',
+    hover: 'hover:bg-buymeacoffee hover:text-black',
+  },
+  paypal: {
+    mark: 'bg-paypal text-white',
+    hover: 'hover:bg-paypal hover:text-white',
+  },
+}
+
+// The ways to support, in order: the Support modal lists them with their
+// descriptions (the featured one highlighted), the Supporter settings show
+// them as SUPPORT_BUTTONS
+export const SUPPORT_OPTIONS = [
   {
     label: 'Join Keeb Spark',
+    description: 'A monthly membership on Buy Me a Coffee. Cancel anytime.',
     icon: 'simple-icons:buymeacoffee',
     to: SUPPORT_LINKS.membership,
-    target: '_blank',
-    class: 'hover:bg-buymeacoffee hover:text-black',
+    brand: SUPPORT_BRANDS.buymeacoffee,
+    featured: true,
   },
   {
     label: 'Buy a Coffee',
+    description: 'Give once on Buy Me a Coffee, as many coffees as you like.',
     icon: 'simple-icons:buymeacoffee',
     to: SUPPORT_LINKS.coffee,
-    target: '_blank',
-    class: 'hover:bg-buymeacoffee hover:text-black',
+    brand: SUPPORT_BRANDS.buymeacoffee,
+    featured: false,
   },
   {
     label: 'PayPal',
+    description: 'Give once, any amount. Added by hand, so it can take a day.',
     icon: 'simple-icons:paypal',
     to: SUPPORT_LINKS.paypal,
-    target: '_blank',
-    class: 'hover:bg-paypal hover:text-white',
+    brand: SUPPORT_BRANDS.paypal,
+    featured: false,
   },
 ]
+
+// The same options as buttons, in the brand's colors on hover
+export const SUPPORT_BUTTONS = SUPPORT_OPTIONS.map(
+  ({ label, icon, to, brand }) => ({
+    label,
+    icon,
+    to,
+    target: '_blank',
+    class: brand.hover,
+  }),
+)
 
 export interface SupporterRate {
   usd_per_month: number
@@ -59,11 +89,14 @@ export const SUPPORTER_PAYMENT_TYPES = [
   'recurring_donation.updated',
 ]
 
-export const SUPPORTER_PROVIDER_LABELS: Record<string, string> = {
+const SUPPORTER_PROVIDER_LABELS: Record<SupporterProvider, string> = {
   buymeacoffee: 'Buy Me a Coffee',
   paypal: 'PayPal',
   manual: 'Other',
 }
+
+export const supporterProviderLabel = (provider: string) =>
+  SUPPORTER_PROVIDER_LABELS[provider as SupporterProvider] || provider
 
 const SUPPORTER_EVENT_LABELS: Record<string, string> = {
   'donation.created': 'Donation',
@@ -80,22 +113,26 @@ const SUPPORTER_EVENT_LABELS: Record<string, string> = {
 export const supporterEventLabel = (type: string) =>
   SUPPORTER_EVENT_LABELS[type] || type
 
-const formatUsd = (amount: number) =>
-  `$${Number.isInteger(amount) ? amount : amount.toFixed(2)}`
+// "$5": what a month of perks costs
+export const supporterRateAmount = (rate: SupporterRate) =>
+  formatPrice(Number(rate.usd_per_month), 'USD', { stripZeros: true })
 
 // "Every $5 = 2 months of Supporter perks"
 export const supporterRateLabel = (
   rate: SupporterRate = SUPPORTER_DEFAULT_RATE,
-) => {
-  const months = Number(rate.bonus_multiplier)
-  const unit = months === 1 ? 'month' : 'months'
+) =>
+  `Every ${supporterRateAmount(rate)} = ${countLabel(Number(rate.bonus_multiplier), 'month')} of Supporter perks`
 
-  return `Every ${formatUsd(Number(rate.usd_per_month))} = ${months} ${unit} of Supporter perks`
-}
+// "12.00 USD", or a dash for an event with no amount
+export const paymentAmountLabel = (
+  amount: number | null | undefined,
+  currency?: string | null,
+) =>
+  amount == null ? '—' : `${Number(amount).toFixed(2)} ${currency || 'USD'}`
 
 // "+60 days", "-60 days"
 export const creditDaysLabel = (days: number) =>
-  `${days > 0 ? '+' : ''}${days} ${Math.abs(days) === 1 ? 'day' : 'days'}`
+  `${days > 0 ? '+' : days < 0 ? '-' : ''}${countLabel(Math.abs(days), 'day')}`
 
 // When perks end: "Lifetime" or "Mar 4, 2027"
 export const supporterUntilLabel = (until: string | null | undefined) =>

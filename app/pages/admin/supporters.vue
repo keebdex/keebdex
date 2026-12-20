@@ -70,10 +70,7 @@
                   class="flex items-center gap-1.5 font-medium text-highlighted"
                 >
                   <span class="truncate">
-                    {{
-                      SUPPORTER_PROVIDER_LABELS[row.original.provider] ||
-                      row.original.provider
-                    }}
+                    {{ supporterProviderLabel(row.original.provider) }}
                   </span>
                   <UBadge label="Manual" size="sm" variant="subtle" />
                 </span>
@@ -108,9 +105,7 @@
 
           <template #amount-cell="{ row }">
             {{
-              row.original.amount == null
-                ? '—'
-                : `${Number(row.original.amount).toFixed(2)} ${row.original.currency || 'USD'}`
+              paymentAmountLabel(row.original.amount, row.original.currency)
             }}
           </template>
 
@@ -127,13 +122,7 @@
           </template>
 
           <template #credit_days-cell="{ row }">
-            <UBadge
-              v-if="row.original.credit_days"
-              :label="creditDaysLabel(row.original.credit_days)"
-              :color="row.original.credit_days > 0 ? 'supporter' : 'error'"
-              variant="subtle"
-            />
-            <span v-else class="text-muted">—</span>
+            <SupporterCreditDaysBadge :days="row.original.credit_days" />
           </template>
 
           <template #note-cell="{ row }">
@@ -233,26 +222,23 @@ const { data, status, refresh } = useFetch('/api/admin/supporter-events', {
   default: () => ({ data: [], count: 0 }),
 })
 
-const columns = computed(() =>
-  view.value === 'all'
-    ? [
-        { accessorKey: 'paid_at', header: 'Date' },
-        { accessorKey: 'supporter_name', header: 'Payer' },
-        { accessorKey: 'user', header: 'Account' },
-        { accessorKey: 'type', header: 'Payment' },
-        { accessorKey: 'amount', header: 'Amount' },
-        { accessorKey: 'credit_days', header: 'Perks' },
-        { id: 'action' },
-      ]
-    : [
-        { accessorKey: 'paid_at', header: 'Date' },
-        { accessorKey: 'supporter_name', header: 'Payer' },
-        { accessorKey: 'type', header: 'Payment' },
-        { accessorKey: 'amount', header: 'Amount' },
-        { accessorKey: 'note', header: 'Note' },
-        { id: 'action' },
-      ],
-)
+// All payments add the account and the perks; unmatched ones, the note that
+// helps find the account
+const columns = computed(() => {
+  const all = view.value === 'all'
+
+  return [
+    { accessorKey: 'paid_at', header: 'Date' },
+    { accessorKey: 'supporter_name', header: 'Payer' },
+    ...(all ? [{ accessorKey: 'user', header: 'Account' }] : []),
+    { accessorKey: 'type', header: 'Payment' },
+    { accessorKey: 'amount', header: 'Amount' },
+    all
+      ? { accessorKey: 'credit_days', header: 'Perks' }
+      : { accessorKey: 'note', header: 'Note' },
+    { id: 'action' },
+  ]
+})
 
 // Payments an admin added by hand have no webhook payload, so no payer
 const isManual = (payment) => !payment.webhook_type

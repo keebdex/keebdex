@@ -16,15 +16,14 @@
         leadingIcon: isSupporterActive ? 'text-supporter' : undefined,
       }"
     >
-      <div class="flex flex-wrap gap-2 lg:justify-self-end">
-        <UBadge
-          v-if="supporter"
-          :label="SUPPORTER_BADGE.label"
-          :icon="SUPPORTER_BADGE.icon"
-          :color="SUPPORTER_BADGE.color"
-          variant="subtle"
-        />
-      </div>
+      <UBadge
+        v-if="supporter"
+        :label="SUPPORTER_BADGE.label"
+        :icon="SUPPORTER_BADGE.icon"
+        :color="SUPPORTER_BADGE.color"
+        variant="subtle"
+        class="w-fit lg:justify-self-end"
+      />
     </UPageCard>
 
     <section class="space-y-3">
@@ -34,26 +33,7 @@
         description="Paste it into the note when you support on Buy Me a Coffee or PayPal, so the payment finds your account. Paying with the email you sign in with, or adding your Discord username to the note, works too."
       />
 
-      <UInput
-        :model-value="supporterLinkCode || ''"
-        readonly
-        icon="solar:key-minimalistic-line-duotone"
-        class="w-full"
-        :ui="{ base: 'font-mono', trailing: 'pe-1' }"
-      >
-        <template #trailing>
-          <UTooltip text="Copy Link Code">
-            <UButton
-              icon="solar:copy-line-duotone"
-              variant="link"
-              size="sm"
-              aria-label="Copy link code"
-              :disabled="!supporterLinkCode"
-              @click="copyCode"
-            />
-          </UTooltip>
-        </template>
-      </UInput>
+      <SupporterLinkCodeInput />
     </section>
 
     <section class="space-y-3">
@@ -98,26 +78,17 @@
               {{ supporterEventLabel(row.original.type) }}
             </span>
             <span class="text-muted text-xs">
-              {{
-                SUPPORTER_PROVIDER_LABELS[row.original.provider] ||
-                row.original.provider
-              }}
+              {{ supporterProviderLabel(row.original.provider) }}
             </span>
           </div>
         </template>
 
         <template #amount-cell="{ row }">
-          {{ paymentAmount(row.original) }}
+          {{ paymentAmountLabel(row.original.amount, row.original.currency) }}
         </template>
 
         <template #credit_days-cell="{ row }">
-          <UBadge
-            v-if="row.original.credit_days"
-            :label="creditDaysLabel(row.original.credit_days)"
-            :color="row.original.credit_days > 0 ? 'supporter' : 'error'"
-            variant="subtle"
-          />
-          <span v-else class="text-muted">—</span>
+          <SupporterCreditDaysBadge :days="row.original.credit_days" />
         </template>
       </UTable>
 
@@ -134,16 +105,11 @@
 <script setup lang="ts">
 useSeoMeta({ title: 'Supporter Settings' })
 
-const userStore = useUserStore()
-const { user, supporter, supporterUntil, supporterLinkCode, isSupporterActive } =
-  storeToRefs(userStore)
+const { user, supporter, supporterUntil, isSupporterActive } = storeToRefs(
+  useUserStore(),
+)
 
-const toast = useToast()
-
-const { data: rateData } = useFetch<SupporterRate>('/api/supporters/settings', {
-  key: 'supporter-settings',
-})
-const rate = computed(() => rateData.value || SUPPORTER_DEFAULT_RATE)
+const { rate } = useSupporterRate()
 
 const { data: paymentsData, status: paymentsStatus } = useFetch<any[]>(
   () => `/api/users/${user.value.uid}/supporter-payments`,
@@ -193,20 +159,4 @@ const columns = [
   { accessorKey: 'amount', header: 'Amount' },
   { accessorKey: 'credit_days', header: 'Perks' },
 ]
-
-const paymentAmount = (payment: { amount: number | null; currency: string | null }) =>
-  payment.amount == null
-    ? '—'
-    : `${Number(payment.amount).toFixed(2)} ${payment.currency || 'USD'}`
-
-const copyCode = async () => {
-  if (!supporterLinkCode.value) return
-
-  try {
-    await navigator.clipboard.writeText(supporterLinkCode.value)
-    toast.add(noticeToast('copied'))
-  } catch (error) {
-    toast.add(errorToast(error))
-  }
-}
 </script>

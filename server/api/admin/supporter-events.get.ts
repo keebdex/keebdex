@@ -8,7 +8,10 @@ const querySchema = createPaginationQuerySchema({ defaultSize: 10 }).extend({
 })
 
 const SUPPORTER_EVENT_COLUMNS =
-  'id, provider, type, live_mode, supporter_name, supporter_email, note, amount, currency, status, credit_days, matched_by, paid_at, created_at, webhook_type:payload->>type, user:users!supporter_events_user_id_fkey(id, full_name, email), recorder:users!supporter_events_recorded_by_fkey(full_name, email)'
+  'id, provider, type, live_mode, supporter_name, supporter_email, note, amount, currency, credit_days, paid_at, webhook_type:payload->>type, recorder:users!supporter_events_recorded_by_fkey(full_name, email)'
+
+// Only matched payments have an account to show
+const USER_COLUMN = 'user:users!supporter_events_user_id_fkey(id, full_name, email)'
 
 /**
  * Supporter payments, newest first: `view=unmatched` (default) lists those no
@@ -28,7 +31,12 @@ export default defineEventHandler(async (event) => {
   // Not in the generated types until the migration is applied
   let request = (client as any)
     .from('supporter_events')
-    .select(SUPPORTER_EVENT_COLUMNS, { count: 'exact' })
+    .select(
+      view === 'all'
+        ? `${SUPPORTER_EVENT_COLUMNS}, ${USER_COLUMN}`
+        : SUPPORTER_EVENT_COLUMNS,
+      { count: 'exact' },
+    )
     .order('created_at', { ascending: false })
     .range(from, to)
 

@@ -9,7 +9,7 @@
       </p>
       <p class="text-sm text-toned">
         {{ supporterEventLabel(payment.type) }} ·
-        {{ paymentAmount }} · {{ formatDate(payment.paid_at) }}
+        {{ paymentAmountLabel(payment.amount, payment.currency) }} · {{ formatDate(payment.paid_at) }}
       </p>
       <p v-if="payment.note" class="text-sm text-muted italic text-pretty">
         “{{ payment.note }}”
@@ -62,12 +62,6 @@ const emit = defineEmits<{ onSuccess: [linked: number] }>()
 const toast = useToast()
 
 const selected = ref<AdminUserOption>()
-
-const paymentAmount = computed(() =>
-  props.payment.amount == null
-    ? '—'
-    : `${Number(props.payment.amount).toFixed(2)} ${props.payment.currency || 'USD'}`,
-)
 
 const onLink = async () => {
   if (!selected.value) return

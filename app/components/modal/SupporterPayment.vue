@@ -89,6 +89,7 @@ import {
   today,
 } from '@internationalized/date'
 import {
+  SUPPORTER_PROVIDERS,
   type SupporterPaymentBody,
   supporterPaymentBodySchema,
 } from '~/utils/schemas/supporter'
@@ -108,15 +109,12 @@ const toast = useToast()
 const picked = ref<AdminUserOption>()
 const account = computed(() => props.user || picked.value)
 
-const { data: rateData } = useFetch<SupporterRate>('/api/supporters/settings', {
-  key: 'supporter-settings',
-  lazy: true,
-})
-const rate = computed(() => rateData.value || SUPPORTER_DEFAULT_RATE)
+const { rate } = useSupporterRate()
 
-const providerOptions = (['paypal', 'buymeacoffee', 'manual'] as const).map(
-  (value) => ({ label: SUPPORTER_PROVIDER_LABELS[value], value }),
-)
+const providerOptions = SUPPORTER_PROVIDERS.map((value) => ({
+  label: supporterProviderLabel(value),
+  value,
+}))
 
 const timeZone = getLocalTimeZone()
 
@@ -140,7 +138,7 @@ const onSubmit = async () => {
       supporter_until: string | null
     }>(`/api/admin/users/${user.id}/payments`, {
       method: 'post',
-      body: { ...form, paid_at: paidOn.value.toString() },
+      body: { ...form, paid_at: toISODate(paidOn.value) },
     })
 
     toast.add(

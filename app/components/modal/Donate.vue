@@ -1,7 +1,6 @@
 <template>
   <UModal
     v-model:open="open"
-    title="Support Keebdex"
     description="Keebdex is free and open source. Your support keeps it online and growing."
     :ui="{ body: 'flex flex-col gap-6' }"
   >
@@ -99,26 +98,7 @@
         label="Your Link Code"
         description="Paste it into the payment note, so the days go to your account."
       >
-        <UInput
-          :model-value="supporterLinkCode || ''"
-          readonly
-          icon="solar:key-minimalistic-line-duotone"
-          class="w-full"
-          :ui="{ base: 'font-mono', trailing: 'pe-1' }"
-        >
-          <template #trailing>
-            <UTooltip text="Copy Link Code">
-              <UButton
-                icon="solar:copy-line-duotone"
-                variant="link"
-                size="sm"
-                aria-label="Copy link code"
-                :disabled="!supporterLinkCode"
-                @click="copyCode"
-              />
-            </UTooltip>
-          </template>
-        </UInput>
+        <SupporterLinkCodeInput />
       </UFormField>
       <UAlert
         v-else
@@ -133,16 +113,13 @@
 <script setup lang="ts">
 const open = defineModel<boolean>('open', { default: false })
 
-const { authenticated, supporterLinkCode } = storeToRefs(useUserStore())
-const toast = useToast()
+const { authenticated } = storeToRefs(useUserStore())
 
-const { data } = useFetch<SupporterRate>('/api/supporters/settings', {
-  key: 'supporter-settings',
-  lazy: true,
-})
-const rate = computed(() => data.value || SUPPORTER_DEFAULT_RATE)
+// The rate loads the first time the modal opens, not on every page
+const { rate, load } = useSupporterRate({ immediate: false })
+watch(open, (value) => value && load(), { immediate: true })
 
-const amountLabel = computed(() => `$${Number(rate.value.usd_per_month)}`)
+const amountLabel = computed(() => supporterRateAmount(rate.value))
 // The perks key's legend is the number of months, this its sublegend
 const monthsLabel = computed(() =>
   Number(rate.value.bonus_multiplier) === 1
@@ -150,40 +127,15 @@ const monthsLabel = computed(() =>
     : 'Months of perks',
 )
 
-// The support buttons as choices, each with what it is, its brand's mark as
-// the avatar
-const DESCRIPTIONS: Record<string, string> = {
-  'Join Keeb Spark': 'A monthly membership on Buy Me a Coffee. Cancel anytime.',
-  'Buy a Coffee': 'Give once on Buy Me a Coffee, as many coffees as you like.',
-  PayPal: 'Give once, any amount. Added by hand, so it can take a day.',
-}
-
-const options = SUPPORT_BUTTONS.map((button, index) => {
-  const paypal = button.label === 'PayPal'
-
-  return {
-    label: button.label,
-    to: button.to,
-    description: DESCRIPTIONS[button.label],
-    featured: index === 0,
-    avatar: {
-      icon: button.icon,
-      class: `rounded-md ${paypal ? 'bg-paypal' : 'bg-buymeacoffee'}`,
-      ui: { icon: paypal ? 'text-white' : 'text-black' },
-    },
-  }
-})
-
-const copyCode = async () => {
-  if (!supporterLinkCode.value) return
-
-  try {
-    await navigator.clipboard.writeText(supporterLinkCode.value)
-    toast.add(noticeToast('copied'))
-  } catch (error) {
-    toast.add(errorToast(error))
-  }
-}
+// Each way to support with its brand's mark as the avatar
+const options = SUPPORT_OPTIONS.map((option) => ({
+  ...option,
+  avatar: {
+    icon: option.icon,
+    class: `rounded-md ${option.brand.mark}`,
+    ui: { icon: 'text-current' },
+  },
+}))
 </script>
 
 <style scoped>
