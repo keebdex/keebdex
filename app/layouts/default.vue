@@ -78,11 +78,7 @@
       </template>
     </UModal>
 
-    <UModal v-model:open="visible.donate">
-      <template #content>
-        <ModalDonate />
-      </template>
-    </UModal>
+    <ModalDonate v-model:open="visible.donate" />
   </UDashboardGroup>
 </template>
 
