@@ -140,6 +140,17 @@
               :disabled="!row.original.live_mode"
               @click="openLink(row.original)"
             />
+
+            <!-- Only payments added by hand can be corrected -->
+            <UTooltip v-else-if="isManual(row.original)" text="Edit Payment">
+              <UButton
+                icon="solar:pen-line-duotone"
+                size="sm"
+                variant="ghost"
+                aria-label="Edit Payment"
+                @click="openEdit(row.original)"
+              />
+            </UTooltip>
           </template>
         </UTable>
 
@@ -183,6 +194,16 @@
       <UModal v-model:open="paymentVisible" title="Add Supporter Payment">
         <template #body>
           <ModalSupporterPayment @on-success="onPaymentAdded" />
+        </template>
+      </UModal>
+
+      <UModal v-model:open="editVisible" title="Edit Supporter Payment">
+        <template #body>
+          <ModalSupporterPayment
+            v-if="editingPayment"
+            :payment="editingPayment"
+            @on-success="onPaymentEdited"
+          />
         </template>
       </UModal>
     </template>
@@ -261,6 +282,19 @@ const onPaymentAdded = async () => {
   paymentVisible.value = false
   if (view.value === 'all') await refresh()
   else view.value = 'all'
+}
+
+const editVisible = ref(false)
+const editingPayment = ref(null)
+
+const openEdit = (payment) => {
+  editingPayment.value = payment
+  editVisible.value = true
+}
+
+const onPaymentEdited = async () => {
+  editVisible.value = false
+  await refresh()
 }
 
 const onLinked = async () => {

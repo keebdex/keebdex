@@ -2042,6 +2042,18 @@ export type Database = {
         Args: { p_event_id: number; p_user_id: string }
         Returns: number
       }
+      admin_update_supporter_payment: {
+        Args: {
+          p_amount: number
+          p_currency?: string
+          p_id: number
+          p_note?: string
+          p_paid_at?: string
+          p_provider: string
+          p_user_id: string
+        }
+        Returns: number
+      }
       apply_edit_suggestion: {
         Args: { p_changes?: Json; p_id: number }
         Returns: Json
