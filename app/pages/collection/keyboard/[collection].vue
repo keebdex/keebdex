@@ -21,8 +21,8 @@
 
       <UPageGrid v-if="sortedCollections.length">
         <SharedCatalogCard
-          v-for="{ id, keyboard } in sortedCollections"
-          :key="id"
+          v-for="{ keyboard, ...item } in sortedCollections"
+          :key="item.id"
           :title="keyboard.variant_name"
           :description="
             formatKeyboardDescription([
@@ -42,7 +42,7 @@
           <template v-if="isOwner" #footer-start>
             <SharedSaveToCollection
               category="keyboard"
-              :item="{ id, keyboard }"
+              :item="{ id: item.id, keyboard }"
               :move="true"
               icon="solar:move-to-folder-line-duotone"
               @on-select="moveTo"
@@ -50,13 +50,19 @@
           </template>
 
           <template v-if="isOwner" #footer-end>
+            <CollectionItemNote
+              :item="item"
+              :name="variantName(keyboard)"
+              @saved="refresh"
+            />
+
             <UTooltip text="Remove">
               <UButton
                 icon="solar:bookmark-minus-line-duotone"
                 color="error"
                 variant="ghost"
                 :aria-label="`Remove ${keyboard.variant_name}`"
-                @click="confirmRemove(id, variantName(keyboard), 'Keyboard')"
+                @click="confirmRemove(item.id, variantName(keyboard), 'Keyboard')"
               />
             </UTooltip>
           </template>

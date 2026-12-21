@@ -1846,6 +1846,43 @@ export type Database = {
         }
         Relationships: []
       }
+      user_collection_item_notes: {
+        Row: {
+          item_id: number
+          note: string
+          uid: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          item_id: number
+          note: string
+          uid: string
+          updated_at?: string
+        }
+        Update: {
+          item_id?: number
+          note?: string
+          uid?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_collection_item_notes_item_id_fkey"
+            columns: ["item_id"]
+            isOneToOne: true
+            referencedRelation: "user_collection_items"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_collection_item_notes_uid_fkey"
+            columns: ["uid"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_collection_items: {
         Row: {
           artisan_item_id: number | null

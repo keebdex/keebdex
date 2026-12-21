@@ -21,7 +21,7 @@
 
       <UPageGrid v-if="sortedCollections.length">
         <SharedCatalogCard
-          v-for="{ id, keyset } in sortedCollections"
+          v-for="{ keyset, ...item } in sortedCollections"
           :key="keyset.id"
           :title="keyset.name"
           :description="keyset.designer"
@@ -32,7 +32,7 @@
           <template v-if="isOwner" #footer-start>
             <SharedSaveToCollection
               category="keyset"
-              :item="{ id, keyset }"
+              :item="{ id: item.id, keyset }"
               :move="true"
               icon="solar:move-to-folder-line-duotone"
               @on-select="moveTo"
@@ -40,13 +40,19 @@
           </template>
 
           <template v-if="isOwner" #footer-end>
+            <CollectionItemNote
+              :item="item"
+              :name="keyset.name"
+              @saved="refresh"
+            />
+
             <UTooltip text="Remove">
               <UButton
                 icon="solar:bookmark-minus-line-duotone"
                 color="error"
                 variant="ghost"
                 :aria-label="`Remove ${keyset.name}`"
-                @click="confirmRemove(id, keyset.name)"
+                @click="confirmRemove(item.id, keyset.name)"
               />
             </UTooltip>
           </template>

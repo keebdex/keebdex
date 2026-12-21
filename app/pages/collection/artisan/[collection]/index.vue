@@ -110,6 +110,12 @@
           </template>
 
           <template v-if="isOwner && !artisan.deleted" #footer-end>
+            <CollectionItemNote
+              :item="rest"
+              :name="colorwayTitle(artisan)"
+              @saved="refresh"
+            />
+
             <UTooltip v-if="listing" text="Edit Listing">
               <UButton
                 icon="solar:pen-line-duotone"

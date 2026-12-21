@@ -7,6 +7,7 @@ title: Unreleased
 - **Supporting Keebdex turns on Supporter perks by itself**: every $5, whether a coffee, a month of _Keeb Spark_, or PayPal, adds two months, the days add up, and they stay yours if you cancel. The new _Supporter_ tab in Settings shows when your perks end, what each contribution added, and a link code to paste into your note so your support finds your account, and every contribution sends a thank-you.
 - **The Supporter badge** is now separate from staff roles, so staff who donate show both, such as _Editor · Supporter_, and supporters get a glowing ring and a heart on their avatar.
 - **Keysets discovered on geekhack** wait in a new _Discovered_ tab of _Keyset Submissions_, where staff check each against its thread, pick its images from the thread, and approve or dismiss it, so new Interest Checks and Group Buys reach the catalog without being copied by hand.
+- **Private notes** on every artisan, keyset, and keyboard in your collections keep track of where it came from, what it cost, or anything else worth remembering, and only you can see them, even when the collection is public.
 - **Featured caps** in the Wishlist Image show up to three of your grails large, 2×2, 3×3, or 4×4 caps wide, in the middle of the list, across the top, or down either side. Featuring a cap only changes this image, and the feature is free for everyone for now before it becomes a Supporter perk.
 
 ### 🐛 Bug Fixes

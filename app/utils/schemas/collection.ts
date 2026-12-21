@@ -105,3 +105,11 @@ export const collectionItemBodySchema = collectionItemFieldsSchema
 export const collectionItemPatchSchema = collectionItemFieldsSchema
   .extend({ collection_id: z.uuid().optional() })
   .loose()
+
+/** Most characters a private item note holds (as the database checks). */
+export const COLLECTION_ITEM_NOTE_MAX = 2000
+
+/** An item's private note; blank clears it. */
+export const collectionItemNoteBodySchema = z.object({
+  note: z.string().trim().max(COLLECTION_ITEM_NOTE_MAX),
+})

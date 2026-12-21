@@ -4,9 +4,10 @@ import { collectionParamsSchema } from '~/utils/schemas/collection'
 const paramsSchema = collectionParamsSchema.pick({ collection: true })
 
 /**
- * A collection with its items. `uid`, `contact`, and each item's `uid` belong
- * to the owner only: everyone else gets the public fields, and every caller
- * gets `is_owner` so the page knows whether to offer Edit and Delete.
+ * A collection with its items. `uid`, `contact`, and each item's `uid` and
+ * private `note` (`user_collection_item_notes`, a string or null) belong to
+ * the owner only: everyone else gets the public fields, and every caller gets
+ * `is_owner` so the page knows whether to offer Edit and Delete.
  */
 export default defineEventHandler(async (event) => {
   const user = await serverSupabaseUser(event).catch(() => null)
@@ -24,8 +25,9 @@ export default defineEventHandler(async (event) => {
   const collectionColumns = user
     ? `${COLLECTION_COLUMNS}, uid, contact`
     : COLLECTION_COLUMNS
+  // RLS gives a note to its owner only; anyone else's embed comes back empty
   const itemColumns = user
-    ? `${COLLECTION_ITEM_COLUMNS}, uid`
+    ? `${COLLECTION_ITEM_COLUMNS}, uid, note:user_collection_item_notes(note)`
     : COLLECTION_ITEM_COLUMNS
 
   const { data, error } = await client
@@ -46,14 +48,23 @@ export default defineEventHandler(async (event) => {
   const row = data as any
 
   if (user && row.uid === user.sub) {
-    return { ...row, is_owner: true }
+    return {
+      ...row,
+      items: (row.items || []).map((item: any) => ({
+        ...item,
+        note: item.note?.note ?? null,
+      })),
+      is_owner: true,
+    }
   }
 
   const { uid: _uid, contact: _contact, items, ...collection } = row
 
   return {
     ...collection,
-    items: (items || []).map(({ uid: _itemUid, ...item }: any) => item),
+    items: (items || []).map(
+      ({ uid: _itemUid, note: _note, ...item }: any) => item,
+    ),
     is_owner: false,
   }
 })
