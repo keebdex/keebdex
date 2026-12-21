@@ -37,7 +37,10 @@ const GENERATED_FIELDS = ['fts']
  * @param omit Columns of the table a client must never write, e.g. page keys
  * the database builds (`maker_sculpt_id`, `profile_keyset_id`,
  * `brand_keyboard_slug`) or `MODERATION_FIELDS`
- * @returns An object containing only the allowed fields for the specified table
+ * @returns An object containing only the allowed fields for the specified
+ * table, typed as its insert row so it feeds `.insert()` and `.update()`
+ * alike. The values are as the request sent them: validate the body with its
+ * Zod schema first (`validatedBody`), which is what checks them.
  */
 export function pickTableFields<T extends PublicTable>(
   table: T,
@@ -62,5 +65,5 @@ export function pickTableFields<T extends PublicTable>(
         !GENERATED_FIELDS.includes(key) &&
         !omit.includes(key),
     ),
-  ) as Partial<Record<TableField<T>, unknown>>
+  ) as TablesInsert<T>
 }

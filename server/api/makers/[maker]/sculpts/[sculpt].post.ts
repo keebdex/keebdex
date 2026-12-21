@@ -11,7 +11,7 @@ export default defineEventHandler(async (event) => {
   // The database builds maker_sculpt_id (update_maker_sculpt_id) and sets
   // source_slug on the first rename of a synced sculpt (keep_source_slug).
   const rawBody = await validatedBody(event, sculptBodySchema)
-  const body: Record<string, unknown> = pickTableFields(
+  const body = pickTableFields(
     'artisan_sculpts',
     rawBody,
     [...MODERATION_FIELDS, 'maker_sculpt_id', 'source_slug'],

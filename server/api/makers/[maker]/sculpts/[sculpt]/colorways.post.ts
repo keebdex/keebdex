@@ -1,3 +1,4 @@
+import type { TablesInsert } from '~/types/database.types'
 import { crc32 } from 'crc'
 import slugify from 'slugify'
 import { colorwayBodySchema } from '~/utils/schemas/artisan'
@@ -21,10 +22,10 @@ export default defineEventHandler(async (event) => {
     isStaff,
     body?.note,
   )
-  const colorway: Record<string, unknown> = {
+  const colorway: TablesInsert<'artisan_colorways'> = {
     ...pickTableFields('artisan_colorways', body, MODERATION_FIELDS),
-    maker_id: maker,
-    sculpt_id: sculpt,
+    maker_id: maker!,
+    sculpt_id: sculpt!,
     maker_sculpt_id: makerSculptId,
   }
 

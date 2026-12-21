@@ -187,7 +187,7 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    const changes: Record<string, unknown> = pickTableFields(
+    const changes = pickTableFields(
       'keysets',
       body.keyset,
       ['id', 'profile_keyset_id', 'profile_id', 'slug', ...MODERATION_FIELDS],

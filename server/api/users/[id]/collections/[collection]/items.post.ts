@@ -32,7 +32,7 @@ export default defineEventHandler(async (event) => {
     .select('*')
     .eq('uid', body.uid)
     .eq('collection_id', body.collection_id)
-    .eq(selectedItemKey, body[selectedItemKey])
+    .eq(selectedItemKey, body[selectedItemKey]!)
 
   if (checkError) {
     throw createError({
