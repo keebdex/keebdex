@@ -103,6 +103,11 @@ const items = computed(() => {
             to: '/admin/users',
           },
           {
+            label: 'Supporter Payments',
+            icon: 'solar:hand-money-line-duotone',
+            to: '/admin/supporters',
+          },
+          {
             label: 'Announcements',
             icon: 'solar:bell-bing-line-duotone',
             to: '/admin/announcements',

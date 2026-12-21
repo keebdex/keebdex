@@ -56,11 +56,7 @@
         class="mb-12 shrink-0"
       />
 
-      <UModal v-model:open="donating">
-        <template #content>
-          <ModalDonate />
-        </template>
-      </UModal>
+      <ModalDonate v-model:open="donating" />
     </template>
   </UDashboardPanel>
 </template>

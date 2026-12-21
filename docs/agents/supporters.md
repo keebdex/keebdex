@@ -1,0 +1,57 @@
+# Supporter Payments and Perks
+
+Keebdex takes support through Buy Me a Coffee (one-off coffees and the monthly _Keeb Spark_ membership) and PayPal. Every payment turns into days of Supporter perks; the badge stays a thank-you.
+
+## Schema
+
+Migration `supabase/migrations/20261219000000_supporter_membership.sql`:
+
+- `users.supporter` (`20261113000000_user_supporter`): the badge, kept once earned. Grants nothing.
+- `users.supporter_until`: perks are on while it is in the future; `'infinity'` is lifetime, `null` never supported. PostgREST returns `'infinity'` as that string.
+- `users.supporter_link_code`: `KDX-` and 10 hex digits, unique, generated for every user. `users` rows are readable only by their owner and admins, so it stays private.
+- `guard_user_role()` lets only admins change `supporter`, `supporter_until`, and `supporter_link_code`; payments change them through security definer functions (no signed-in user for the webhook).
+- `supporter_settings` (one row, public read, admin update): a payment earns `floor(amount / usd_per_month * 30 * bonus_multiplier)` days (`supporter_credit_days`); 5 USD and x2 by default, so 5 USD = 60 days. `grace_days` (3) keeps an active membership's perks on past its paid period. Change it in the table editor: each event stores the `credit_days` it earned, so only new payments follow.
+- `supporter_events`: one row per provider event (`unique (provider, event_id)`, so webhook retries are ignored): `type`, `live_mode`, `object_id` (the provider's payment or subscription id), `subscription_id`, `supporter_ref` (Buy Me a Coffee `supporter_id`), payer name, email, and note, `amount`, `currency`, `status`, `period_end`, `credit_days`, `user_id`, `matched_by`, `applied_at`, `paid_at`, `recorded_by`, `payload`. RLS: users read their own rows, admins all; nothing writes directly.
+
+## Functions
+
+- `record_supporter_event(p_body, p_signature)` (anon, authenticated): checks the HMAC-SHA256 of the raw body against the Vault secret `bmc_webhook_secret` (`28000` when it does not match, `55000` when the secret is missing), records the event, then `settle_supporter_event` matches and applies it. Returns `{ id, matched }` or `{ duplicate: true }`.
+- `match_supporter_event(id)`, in order: the same subscription as an earlier matched event, a link code in the note, a Discord username in the note that exactly one `users.discord` has, the payer email equal to one `users.email`, the same Buy Me a Coffee supporter as an earlier matched event. The note may be public on Buy Me a Coffee, so the app never asks for an email there.
+- `apply_supporter_event(id)`, once per matched live event (`applied_at`): `donation.created` adds days after `max(now(), supporter_until)`; `donation.refunded` takes back the days of its donation; `membership.*` and `recurring_donation.*` `started`/`updated` add days for a new paid period (a `period_end` later than any credited one of the subscription) and, while `status` is `active`, keep `supporter_until` at least `period_end + grace_days`. Cancelling or pausing removes nothing. Lifetime (`infinity`) never changes. Test events (`live_mode` false) are recorded and never applied. Earned days send `supporter_perks_extended`.
+- `admin_link_supporter_event(event_id, user_id)` (admins): links an unmatched event and the other unmatched events of the same subscription or payer, oldest first, and applies them. Returns how many.
+- `admin_add_supporter_payment(user_id, provider, amount, currency, paid_at, note)` (admins): records a payment with no webhook (`paypal`, `buymeacoffee`, `manual`) as `donation.created` and applies it. Past donations of earlier supporters are backfilled this way.
+- `is_supporter(user_id?)`: whether perks are on (the caller by default), for RLS of future perks. `isSupporterActive` in `app/utils/permissions.ts` mirrors it.
+
+## Endpoints
+
+- `POST /api/webhooks/buymeacoffee`: reads the raw body (`readRawBody`; the signature covers the exact bytes) and the `x-signature-sha256` header and calls `record_supporter_event`; 401 on a bad signature. The Worker holds no secret.
+- `GET /api/supporters/settings`: `{ usd_per_month, bonus_multiplier }`, public, for the Support modal and settings.
+- `GET /api/users/:id/supporter-payments`: the session owner's live payment events, newest first.
+- `POST /api/admin/users/:id`: also takes `supporter_until` (ISO date-time, `'infinity'`, or `null`).
+- `POST /api/admin/users/:id/payments`: `supporterPaymentBodySchema`; returns the user's `supporter` and `supporter_until`.
+- `GET /api/admin/supporter-events`: `view=unmatched` (default) or `view=all` (with each event's `user`), test events included, paginated.
+- `POST /api/admin/supporter-events/:id`: `{ user_id }`; returns `{ linked }`.
+
+Request schemas live in `app/utils/schemas/supporter.ts`.
+
+## App
+
+- `app/utils/supporters.ts`: `SUPPORT_LINKS` (membership, coffee, PayPal), `SUPPORT_OPTIONS` (the ways to support in order, each with its description, brand colors, and whether it is featured) and `SUPPORT_BUTTONS` (the same as buttons in the brand's hover colors, for the settings tab), `SUPPORTER_DEFAULT_RATE`, `supporterRateAmount` (_$5_), `supporterRateLabel` (_Every $5 = 2 months of Supporter perks_), `paymentAmountLabel` (_12.00 USD_), `creditDaysLabel`, `supporterUntilLabel` (_Lifetime_ or a date), `supporterProviderLabel` and `supporterEventLabel`. The providers are `SUPPORTER_PROVIDERS` in `app/utils/schemas/supporter.ts`.
+- `useSupporterRate({ immediate })`: the rate under one `useFetch` key, fetched in the browser only and `SUPPORTER_DEFAULT_RATE` until it loads; the Support modal passes `immediate: false` and calls `load()` when it opens, since it sits in every page's layout.
+- `SupporterLinkCodeInput` (the link code with a copy button) and `SupporterCreditDaysBadge` (a payment's days) are shared by the Support modal, the settings tab, and `/admin/supporters`.
+- User store: `supporterUntil`, `supporterLinkCode`, and the `isSupporterActive` getter, loaded with the profile.
+- `/account/settings/supporter`: status, the link code with a copy button, the support links, and the payment list.
+- `ModalDonate` (`<ModalDonate v-model:open>`, its own `UModal`, opened from the sidebar and `/about`): the rate as two keycaps (_$5_ you give, _2_ months of perks, from `supporter_settings`; the second presses once on open, not with reduced motion), `SUPPORT_OPTIONS` as `UPageCard` links holding a `UUser` with the brand's mark (the featured one highlighted), and how a payment finds the account: the link code in a `UFormField` with a copy button for signed-in users, a `UAlert` about the sign-in email or Discord otherwise.
+- `/admin/users`: a perks-until badge per user, and in the editor a _Supporter Perks_ field (pick the last day, add +1, +3, +6, or +12 months after today or the current end, _Lifetime_, or none) plus _Add Payment_ (`ModalSupporterPayment`). `/admin/supporters` (_Supporter Payments_ in the Management menu) has _Unmatched_ and _All_ tabs (`?view=all`): unmatched payments are linked with `ModalSupporterLink`, and _Add Payment_ in the navbar opens `ModalSupporterPayment` without a user, so it asks for the account. Both pick accounts with `SharedUserSelect` (admin search through `GET /api/admin/users`, `AdminUserOption` in `app/types/admin.ts`). That search, and the one on `/admin/users`, matches email, name, Discord, or the link code, so a supporter who shares their `KDX-…` code is found at once.
+
+## Setup (once)
+
+1. Apply the migration and run `generate:types`.
+2. In the Supabase SQL editor: `select vault.create_secret('<signing secret>', 'bmc_webhook_secret');` with the webhook's signing secret from Buy Me a Coffee.
+3. On Buy Me a Coffee, add a webhook to `https://keebdex.org/api/webhooks/buymeacoffee` for the `donation.*`, `membership.*`, and `recurring_donation.*` events, then send a test event: it shows on `/admin/supporters` with a _Test_ badge.
+
+## Open
+
+- Buy Me a Coffee has no event for a renewal payment; whether `membership.updated` arrives with each new `current_period_end` needs checking after the first renewal. If it does not, a daily job reading active members from the Buy Me a Coffee API must add the days.
+- No reminder before perks end yet (needs `pg_cron`).
+- The perks themselves are listed in `.ai/plan/supporter-perks.md`.

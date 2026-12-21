@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { Constants } from '~/types/database.types'
 import { paginationQuerySchema } from '~/utils/schemas/common'
 import { requireAdminClient } from '../../utils/admin'
+import { getActorNames } from '../../utils/revisions'
 
 const querySchema = paginationQuerySchema.extend({
   term: z.string().trim().default(''),
@@ -22,7 +23,7 @@ export default defineEventHandler(async (event) => {
   let request = client
     .from('users')
     .select(
-      'id, full_name, email, role, supporter, assignments, discord, reddit, qq',
+      'id, full_name, email, role, supporter, supporter_until, supporter_link_code, assignments, discord, reddit, qq',
       {
         count: 'exact',
       },
@@ -31,9 +32,10 @@ export default defineEventHandler(async (event) => {
     .range(from, to)
 
   if (term) {
+    // The link code a supporter shares (KDX-…) finds them fastest
     const pattern = ilikeOrValue(term)
     request = request.or(
-      `email.ilike.${pattern},full_name.ilike.${pattern},discord.ilike.${pattern}`,
+      `email.ilike.${pattern},full_name.ilike.${pattern},discord.ilike.${pattern},supporter_link_code.ilike.${pattern}`,
     )
   }
 
@@ -53,8 +55,17 @@ export default defineEventHandler(async (event) => {
     })
   }
 
+  // Provider avatars live on the sign-in account, not in users
+  const actors = await getActorNames(
+    client,
+    (data || []).map((user) => user.id),
+  )
+
   return {
-    data: data || [],
+    data: (data || []).map((user) => ({
+      ...user,
+      avatar: actors.get(user.id)?.avatar ?? null,
+    })),
     count: count || 0,
     page,
     size,

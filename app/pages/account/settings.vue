@@ -44,6 +44,11 @@ const links = [
     icon: 'solar:notification-unread-lines-line-duotone',
     to: '/account/settings/notifications',
   },
+  {
+    label: 'Supporter',
+    icon: 'solar:hand-heart-line-duotone',
+    to: '/account/settings/supporter',
+  },
 ]
 
 useSeoMeta({
