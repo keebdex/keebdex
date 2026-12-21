@@ -12,7 +12,11 @@ const profileSchema = z
     reddit: social,
     qq: social,
     leaderboard_hidden: z.boolean().optional(),
-    pins: z.record(z.string(), z.unknown()).optional(),
+    // Per catalog, each pinned maker or brand mapped to its pinned sculpt ids
+    // or keyboard slugs (userStore.savePins)
+    pins: z
+      .record(z.string(), z.record(z.string(), z.array(z.string().max(200))))
+      .optional(),
   })
   .strict()
 
