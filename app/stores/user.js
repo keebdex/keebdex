@@ -7,9 +7,27 @@ import {
   isSupporterActive,
 } from '~/utils/permissions'
 
+/**
+ * The signed-in account, from the Supabase session.
+ * @typedef {object} SessionUser
+ * @property {string} [uid]
+ * @property {string} [email]
+ * @property {boolean} [email_verified]
+ * @property {string} [name]
+ * @property {string} [picture]
+ * @property {string[]} [providers]
+ */
+
+/**
+ * users.appearance: the saved theme preset and color mode.
+ * @typedef {object} Appearance
+ * @property {string} [theme]
+ * @property {string} [colorMode]
+ */
+
 export const useUserStore = defineStore('user', {
   state: () => ({
-    user: {},
+    user: /** @type {SessionUser} */ ({}),
     role: null,
     // users.supporter: the Supporter badge, independent of the role
     supporter: false,
@@ -21,10 +39,10 @@ export const useUserStore = defineStore('user', {
     collections: [],
     // users.pins: per catalog (`artisan`, `keyboard`), each pinned maker or
     // brand mapped to its pinned sculpts or keyboards
-    pins: {},
+    pins: /** @type {Record<string, Record<string, string[]>>} */ ({}),
     social: {},
     leaderboardHidden: false,
-    appearance: {},
+    appearance: /** @type {Appearance} */ ({}),
     appearanceLoaded: false,
     appearanceSaveTimer: null,
   }),
