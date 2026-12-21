@@ -49,7 +49,7 @@ function getLatestColorway(colorways: any[] = []) {
 }
 
 export default defineEventHandler(async (event) => {
-  const makerId = event.context.params?.maker
+  const makerId = getRouterParam(event, 'maker')!
 
   const client = await serverSupabaseClient(event)
   const { data: profile, error: profileError } = await client
@@ -94,7 +94,9 @@ export default defineEventHandler(async (event) => {
     return omitSensitive(sculpt)
   })
 
-  profile.sculpts = keyBy(sortSculpts(sculpts), (s) => s.sculpt_id)
-
-  return omitSensitive(profile)
+  // Keyed by sculpt id for the page, in place of the embedded list
+  return omitSensitive({
+    ...profile,
+    sculpts: keyBy(sortSculpts(sculpts), (s) => s.sculpt_id),
+  })
 })

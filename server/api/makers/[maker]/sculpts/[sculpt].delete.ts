@@ -2,7 +2,8 @@ import { serverSupabaseClient } from '#supabase/server'
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
-  const { maker, sculpt } = event.context.params || {}
+  const maker = getRouterParam(event, 'maker')!
+  const sculpt = getRouterParam(event, 'sculpt')!
 
   const { error } = await client
     .from('artisan_sculpts')

@@ -21,7 +21,8 @@ const querySchema = z
   )
 
 export default defineEventHandler(async (event) => {
-  const { maker: makerId, sculpt: sculptId } = getRouterParams(event)
+  const makerId = getRouterParam(event, 'maker')!
+  const sculptId = getRouterParam(event, 'sculpt')!
   const query = await validatedQuery(event, querySchema)
   const ascending = query.sort === 'asc'
 

@@ -5,8 +5,8 @@ import { getRandomCoverImage, omitSensitive } from '../../../utils'
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
 
-  const { brand: brand_slug, keyboard: keyboard_slug } =
-    event.context.params || {}
+  const brand_slug = getRouterParam(event, 'brand')!
+  const keyboard_slug = getRouterParam(event, 'keyboard')!
   const brandKeyboardSlug = `${brand_slug}/${keyboard_slug}`
 
   const { data, error } = await client

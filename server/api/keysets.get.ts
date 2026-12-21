@@ -21,7 +21,7 @@ export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
 
   const {
-    profile_id,
+    profile_id: profileParam,
     page,
     size: pageSize,
     status,
@@ -34,6 +34,8 @@ export default defineEventHandler(async (event) => {
   // dates of confirmed sets, so a set leaves it on its own once it ends.
   // Anything else lists a profile's keysets.
   const isGroupBuyTab = status === 'ic' || status === 'live'
+  // The schema requires a profile outside the group buy tabs
+  const profile_id = profileParam!
 
   const buildQuery = (head = false) => {
     const keysets = (select = '*, profile:keyset_profiles(name)') =>

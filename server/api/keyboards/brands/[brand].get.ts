@@ -7,7 +7,7 @@ import {
 } from '../../../utils'
 
 export default defineEventHandler(async (event) => {
-  const { brand: brand_slug } = event.context.params || {}
+  const brand_slug = getRouterParam(event, 'brand')!
   const client = await serverSupabaseClient(event)
 
   const { data: brandData, error: brandError } = await client
