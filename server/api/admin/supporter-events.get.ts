@@ -4,22 +4,21 @@ import { createPaginationQuerySchema } from '~/utils/schemas/common'
 import { requireAdminClient } from '../../utils/admin'
 
 const querySchema = createPaginationQuerySchema({ defaultSize: 10 }).extend({
-  view: z.enum(['unmatched', 'all']).catch('unmatched'),
+  view: z.enum(['unmatched', 'all']).catch('all'),
 })
 
 const SUPPORTER_EVENT_COLUMNS =
-  'id, provider, type, live_mode, supporter_name, supporter_email, note, amount, currency, credit_days, paid_at, webhook_type:payload->>type, recorder:users!supporter_events_recorded_by_fkey(full_name, email)'
+  'id, provider, type, live_mode, supporter_name, supporter_email, note, amount, currency, credit_days, paid_at, webhook_type:payload->>type'
 
 // Only matched payments have an account to show
 const USER_COLUMN = 'user:users!supporter_events_user_id_fkey(id, full_name, email)'
 
 /**
- * Supporter payments, newest first: `view=unmatched` (default) lists those no
- * account matched yet, for an admin to link
- * (`POST /api/admin/supporter-events/:id`); `view=all` every payment with its
- * account. Test events are included so a webhook test shows up.
- * `webhook_type` is null for payments an admin added by hand (no payload),
- * and `recorder` is the admin who added or linked one.
+ * Supporter payments, newest first: `view=all` (default) every payment with
+ * its account; `view=unmatched` those no account matched yet, for an admin to
+ * link (`POST /api/admin/supporter-events/:id`). Test events are included
+ * so a webhook test shows up. `webhook_type` is null for payments an admin
+ * added by hand (no payload).
  */
 export default defineEventHandler(async (event) => {
   const client = await requireAdminClient(event)

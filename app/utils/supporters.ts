@@ -52,15 +52,17 @@ export const SUPPORT_LINKS = {
   paypal: 'https://paypal.me/anhthangbui',
 }
 
-// Each payment brand's colors: its mark, and a button's hover
+// Each payment brand's colors: its mark (a logo on the brand color), and a
+// button filled with it
 const SUPPORT_BRANDS = {
   buymeacoffee: {
     mark: 'bg-buymeacoffee text-black',
-    hover: 'hover:bg-buymeacoffee hover:text-black',
+    button:
+      'bg-buymeacoffee text-black hover:bg-buymeacoffee/85 active:bg-buymeacoffee/75',
   },
   paypal: {
     mark: 'bg-paypal text-white',
-    hover: 'hover:bg-paypal hover:text-white',
+    button: 'bg-paypal text-white hover:bg-paypal/85 active:bg-paypal/75',
   },
 }
 
@@ -94,14 +96,14 @@ export const SUPPORT_OPTIONS = [
   },
 ]
 
-// The same options as buttons, in the brand's colors on hover
+// The same options as buttons, filled with the brand's color
 export const SUPPORT_BUTTONS = SUPPORT_OPTIONS.map(
   ({ label, icon, to, brand }) => ({
     label,
     icon,
     to,
     target: '_blank',
-    class: brand.hover,
+    class: brand.button,
   }),
 )
 
@@ -134,6 +136,34 @@ const SUPPORTER_PROVIDER_LABELS: Record<SupporterProvider, string> = {
 
 export const supporterProviderLabel = (provider: string) =>
   SUPPORTER_PROVIDER_LABELS[provider as SupporterProvider] || provider
+
+const SUPPORTER_PROVIDER_MARKS: Record<
+  SupporterProvider,
+  { icon: string; class: string }
+> = {
+  buymeacoffee: {
+    icon: 'simple-icons:buymeacoffee',
+    class: SUPPORT_BRANDS.buymeacoffee.mark,
+  },
+  paypal: { icon: 'simple-icons:paypal', class: SUPPORT_BRANDS.paypal.mark },
+  manual: { icon: 'solar:hand-money-line-duotone', class: 'bg-elevated' },
+}
+
+/**
+ * Where a payment came from as an avatar: the provider's logo on its brand
+ * color, like the Support window's marks.
+ */
+export const supporterProviderAvatar = (provider: string) => {
+  const mark =
+    SUPPORTER_PROVIDER_MARKS[provider as SupporterProvider] ||
+    SUPPORTER_PROVIDER_MARKS.manual
+
+  return {
+    icon: mark.icon,
+    class: `rounded-md ${mark.class}`,
+    ui: { icon: 'text-current' },
+  }
+}
 
 const SUPPORTER_EVENT_LABELS: Record<string, string> = {
   'donation.created': 'Donation',

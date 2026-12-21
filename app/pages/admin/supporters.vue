@@ -28,6 +28,21 @@
     </template>
 
     <template #body>
+      <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <UPageCard
+          v-for="stat in statCards"
+          :key="stat.label"
+          variant="subtle"
+          :icon="stat.icon"
+          :title="stat.value"
+          :description="stat.label"
+          :ui="{
+            title: 'font-mono text-xl tabular-nums text-pretty',
+            description: 'text-pretty',
+          }"
+        />
+      </div>
+
       <UPageCard
         variant="subtle"
         class="space-y-4 min-w-0"
@@ -58,36 +73,39 @@
           </template>
 
           <template #supporter_name-cell="{ row }">
-            <!-- Added by hand: the channel, Manual, and who added it, with
-                 the admin's note on hover -->
+            <!-- Every payment leads with where it came from; one added by hand
+                 has no payer, so it names the channel, with the admin's note
+                 on hover -->
             <UTooltip
               v-if="isManual(row.original)"
               :text="row.original.note"
               :disabled="!row.original.note"
             >
-              <div class="flex flex-col max-w-56">
-                <span
-                  class="flex items-center gap-1.5 font-medium text-highlighted"
-                >
+              <UUser
+                :name="supporterProviderLabel(row.original.provider)"
+                :avatar="supporterProviderAvatar(row.original.provider)"
+                size="sm"
+                class="max-w-56"
+                :ui="{ name: 'flex items-center gap-1.5' }"
+              >
+                <template #name>
                   <span class="truncate">
                     {{ supporterProviderLabel(row.original.provider) }}
                   </span>
                   <UBadge label="Manual" size="sm" variant="subtle" />
-                </span>
-                <span class="text-muted text-xs truncate">
-                  Added by {{ recorderName(row.original) }}
-                </span>
-              </div>
+                </template>
+              </UUser>
             </UTooltip>
 
-            <div v-else class="flex flex-col max-w-56">
-              <span class="font-medium text-highlighted truncate">
-                {{ row.original.supporter_name || 'Anonymous' }}
-              </span>
-              <span class="text-muted text-xs truncate">
-                {{ row.original.supporter_email }}
-              </span>
-            </div>
+            <UUser
+              v-else
+              :name="row.original.supporter_name || 'Anonymous'"
+              :description="row.original.supporter_email"
+              :avatar="supporterProviderAvatar(row.original.provider)"
+              size="sm"
+              class="max-w-56"
+              :ui="{ name: 'truncate', description: 'truncate' }"
+            />
           </template>
 
           <template #type-cell="{ row }">
@@ -219,23 +237,65 @@ const router = useRouter()
 const { page, size, setPage } = usePagination(10)
 
 const viewItems = [
-  { label: 'Unmatched', value: 'unmatched' },
   { label: 'All', value: 'all' },
+  { label: 'Unmatched', value: 'unmatched' },
 ]
 
-// Kept in the URL like the page; switching starts from the first page
+// Kept in the URL like the page (All by default); switching starts from the
+// first page
 const view = computed({
-  get: () => (route.query.view === 'all' ? 'all' : 'unmatched'),
+  get: () => (route.query.view === 'unmatched' ? 'unmatched' : 'all'),
   set: (value) =>
     router.replace({
       path: route.path,
       query: {
         ...route.query,
-        view: value === 'all' ? 'all' : undefined,
+        view: value === 'unmatched' ? 'unmatched' : undefined,
         page: undefined,
       },
     }),
 })
+
+const { data: stats, refresh: refreshStats } = useFetch(
+  '/api/admin/supporter-events/stats',
+  {
+    key: 'admin-supporter-stats',
+    default: () => ({ total: {}, month: {}, supporters: 0, unmatched: 0 }),
+  },
+)
+
+// "120.00 USD", or one per currency: payments are never converted
+const amountsLabel = (amounts) => {
+  const entries = Object.entries(amounts).filter(([, amount]) => amount)
+  return entries.length
+    ? entries
+        .map(([currency, amount]) => paymentAmountLabel(amount, currency))
+        .join(' · ')
+    : paymentAmountLabel(0, 'USD')
+}
+
+const statCards = computed(() => [
+  {
+    label: 'Received in total',
+    value: amountsLabel(stats.value.total),
+    icon: 'solar:hand-money-line-duotone',
+  },
+  {
+    label: 'Received this month',
+    value: amountsLabel(stats.value.month),
+    icon: 'solar:calendar-line-duotone',
+  },
+  {
+    label: 'Supporters who donated',
+    value: formatNumber(stats.value.supporters),
+    icon: 'solar:heart-line-duotone',
+  },
+  {
+    label: 'Payments waiting for an account',
+    value: formatNumber(stats.value.unmatched),
+    icon: 'solar:unlink-line-duotone',
+  },
+])
 
 const { data, status, refresh } = useFetch('/api/admin/supporter-events', {
   key: 'admin-supporter-events',
@@ -250,7 +310,7 @@ const columns = computed(() => {
 
   return [
     { accessorKey: 'paid_at', header: 'Date' },
-    { accessorKey: 'supporter_name', header: 'Payer' },
+    { accessorKey: 'supporter_name', header: 'From' },
     ...(all ? [{ accessorKey: 'user', header: 'Account' }] : []),
     { accessorKey: 'type', header: 'Payment' },
     { accessorKey: 'amount', header: 'Amount' },
@@ -263,9 +323,6 @@ const columns = computed(() => {
 
 // Payments an admin added by hand have no webhook payload, so no payer
 const isManual = (payment) => !payment.webhook_type
-
-const recorderName = (payment) =>
-  payment.recorder?.full_name || payment.recorder?.email || 'an admin'
 
 const linkVisible = ref(false)
 const selectedPayment = ref(null)
@@ -280,6 +337,7 @@ const paymentVisible = ref(false)
 // A payment added here is already matched, so the All tab shows it
 const onPaymentAdded = async () => {
   paymentVisible.value = false
+  refreshStats()
   if (view.value === 'all') await refresh()
   else view.value = 'all'
 }
@@ -294,12 +352,12 @@ const openEdit = (payment) => {
 
 const onPaymentEdited = async () => {
   editVisible.value = false
-  await refresh()
+  await Promise.all([refresh(), refreshStats()])
 }
 
 const onLinked = async () => {
   linkVisible.value = false
-  await refresh()
+  await Promise.all([refresh(), refreshStats()])
 }
 
 useSeoMeta({

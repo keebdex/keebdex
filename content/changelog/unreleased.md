@@ -20,5 +20,5 @@ title: Unreleased
 - **Change history names each sync after the bot that made it**, such as _Bowerbird_ for artisans, and shows its source, such as _Google Docs_, on hover.
 - **The Support window** explains each way to support and, once you sign in, shows your link code ready to copy.
 - **Staff notifications** say which role you have and what it lets you manage.
-- **Supporter Payments** lets admins record PayPal payments, correct the ones they added without notifying anyone, and link unmatched payments, finding the supporter by link code, email, name, or Discord; admins can also set anyone's badge and perks by hand.
+- **Supporter Payments** opens on every payment under totals of what came in, all time and this month, and how many people have supported, and lets admins record PayPal payments, correct the ones they added without notifying anyone, and link unmatched payments, finding the supporter by link code, email, name, or Discord; admins can also set anyone's badge and perks by hand.
 - **Image uploads** accept JPEG, PNG, GIF, WebP, or HEIC and refuse other formats, such as AVIF and SVG, with a clear message.
