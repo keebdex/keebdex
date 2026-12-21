@@ -21,8 +21,7 @@ export default defineEventHandler(async (event) => {
 
   const client = await serverSupabaseClient(event)
 
-  // Not in the generated types until the migration is applied
-  const { data, error } = await (client as any).rpc('record_supporter_event', {
+  const { data, error } = await client.rpc('record_supporter_event', {
     p_body: body,
     p_signature: signature,
   })

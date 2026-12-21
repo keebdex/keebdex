@@ -9,8 +9,7 @@ import { SUPPORTER_DEFAULT_RATE } from '~/utils/supporters'
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
 
-  // Not in the generated types until the migration is applied
-  const { data, error } = await (client as any)
+  const { data, error } = await client
     .from('supporter_settings')
     .select('usd_per_month, bonus_multiplier')
     .maybeSingle()

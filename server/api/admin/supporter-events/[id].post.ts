@@ -17,8 +17,7 @@ export default defineEventHandler(async (event) => {
   })
   const { user_id } = await validatedBody(event, supporterLinkBodySchema)
 
-  // Not in the generated types until the migration is applied
-  const { data, error } = await (client as any).rpc(
+  const { data, error } = await client.rpc(
     'admin_link_supporter_event',
     { p_event_id: id, p_user_id: user_id },
   )

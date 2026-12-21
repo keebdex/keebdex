@@ -28,8 +28,7 @@ export default defineEventHandler(async (event) => {
   const from = (page - 1) * size
   const to = from + size - 1
 
-  // Not in the generated types until the migration is applied
-  let request = (client as any)
+  let request = client
     .from('supporter_events')
     .select(
       view === 'all'

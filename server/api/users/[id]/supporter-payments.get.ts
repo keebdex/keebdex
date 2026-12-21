@@ -18,8 +18,7 @@ export default defineEventHandler(async (event) => {
 
   const client = await serverSupabaseClient(event)
 
-  // Not in the generated types until the migration is applied
-  const { data, error } = await (client as any)
+  const { data, error } = await client
     .from('supporter_events')
     .select(SUPPORTER_PAYMENT_COLUMNS)
     .eq('user_id', user.sub)

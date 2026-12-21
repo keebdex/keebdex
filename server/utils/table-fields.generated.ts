@@ -336,6 +336,38 @@ export const TABLE_FIELDS = {
     "source",
     "suggestion_id"
   ],
+  "supporter_events": [
+    "amount",
+    "applied_at",
+    "created_at",
+    "credit_days",
+    "currency",
+    "event_id",
+    "id",
+    "live_mode",
+    "matched_by",
+    "note",
+    "object_id",
+    "paid_at",
+    "payload",
+    "period_end",
+    "provider",
+    "recorded_by",
+    "status",
+    "subscription_id",
+    "supporter_email",
+    "supporter_name",
+    "supporter_ref",
+    "type",
+    "user_id"
+  ],
+  "supporter_settings": [
+    "bonus_multiplier",
+    "grace_days",
+    "id",
+    "updated_at",
+    "usd_per_month"
+  ],
   "testimonials": [
     "avatar_url",
     "content",
@@ -382,7 +414,9 @@ export const TABLE_FIELDS = {
     "qq",
     "reddit",
     "role",
-    "supporter"
+    "supporter",
+    "supporter_link_code",
+    "supporter_until"
   ]
 } satisfies {
   [K in PublicTable]: readonly TableField<K>[]

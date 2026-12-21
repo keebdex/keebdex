@@ -32,7 +32,7 @@ Migration `supabase/migrations/20261219000000_supporter_membership.sql`:
 - `GET /api/admin/supporter-events`: `view=unmatched` (default) or `view=all` (with each event's `user`), test events included, paginated.
 - `POST /api/admin/supporter-events/:id`: `{ user_id }`; returns `{ linked }`.
 
-Request schemas live in `app/utils/schemas/supporter.ts`. Until `generate:types` runs after the migration, the handlers reach the new tables and functions through `(client as any)`; drop the casts once the types include them.
+Request schemas live in `app/utils/schemas/supporter.ts`.
 
 ## App
 

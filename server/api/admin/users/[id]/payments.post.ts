@@ -17,14 +17,13 @@ export default defineEventHandler(async (event) => {
   })
   const body = await validatedBody(event, supporterPaymentBodySchema)
 
-  // Not in the generated types until the migration is applied
-  const { error } = await (client as any).rpc('admin_add_supporter_payment', {
+  const { error } = await client.rpc('admin_add_supporter_payment', {
     p_user_id: id,
     p_provider: body.provider,
     p_amount: body.amount,
     p_currency: body.currency.toUpperCase(),
-    p_paid_at: body.paid_at ?? null,
-    p_note: body.note ?? null,
+    p_paid_at: body.paid_at ?? undefined,
+    p_note: body.note ?? undefined,
   })
 
   if (error) {
@@ -35,7 +34,7 @@ export default defineEventHandler(async (event) => {
     )
   }
 
-  const { data, error: userError } = await (client as any)
+  const { data, error: userError } = await client
     .from('users')
     .select('id, supporter, supporter_until')
     .eq('id', id)

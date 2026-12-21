@@ -36,9 +36,7 @@ export default defineEventHandler(async (event) => {
     ...(supporter_until !== undefined && { supporter_until }),
   }
 
-  // supporter_until is not in the generated types until the migration is
-  // applied
-  const { data, error } = await (client as any)
+  const { data, error } = await client
     .from('users')
     .update(payload)
     .eq('id', id)
