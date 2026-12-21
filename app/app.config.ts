@@ -72,11 +72,14 @@ export default defineAppConfig({
     // Below lg the menu button sits on the right of every navbar, leaving the
     // left to the title or a back button, and the menu's close button matches
     dashboardNavbar: {
+      // @ts-expect-error The theme types leave out `defaultVariants` here, but
+      // Nuxt UI applies it to the `toggleSide` prop
       defaultVariants: {
         toggleSide: 'right',
       },
     },
     dashboardSidebar: {
+      // @ts-expect-error Same theme type gap as dashboardNavbar
       defaultVariants: {
         toggleSide: 'right',
       },

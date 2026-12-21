@@ -52,6 +52,8 @@ const escapeAttr = (value: string) =>
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
 
+type OgImageEvent = Parameters<typeof getOgImageUrl>[0]
+
 export default defineNitroPlugin((nitroApp) => {
   nitroApp.hooks.hook('render:html', (html, { event }) => {
     const path = getRequestURL(event).pathname.replace(/\/+$/, '') || '/'
@@ -60,7 +62,8 @@ export default defineNitroPlugin((nitroApp) => {
 
     const { name } = useRuntimeConfig(event).public.site
     const title = `${page.title} - ${name}`
-    const image = getOgImageUrl(event, path, {
+    // Typed for the newer `nuxt/server` event; it reads the same fields
+    const image = getOgImageUrl(event as unknown as OgImageEvent, path, {
       component: 'Base',
       props: { title: page.title },
     })

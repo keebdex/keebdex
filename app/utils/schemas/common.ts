@@ -6,7 +6,10 @@ export const entitySelectionSchema = z.object({
 })
 
 type SafeParser = {
-  safeParse: (value: unknown) => { success: boolean }
+  safeParse: (value: unknown) => {
+    success: boolean
+    error?: { issues: { message: string }[] }
+  }
 }
 
 // Validates repeatable wizard items (colorways, kits, variants), returning the
@@ -17,7 +20,7 @@ export const validateEach = (schema: SafeParser, items: unknown[]) => {
     if (!result.success) return result
   }
 
-  return { success: true as const }
+  return { success: true as const, error: undefined }
 }
 
 export const REVIEW_NOTE_MAX_LENGTH = 280

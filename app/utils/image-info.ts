@@ -29,6 +29,20 @@ export interface ImageInfo {
 
 const cache = new Map<string, Promise<ImageInfo | null>>()
 
+// The browser's `Image`, typed by hand: the server build also type-checks
+// this file (the Cloudflare provider imports `cloudflareImageBase`), and its
+// libraries have no DOM. Only called in the browser.
+interface BrowserImage {
+  decoding: string
+  referrerPolicy: string
+  naturalWidth: number
+  naturalHeight: number
+  src: string
+  onload: (() => void) | null
+  onerror: (() => void) | null
+}
+const { Image } = globalThis as unknown as { Image: new () => BrowserImage }
+
 function loadNaturalSize(src: string) {
   return new Promise<ImageInfo | null>((resolve) => {
     const img = new Image()

@@ -4,7 +4,7 @@ import { omitSensitive, publishedOrOwnFilter } from '../../utils'
 import { Constants } from '~/types/database.types'
 import { booleanFlag } from '~/utils/schemas/common'
 
-const groups = new Set(Constants.public.Enums.keyset_profile_group)
+const groups = new Set<string>(Constants.public.Enums.keyset_profile_group)
 const querySchema = z.object({ own: booleanFlag })
 
 export default defineEventHandler(async (event) => {
@@ -30,7 +30,8 @@ export default defineEventHandler(async (event) => {
   const groupedProfiles = (data || []).reduce<
     Record<string, Record<string, string>>
   >((acc, row) => {
-    const group = groups.has(row.profile) ? row.profile : 'Others'
+    const group =
+      row.profile && groups.has(row.profile) ? row.profile : 'Others'
 
     if (!acc[group]) {
       acc[group] = {}

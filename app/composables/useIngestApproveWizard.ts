@@ -345,7 +345,7 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
     const kept = Object.values(listedKits).filter(
       (listed) => !targets.has(listed.id),
     )
-    const identities = kits.value.map(kitIdentity)
+    const identities = kits.value.map((kit) => kitIdentity(kit))
 
     return kits.value.map((kit, index) => {
       const identity = identities[index]

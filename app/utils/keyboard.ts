@@ -92,7 +92,7 @@ export const resolveVariantSpecs = (variant: Specs, release: Specs) => {
   }
 }
 
-const materialItems = (materials: Partial<Record<MaterialField, unknown>>) =>
+const materialItems = (materials: Specs) =>
   KEYBOARD_MATERIAL_SPECS.map(({ term, field, icon }) => ({
     term,
     description: joinSpecList(materials[field]),

@@ -33,7 +33,7 @@ export default defineEventHandler(async (event) => {
     ids: rawIds,
     usage,
   } = await validatedQuery(event, querySchema)
-  const system = rawSystem?.trim()
+  const system = rawSystem || undefined
   const term = cleanSearchTerm(rawTerm)
   // `ids=1,2,3`: the colors a keyset or a suggestion names
   const ids = String(rawIds || '')

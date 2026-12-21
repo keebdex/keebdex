@@ -43,8 +43,11 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 404, statusMessage: 'User not found' })
   }
 
+  const saved = existing.appearance
   const mergedAppearance = {
-    ...existing.appearance,
+    ...(saved && typeof saved === 'object' && !Array.isArray(saved)
+      ? saved
+      : {}),
     ...patch,
   }
 

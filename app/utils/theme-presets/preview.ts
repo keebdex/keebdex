@@ -39,7 +39,7 @@ export function resolvePresetToken(
   const match = value.match(COLOR_REF)
   if (!match) return value
 
-  const [, alias, shade] = match
+  const [, alias = '', shade] = match
   const paletteName = preset.ui?.colors?.[alias] || alias
   const key = `--color-${paletteName}-${shade}`
 

@@ -67,7 +67,11 @@ export default defineEventHandler(async (event) => {
       .select('*', { count: 'estimated', head: true })
       .not('deleted', 'is', true)
       .or(PUBLISHED_FILTER),
-    count('artisan_makers').eq('deleted', false),
+    client
+      .from('artisan_makers')
+      .select('*', { count: 'exact', head: true })
+      .or(PUBLISHED_FILTER)
+      .eq('deleted', false),
     count('keysets'),
     count('keyboards'),
   ])

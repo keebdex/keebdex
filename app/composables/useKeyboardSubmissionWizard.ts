@@ -336,10 +336,13 @@ export const useKeyboardSubmissionWizard = ({
     }
   }
 
+  // A plain string: the typed route of `${key}/variants/${id}` resolves to
+  // the variants POST, not `[id].delete.ts`
   const remove = () =>
-    $fetch(`/api/keyboards/${submissionKey}/variants/${submission?.id}`, {
-      method: 'delete',
-    })
+    $fetch(
+      `/api/keyboards/${submissionKey}/variants/${submission?.id}` as string,
+      { method: 'DELETE' },
+    )
 
   const canAdvance = computed(() =>
     isReview

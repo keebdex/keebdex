@@ -7,6 +7,17 @@ const paramsSchema = z.object({
   id: z.coerce.number().int().min(1).max(32767),
 })
 
+type ColorKeyset = {
+  id: number
+  name: string
+  img: string | null
+  profile_keyset_id: string
+  start_date: string | null
+  end_date: string | null
+  ic_date: string | null
+  profile: { name: string } | null
+}
+
 // One color and the published keysets that use it (the Colors page drawer)
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
@@ -38,8 +49,8 @@ export default defineEventHandler(async (event) => {
     ...data,
     // Newest first: the group buy, else the interest check
     keysets: sortBy(
-      data.keysets.map(({ keyset }) => keyset),
-      [(keyset) => keyset.start_date || keyset.ic_date || ''],
+      data.keysets.map(({ keyset }: { keyset: ColorKeyset }) => keyset),
+      [(keyset: ColorKeyset) => keyset.start_date || keyset.ic_date || ''],
     ).reverse(),
   }
 })

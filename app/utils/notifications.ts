@@ -7,6 +7,7 @@
  * database trigger calling `push_notification()`.
  */
 
+import { daysAgo } from './date'
 import { supporterUntilLabel } from './supporters'
 import { countLabel } from './toast'
 

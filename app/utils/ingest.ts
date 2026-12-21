@@ -182,6 +182,7 @@ export const KIT_INSERT_COLUMNS = [
 export const kitIdentity = (kit: {
   kit_id?: string | null
   name?: string | null
+  [field: string]: unknown
 }) =>
   kit.kit_id
     ? `${kit.kit_id}:${String(kit.name ?? '')

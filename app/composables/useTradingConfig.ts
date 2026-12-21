@@ -1,4 +1,6 @@
-const createDefaultTradingConfig = (social: Record<string, string> = {}) => ({
+const createDefaultTradingConfig = (
+  social: Record<string, string | undefined> = {},
+) => ({
   selling: {
     collection: undefined,
     title: '',
