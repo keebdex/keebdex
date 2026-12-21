@@ -38,6 +38,7 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
+    "typecheck": "tsc --noEmit -p .nuxt/tsconfig.server.json && tsc --noEmit -p .nuxt/tsconfig.app.json",
     "release": "node scripts/release.mjs",
     "release:publish": "node scripts/publish-release.mjs",
     "prepare": "husky"

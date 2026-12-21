@@ -15,6 +15,7 @@ Keebdex is a Nuxt 4 application for keyboard collectors, backed by Supabase. Use
 ## Important Commands
 
 - `bunx eslint .` (or `--fix`): there is no `lint` script in `package.json`.
+- `bun run typecheck`: `tsc` over the server and app projects Nuxt writes in `.nuxt/` (the dev server, `nuxt prepare`, or a build creates them; never run `nuxt prepare` while the user's dev server is running). Both are clean: keep them at zero errors.
 - `bun run dev`, `build`, and `generate` regenerate `server/utils/table-fields.generated.ts` first (`pre*` hooks). Never run `bun run generate:table-fields` yourself (see "Generated Data and Database Types").
 
 There is no test script or test suite. Do not claim tests passed unless a relevant check was actually run.
@@ -139,7 +140,7 @@ Read the matching file before working on one of these features; each holds its s
 ## Formatting and Validation
 
 - Match the repository's Prettier style: single quotes and no semicolons.
-- After editing, run the narrowest relevant check first, then `bunx eslint .` or `bunx eslint . --fix` when appropriate.
+- After editing, run the narrowest relevant check first, then `bunx eslint .` or `bunx eslint . --fix` when appropriate, and `bun run typecheck` for TypeScript changes.
 - For server or schema-related changes, run a production build when practical; do not run `bun run generate:table-fields` or edit the generated files yourself.
 - Review route filenames in the final diff.
 - Never commit secrets or `.env` files.
