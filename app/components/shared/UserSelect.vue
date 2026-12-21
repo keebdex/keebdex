@@ -4,10 +4,22 @@
     v-model:search-term="term"
     :items="items"
     :loading="status === 'pending'"
+    :avatar="selected?.avatar"
     ignore-filter
-    placeholder="Search by email, name, or discord"
+    placeholder="Search by email, name, discord, or link code"
     class="w-full"
-  />
+  >
+    <template #item="{ item }">
+      <UUser
+        :name="item.label"
+        :description="item.description"
+        :avatar="item.avatar"
+        size="sm"
+        class="min-w-0"
+        :ui="{ name: 'truncate', description: 'truncate' }"
+      />
+    </template>
+  </USelectMenu>
 </template>
 
 <script setup lang="ts">
@@ -16,7 +28,8 @@ import type { AdminUserOption } from '~/types/admin'
 
 /**
  * Picks a user for an admin tool, searching `GET /api/admin/users` by email,
- * name, or Discord as the admin types. Admin-only, like that endpoint.
+ * name, Discord, or Supporter link code as the admin types. Admin-only, like
+ * that endpoint.
  */
 
 const props = defineProps<{
@@ -37,22 +50,20 @@ const { data, status } = useFetch<{ data: AdminUserOption[] }>(
   },
 )
 
-const userLabel = (user: AdminUserOption) =>
-  [user.full_name, user.email, user.discord].filter(Boolean).join(' · ')
+const toItem = (user: AdminUserOption) => ({
+  label: user.full_name || user.email,
+  description: [user.email, user.discord, user.supporter_link_code]
+    .filter(Boolean)
+    .join(' · '),
+  avatar: userAvatar(user.avatar, user.full_name),
+  value: user.id,
+  user,
+})
 
-const items = computed(() =>
-  (data.value?.data || []).map((user) => ({
-    label: userLabel(user),
-    value: user.id,
-    user,
-  })),
-)
+const items = computed(() => (data.value?.data || []).map(toItem))
 
 const selected = computed({
-  get: () =>
-    model.value
-      ? { label: userLabel(model.value), value: model.value.id, user: model.value }
-      : undefined,
+  get: () => (model.value ? toItem(model.value) : undefined),
   set: (item) => {
     model.value = item?.user
   },

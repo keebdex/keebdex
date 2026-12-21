@@ -4,4 +4,6 @@ export interface AdminUserOption {
   full_name: string | null
   email: string
   discord: string | null
+  supporter_link_code?: string | null
+  avatar?: string | null
 }

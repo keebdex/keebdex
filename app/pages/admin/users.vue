@@ -18,7 +18,7 @@
           <UInput
             v-model="term"
             icon="solar:magnifer-line-duotone"
-            placeholder="Search by email, name, or discord"
+            placeholder="Search by email, name, discord, or link code"
             class="min-w-0 w-full sm:flex-1"
           />
 
