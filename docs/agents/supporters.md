@@ -34,6 +34,16 @@ Migration `supabase/migrations/20261219000000_supporter_membership.sql`:
 
 Request schemas live in `app/utils/schemas/supporter.ts`.
 
+## Perks
+
+Every perk is a key of `SUPPORTER_PERKS` (`app/utils/supporters.ts`), with a `label` and a `gated` flag; the perks still to build are in `.ai/plan/supporter-perks.md`.
+
+- `gated: false`: open to everyone, marked ahead of time with `SharedSupporterPerkBadge` (`perk` prop: the Supporter badge, its tooltip _A Supporter perk, free for everyone for now_).
+- `gated: true`: only active supporters, plus admins and editors (`hasStaffPerks`: a thank-you for running Keebdex, and so admins can try every perk; makers and designers manage their own pages and do not get them). Locking a perk is that one-line change: the badge's tooltip turns into _Support Keebdex to unlock it_ (or a thank-you for supporters and staff), and every check follows. Staff never see a perk locked, so try the locked state from a regular account.
+- Check a perk with `canUsePerk(perk, profile)` (open, `isSupporterActive`, or `hasStaffPerks` from the profile's `role`), on the client through the user store getter `userStore.canUsePerk('featured_caps')`. Never test `gated` or the supporter date yourself. A perk that saves data also needs its check on the server (and in RLS through `is_supporter()` if it is read directly), which `gated` does not cover yet; the database check must let admins and editors through too.
+- A locked perk keeps what the user already set, and only stops showing it, so supporting again brings it back.
+- `featured_caps`: the Wishlist Image's featured caps (the _Featured Caps_ settings group, `useWishlistFeatured` in `useTradingConfig.ts`). Locked, the group and the Feature buttons are disabled and featured caps draw as regular caps, keeping their flag.
+
 ## App
 
 - `app/utils/supporters.ts`: `SUPPORT_LINKS` (membership, coffee, PayPal), `SUPPORT_OPTIONS` (the ways to support in order, each with its description, brand colors, and whether it is featured) and `SUPPORT_BUTTONS` (the same as buttons in the brand's hover colors, for the settings tab), `SUPPORTER_DEFAULT_RATE`, `supporterRateAmount` (_$5_), `supporterRateLabel` (_Every $5 = 2 months of Supporter perks_), `paymentAmountLabel` (_12.00 USD_), `creditDaysLabel`, `supporterUntilLabel` (_Lifetime_ or a date), `supporterProviderLabel` and `supporterEventLabel`. The providers are `SUPPORTER_PROVIDERS` in `app/utils/schemas/supporter.ts`.

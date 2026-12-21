@@ -22,6 +22,8 @@ const createDefaultTradingConfig = (
   columns: 5,
   // Cells per side of a featured cap (see `WISHLIST_FEATURED_SIZES`)
   featured_size: 3,
+  // Where featured caps sit (see `WISHLIST_FEATURED_LAYOUTS`)
+  featured_layout: 'center' as WishlistFeaturedLayout,
 })
 
 export const useTradingConfig = () => {
@@ -82,15 +84,62 @@ export const useWishlistPicker = () => {
     )
 
   const setType = (type: string) => {
-    const { social, columns, featured_size } = config.value
+    const { social, columns, featured_size, featured_layout } = config.value
 
+    // The layout carries over; only what the list holds starts again
     config.value = {
       ...createDefaultTradingConfig(social),
       columns,
       featured_size,
+      featured_layout,
       type,
     }
   }
 
   return { collectionItems, setType }
+}
+
+/**
+ * Featured caps as this viewer may see them, with the config's size and
+ * position applied. While the `featured_caps` perk (SUPPORTER_PERKS) is
+ * locked for the viewer, featured caps keep their flag but draw as regular
+ * caps, and the Feature button and settings are disabled.
+ */
+export const useWishlistFeatured = () => {
+  const config = useTradingConfig()
+  const userStore = useUserStore()
+
+  const canFeature = computed(() => userStore.canUsePerk('featured_caps'))
+  const size = () => config.value.featured_size || 3
+
+  // The items as drawn: unflagged while the perk is locked
+  const displayItems = (items: any[]) =>
+    canFeature.value
+      ? items
+      : items.map((item) => (item.featured ? { ...item, featured: false } : item))
+
+  // Columns before featured caps balance them (see wishlistSectionColumns)
+  const plainColumns = (items: any[]) =>
+    wishlistColumns(
+      wishlistCellCount(displayItems(items), size()),
+      config.value.columns,
+    )
+
+  const sectionColumns = (items: any[]) =>
+    wishlistSectionColumns(
+      displayItems(items),
+      config.value.columns,
+      size(),
+      config.value.featured_layout,
+    )
+
+  const placement = (items: any[], columns: number) =>
+    wishlistFeaturedPlacement(
+      displayItems(items),
+      columns,
+      size(),
+      config.value.featured_layout,
+    )
+
+  return { canFeature, displayItems, plainColumns, sectionColumns, placement }
 }

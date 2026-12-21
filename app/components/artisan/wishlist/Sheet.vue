@@ -101,6 +101,7 @@ const { buyingItems, sellingItems, editable, compact } = defineProps({
 })
 
 const tradingCfg = useTradingConfig()
+const featured = useWishlistFeatured()
 const trading = computed(() => tradingCfg.value.type === 'trading')
 
 // Want first, then Have on a trading list; an empty section is left out
@@ -146,11 +147,7 @@ const contacts = computed(() => {
 
 // Widest section decides the sheet width (plus the p-6 padding).
 const sheetColumns = computed(() => {
-  const { columns: configured, featured_size } = tradingCfg.value
-  const columns = (items) =>
-    items.length
-      ? wishlistSectionColumns(items, configured, featured_size || 3)
-      : 0
+  const columns = (items) => (items.length ? featured.sectionColumns(items) : 0)
 
   return Math.max(
     1,

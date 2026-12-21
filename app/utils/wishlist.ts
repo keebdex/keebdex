@@ -31,6 +31,25 @@ export const wishlistCellCount = (items: any[], size: number) =>
 export const WISHLIST_MAX_COLUMNS = 10
 
 /**
+ * Where featured caps sit in their section (Layout's _Featured Position_):
+ * `center` in the middle of the grid with caps all around, `top` centered in
+ * the first rows with the rest below, `left` / `right` against that side from
+ * the first row, with the rest beside and under them.
+ */
+export const WISHLIST_FEATURED_LAYOUTS = [
+  { label: 'Center', value: 'center' },
+  { label: 'Top', value: 'top' },
+  { label: 'Left', value: 'left' },
+  { label: 'Right', value: 'right' },
+] as const
+
+export type WishlistFeaturedLayout =
+  (typeof WISHLIST_FEATURED_LAYOUTS)[number]['value']
+
+// Layouts that center the blocks across the grid, and so balance its columns
+const CENTERED_LAYOUTS: string[] = ['center', 'top']
+
+/**
  * A section's columns: the configured ones, reduced for short sections, then
  * moved by one when that leaves the caps on either side of the featured block
  * uneven (one column on one side, two on the other). The first row of blocks
@@ -40,11 +59,13 @@ export const wishlistSectionColumns = (
   items: any[],
   configured: number | undefined,
   size: number,
+  layout: string = 'center',
 ) => {
   const columns = wishlistColumns(wishlistCellCount(items, size), configured)
   const featured = items.filter((item) => item.featured).length
 
-  if (!featured) return columns
+  // Blocks against one side leave nothing to balance
+  if (!featured || !CENTERED_LAYOUTS.includes(layout)) return columns
 
   const balanced = (count: number) => {
     const span = Math.min(size, count)
@@ -64,13 +85,15 @@ export const wishlistSectionColumns = (
 /**
  * Where a section's featured caps sit: blocks of `size × size` cells (fewer
  * when the grid is narrower), side by side as far as they fit and stacked
- * after that, centered in the grid. The other caps flow around them
- * (`grid-auto-flow: dense`). Returns the CSS grid placement per item id.
+ * after that, placed by `layout` (`WISHLIST_FEATURED_LAYOUTS`; `center` by
+ * default). The other caps flow around them (`grid-auto-flow: dense`).
+ * Returns the CSS grid placement per item id.
  */
 export const wishlistFeaturedPlacement = (
   items: any[],
   columns: number,
   size: number,
+  layout: string = 'center',
 ) => {
   const featured = items.filter((item) => item.featured)
   const placement = new Map<number, { gridColumn: string; gridRow: string }>()
@@ -83,13 +106,20 @@ export const wishlistFeaturedPlacement = (
   const cells =
     items.length - featured.length + featured.length * span * span
   const rows = Math.max(Math.ceil(cells / columns), blockRows * span)
-  const top = Math.floor((rows - blockRows * span) / 2)
+  // Only `center` sits in the middle rows; the others start at the top
+  const top =
+    layout === 'center' ? Math.floor((rows - blockRows * span) / 2) : 0
 
   featured.forEach((item, index) => {
     const row = Math.floor(index / perRow)
     const inRow = Math.min(perRow, featured.length - row * perRow)
-    const left =
-      Math.floor((columns - inRow * span) / 2) + (index % perRow) * span
+    const start =
+      layout === 'left'
+        ? 0
+        : layout === 'right'
+          ? columns - inRow * span
+          : Math.floor((columns - inRow * span) / 2)
+    const left = start + (index % perRow) * span
 
     placement.set(item.id, {
       gridColumn: `${left + 1} / span ${span}`,

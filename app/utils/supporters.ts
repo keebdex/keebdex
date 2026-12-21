@@ -6,8 +6,45 @@
 
 import { formatDate } from './date'
 import { formatPrice } from './index'
+import { isSupporterActive, type SupporterProfile } from './permissions'
 import type { SupporterProvider } from './schemas/supporter'
 import { countLabel } from './toast'
+
+/**
+ * Every Supporter perk, in one place. `gated: false` shows the perk with a
+ * Supporter badge but leaves it open to everyone; flip it to `true` to lock
+ * it to active supporters (and staff, see `hasStaffPerks`) everywhere
+ * `canUsePerk` is checked. A locked perk
+ * keeps what users already set (it stops showing, not existing).
+ */
+export const SUPPORTER_PERKS = {
+  // Wishlist Image: large featured caps, their size and position
+  featured_caps: { label: 'Featured caps', gated: false },
+} satisfies Record<string, { label: string; gated: boolean }>
+
+export type SupporterPerk = keyof typeof SUPPORTER_PERKS
+
+type PerkProfile = SupporterProfile & { role?: string | null }
+
+/**
+ * Admins and editors get every perk as a thank-you for running Keebdex (and
+ * so admins can try them); makers and designers, who manage their own
+ * pages, do not.
+ */
+export const hasStaffPerks = (profile: PerkProfile | null | undefined) =>
+  profile?.role === 'admin' || profile?.role === 'editor'
+
+/**
+ * Whether a user may use a perk: open to all, theirs while supporting, or
+ * theirs as staff.
+ */
+export const canUsePerk = (
+  perk: SupporterPerk,
+  profile: PerkProfile | null | undefined,
+) =>
+  !SUPPORTER_PERKS[perk].gated ||
+  isSupporterActive(profile) ||
+  hasStaffPerks(profile)
 
 export const SUPPORT_LINKS = {
   membership: 'https://www.buymeacoffee.com/anhthang/membership',

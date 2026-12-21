@@ -6,6 +6,7 @@ import {
   canManageAssignment,
   isSupporterActive,
 } from '~/utils/permissions'
+import { canUsePerk } from '~/utils/supporters'
 
 /**
  * The signed-in account, from the Supabase session.
@@ -53,6 +54,12 @@ export const useUserStore = defineStore('user', {
     canManageAll: (state) => canManageAll(state),
     isSupporterActive: (state) =>
       isSupporterActive({ supporter_until: state.supporterUntil }),
+    // canUsePerk('featured_caps'): see SUPPORTER_PERKS
+    canUsePerk: (state) => (perk) =>
+      canUsePerk(perk, {
+        supporter_until: state.supporterUntil,
+        role: state.role,
+      }),
     pinnedMakers: (state) => state.pins.artisan || {},
     pinnedBrands: (state) => state.pins.keyboard || {},
   },

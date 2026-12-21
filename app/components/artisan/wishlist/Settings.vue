@@ -107,32 +107,50 @@
             :max="WISHLIST_MAX_COLUMNS"
           />
         </UFormField>
+      </fieldset>
+
+      <!-- One Supporter perk (SUPPORTER_PERKS.featured_caps): locking it
+      locks the whole group -->
+      <fieldset
+        class="flex flex-col gap-4 disabled:opacity-75"
+        :disabled="!canFeature"
+      >
+        <legend :class="[legendClass, 'flex w-full items-center gap-2']">
+          Featured Caps
+          <SharedSupporterPerkBadge
+            perk="featured_caps"
+            class="ms-auto font-sans normal-case tracking-normal"
+          />
+        </legend>
 
         <UFormField
-          label="Featured Size"
+          label="Size"
           description="How large a featured cap shows, in cells."
-          name="layout_featured_size"
+          name="featured_size"
         >
-          <!-- Featured caps will become a Supporter perk; marked ahead of
-          time, open to everyone for now -->
-          <template #hint>
-            <UTooltip text="A Supporter perk, free for everyone for now">
-              <UBadge
-                :label="SUPPORTER_BADGE.label"
-                :icon="SUPPORTER_BADGE.icon"
-                :color="SUPPORTER_BADGE.color"
-                variant="subtle"
-                size="sm"
-              />
-            </UTooltip>
-          </template>
-
           <UTabs
             v-model="tradingConfig.featured_size"
             :items="featuredSizeItems"
             :content="false"
             size="xs"
             aria-label="Featured size"
+            :ui="{ trigger: 'flex-1' }"
+            class="mt-2"
+          />
+        </UFormField>
+
+        <UFormField
+          label="Position"
+          description="Where featured caps sit among the others."
+          name="featured_layout"
+        >
+          <!-- Text only: tab icons hide the labels in the narrow sidebar -->
+          <UTabs
+            v-model="tradingConfig.featured_layout"
+            :items="featuredLayoutItems"
+            :content="false"
+            size="xs"
+            aria-label="Featured position"
             :ui="{ trigger: 'flex-1' }"
             class="mt-2"
           />
@@ -193,6 +211,7 @@ const appConfig = useAppConfig()
 const sidebarOpen = useWishlistSidebar()
 
 const tradingConfig = useTradingConfig()
+const { canFeature } = useWishlistFeatured()
 const { collectionItems, setType } = useWishlistPicker()
 
 // Each group of settings opens with a small mono heading
@@ -208,6 +227,9 @@ const columnsLabel = computed(() => {
     ? `${label} (${balancedColumns.value} with featured caps)`
     : label
 })
+
+// Center, Top, Left, Right
+const featuredLayoutItems = [...WISHLIST_FEATURED_LAYOUTS]
 
 // 2×2, 3×3, 4×4 cells for each featured cap
 const featuredSizeItems = WISHLIST_FEATURED_SIZES.map((size) => ({

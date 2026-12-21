@@ -24,10 +24,10 @@
             <UTooltip :text="featureLabel(item)">
               <UButton
                 icon="solar:maximize-square-minimalistic-line-duotone"
-                :color="item.featured ? 'primary' : 'neutral'"
+                :color="item.featured && canFeature ? 'primary' : 'neutral'"
                 variant="solid"
                 size="sm"
-                :disabled="!item.featured && featuredFull"
+                :disabled="!canFeature || (!item.featured && featuredFull)"
                 :aria-label="featureLabel(item)"
                 @click="$emit('onFeature', item)"
               />
@@ -80,7 +80,6 @@ import draggable from 'vuedraggable'
 
 const emit = defineEmits(['onRemove', 'onHighlight', 'onReorder', 'onFeature'])
 
-const tradingCfg = useTradingConfig()
 
 const { data, editable, compact } = defineProps({
   data: {
@@ -104,7 +103,8 @@ const onDragEnd = ({ oldIndex, newIndex }) => {
 const priorityLabel = (item) =>
   item.priority ? 'Remove Top Priority' : 'Top Priority'
 
-const featuredSize = computed(() => tradingCfg.value.featured_size || 3)
+const featured = useWishlistFeatured()
+const canFeature = featured.canFeature
 
 const featuredFull = computed(
   () => data.filter((item) => item.featured).length >= WISHLIST_FEATURED_MAX,
@@ -112,6 +112,7 @@ const featuredFull = computed(
 
 // What the Feature button does, or why it cannot
 const featureLabel = (item) => {
+  if (!canFeature.value) return 'Featured Caps Are a Supporter Perk'
   if (item.featured) return 'Show Smaller'
   if (featuredFull.value) return `Up to ${WISHLIST_FEATURED_MAX} Featured Caps`
   return 'Feature'
@@ -120,17 +121,12 @@ const featureLabel = (item) => {
 const gridColumns = computed(() => {
   if (compact) return 2
 
-  return wishlistSectionColumns(
-    data,
-    tradingCfg.value.columns,
-    featuredSize.value,
-  )
+  return featured.sectionColumns(data)
 })
 
-// Featured caps take a centered block; the rest fill the cells around them
-const placement = computed(() =>
-  wishlistFeaturedPlacement(data, gridColumns.value, featuredSize.value),
-)
+// Featured caps take a block where the layout puts them; the rest fill the
+// cells around them
+const placement = computed(() => featured.placement(data, gridColumns.value))
 
 const gridStyle = computed(() => {
   const columns = gridColumns.value

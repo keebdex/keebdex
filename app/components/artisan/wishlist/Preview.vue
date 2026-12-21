@@ -122,6 +122,7 @@ const userStore = useUserStore()
 const { authenticated, user } = storeToRefs(userStore)
 
 const tradingCfg = useTradingConfig()
+const featured = useWishlistFeatured()
 const sidebarOpen = useWishlistSidebar()
 
 const { data: collections, refresh } = await useAsyncData(
@@ -179,6 +180,7 @@ const toggleFeatured = (item) => {
   )
   const count = section?.filter((i) => i.featured).length || 0
 
+  if (!featured.canFeature.value) return
   if (!item.featured && count >= WISHLIST_FEATURED_MAX) return
 
   item.featured = !item.featured
@@ -265,21 +267,17 @@ const shareOpen = ref(false)
 const balancedColumns = useWishlistBalancedColumns()
 
 watchEffect(() => {
-  const { columns, featured_size, type } = tradingCfg.value
   const sections =
-    type === 'trading'
+    tradingCfg.value.type === 'trading'
       ? [buyingItems.value, sellingItems.value]
       : [buyingItems.value]
   const moved = sections
+    .map(featured.displayItems)
     .filter((items) => items.some((item) => item.featured))
-    .map((items) => {
-      const size = featured_size || 3
-
-      return {
-        before: wishlistColumns(wishlistCellCount(items, size), columns),
-        after: wishlistSectionColumns(items, columns, size),
-      }
-    })
+    .map((items) => ({
+      before: featured.plainColumns(items),
+      after: featured.sectionColumns(items),
+    }))
     .find(({ before, after }) => before !== after)
 
   balancedColumns.value = moved?.after ?? null
