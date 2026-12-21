@@ -58,7 +58,7 @@
         </div>
 
         <figcaption class="text-sm text-pretty text-muted">
-          Each payment adds its days on top of the ones you have left.
+          Each time you support, the days add on top of the ones you have left.
         </figcaption>
       </figure>
 
@@ -92,11 +92,11 @@
 
       <USeparator />
 
-      <!-- How a payment finds the account it pays for -->
+      <!-- How a contribution finds the supporter's account -->
       <UFormField
         v-if="authenticated"
         label="Your Link Code"
-        description="Paste it into the payment note, so the days go to your account."
+        description="Paste it into the note you leave with your support, so the days go to your account."
       >
         <SupporterLinkCodeInput />
       </UFormField>
@@ -104,7 +104,7 @@
         v-else
         icon="solar:link-round-line-duotone"
         variant="outline"
-        description="Pay with the email you sign in to Keebdex with, or add your Discord username to the payment note, so the days go to your account."
+        description="Support with the email you sign in to Keebdex with, or add your Discord username to your note, so the days go to your account."
       />
     </template>
   </UModal>

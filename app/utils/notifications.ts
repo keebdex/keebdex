@@ -258,13 +258,13 @@ const REGISTRY: Record<string, NotificationRenderer> = {
   },
   // data: { supporter }
   account_supporter_changed: ({ data }) => supporterView(!!data.supporter),
-  // data: { credit_days, supporter_until } (a payment earned days of perks)
+  // data: { credit_days, supporter_until } (a contribution earned days of perks)
   supporter_perks_extended: ({ data }) => ({
     title: 'Thank You for Your Support',
     description:
       data.supporter_until === 'infinity'
-        ? 'Your payment came through, and your Supporter perks are yours for life.'
-        : `Your payment added ${countLabel(Number(data.credit_days), 'day')} of Supporter perks, now on until ${supporterUntilLabel(data.supporter_until)}.`,
+        ? 'Your support came through, and your Supporter perks are yours for life.'
+        : `Your support added ${countLabel(Number(data.credit_days), 'day')} of Supporter perks, now on until ${supporterUntilLabel(data.supporter_until)}.`,
     icon: 'solar:hearts-bold-duotone',
     color: 'supporter',
     to: '/account/settings/supporter',

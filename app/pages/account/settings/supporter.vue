@@ -30,7 +30,7 @@
       <UPageFeature
         icon="solar:link-round-line-duotone"
         title="Your Link Code"
-        description="Paste it into the note when you support on Buy Me a Coffee or PayPal, so the payment finds your account. Paying with the email you sign in with, or adding your Discord username to the note, works too."
+        description="Paste it into the note when you support on Buy Me a Coffee or PayPal, so your support finds your account. Supporting with the email you sign in with, or adding your Discord username to the note, works too."
       />
 
       <SupporterLinkCodeInput />
@@ -40,7 +40,7 @@
       <UPageFeature
         icon="solar:hand-heart-line-duotone"
         title="Support Keebdex"
-        description="Join the Keeb Spark membership, or give once. PayPal payments are added by hand, so they may take a day to show up."
+        description="Join the Keeb Spark membership, or give once. Support through PayPal is added by hand, so it may take a day to show up."
       />
 
       <div class="grid gap-2 sm:grid-cols-3">
@@ -57,8 +57,8 @@
     <section class="space-y-3">
       <UPageFeature
         icon="solar:bill-list-line-duotone"
-        title="Payments"
-        description="Every payment we received for your account, and the days of perks it added."
+        title="Your Support"
+        description="Every time you supported Keebdex, and the days of perks each one added."
       />
 
       <UTable
@@ -94,9 +94,9 @@
 
       <UEmpty
         v-else
-        icon="solar:hand-money-bold-duotone"
-        title="No Payments Yet"
-        description="Payments show up here once they are matched to your account."
+        icon="solar:hand-heart-bold-duotone"
+        title="Nothing Here Yet"
+        description="Your support shows up here once it is matched to your account."
       />
     </section>
   </div>
@@ -133,7 +133,7 @@ const status = computed(() => {
   if (isSupporterActive.value) {
     return {
       title: 'Supporter Perks Are On',
-      description: `Your perks are on until ${supporterUntilLabel(supporterUntil.value)}. Every new payment adds more days.`,
+      description: `Your perks are on until ${supporterUntilLabel(supporterUntil.value)}. Supporting again adds more days.`,
       icon: 'solar:hearts-bold-duotone',
     }
   }
@@ -155,7 +155,7 @@ const status = computed(() => {
 
 const columns = [
   { accessorKey: 'paid_at', header: 'Date' },
-  { accessorKey: 'type', header: 'Payment' },
+  { accessorKey: 'type', header: 'Support' },
   { accessorKey: 'amount', header: 'Amount' },
   { accessorKey: 'credit_days', header: 'Perks' },
 ]
