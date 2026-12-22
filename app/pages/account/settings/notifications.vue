@@ -13,7 +13,7 @@
         <UPageFeature
           :icon="group.icon"
           :title="group.label"
-          :description="group.description"
+          :description="groupDescription(group)"
         />
 
         <SharedSupporterPerkBadge
@@ -69,7 +69,6 @@
 import {
   NOTIFICATION_PREFERENCE_GROUPS,
   type NotificationPreferenceGroup,
-  type NotificationPreferences,
 } from '~/utils/notification-preferences'
 import type { NotificationColor } from '~/utils/notifications'
 
@@ -80,8 +79,6 @@ definePageMeta({
 useSeoMeta({
   title: 'Notification Settings',
 })
-
-const toast = useToast()
 
 // Tailwind needs the full class names, so they can't be built from the color.
 const ICON_CLASSES: Record<NotificationColor, string> = {
@@ -107,33 +104,14 @@ const groups = computed(() =>
   })).filter((group) => group.items.length),
 )
 
-const { data } = useFetch<{ preferences: NotificationPreferences }>(
-  '/api/notifications/preferences',
-  { key: 'notification-preferences' },
-)
+const { preferences, save } = useNotificationPreferences()
 
-const preferences = computed(() => data.value?.preferences)
+const groupDescription = (group: NotificationPreferenceGroup) =>
+  [group.description, group.perk && perkOpenNote(group.perk)]
+    .filter(Boolean)
+    .join(' ')
 
 // A locked perk sends nothing, so its switches read off
 const isOn = (group: NotificationPreferenceGroup, key: string) =>
   !isLocked(group) && (preferences.value?.[key] ?? true)
-
-// Applies the change right away and rolls it back if saving fails.
-const save = async (patch: NotificationPreferences) => {
-  if (!data.value) return
-
-  const previous = data.value.preferences
-
-  data.value = { preferences: { ...previous, ...patch } }
-
-  try {
-    data.value = await $fetch('/api/notifications/preferences', {
-      method: 'patch',
-      body: patch,
-    })
-  } catch (error) {
-    data.value = { preferences: previous }
-    toast.add(errorToast(error))
-  }
-}
 </script>

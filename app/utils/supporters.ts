@@ -23,9 +23,9 @@ export const SUPPORTER_PERKS = {
   // Appearance: the theme presets with `perk: 'themes'`
   themes: { label: 'Supporter palettes', gated: true },
   // Notifications: caps on a wishlist going on sale, and buyers for caps on
-  // sale. Sent by the database, which checks `has_supporter_perks()`, so
-  // `gated` here only locks the switches: change both together
-  trade_alerts: { label: 'Trade match alerts', gated: true },
+  // sale. The database sends them, so `gated` here only locks the switches:
+  // locking it also takes the check in `notify_trade_matches()`
+  trade_alerts: { label: 'Trade match alerts', gated: false },
 } satisfies Record<string, { label: string; gated: boolean }>
 
 export type SupporterPerk = keyof typeof SUPPORTER_PERKS
@@ -51,6 +51,12 @@ export const canUsePerk = (
   !SUPPORTER_PERKS[perk].gated ||
   isSupporterActive(profile) ||
   hasStaffPerks(profile)
+
+/** Says a perk is open for now, as text: badge tooltips don't show on touch. */
+export const perkOpenNote = (perk: SupporterPerk) =>
+  SUPPORTER_PERKS[perk].gated
+    ? ''
+    : 'A Supporter perk, free for everyone for now.'
 
 export const SUPPORT_LINKS = {
   membership: 'https://www.buymeacoffee.com/anhthang/membership',

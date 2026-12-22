@@ -50,6 +50,11 @@
 
     <template #body>
       <UPage>
+        <ArtisanTradeAlertsPrompt
+          v-if="authenticated && !listing"
+          class="mb-6"
+        />
+
         <ArtisanMarketplaceListing
           :intent="intent"
           :listing="listing"
@@ -68,6 +73,8 @@ useSeoMeta({
 
 const route = useRoute()
 const router = useRouter()
+
+const { authenticated } = storeToRefs(useUserStore())
 
 const steps = [
   {

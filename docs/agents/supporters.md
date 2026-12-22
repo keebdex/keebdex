@@ -47,7 +47,7 @@ Every perk is a key of `SUPPORTER_PERKS` (`app/utils/supporters.ts`), with a `la
 - A locked perk keeps what the user already set, and only stops showing it, so supporting again brings it back.
 - `featured_caps`: the Wishlist Image's featured caps (the _Featured Caps_ settings group, `useWishlistFeatured` in `useTradingConfig.ts`). Locked, the group and the Feature buttons are disabled and featured caps draw as regular caps, keeping their flag.
 - `themes` (gated): the Supporter palettes on the Appearance page (see `docs/agents/theme-presets.md`). They save for anyone and are checked where they show.
-- `trade_alerts` (gated): notifications when a cap on your wishlist is listed for sale or trade, and when someone lists a wishlist with a cap you have available (see `docs/agents/notifications.md`). The database decides who gets them through `has_supporter_perks(user_id)`, the check for any perk that runs in SQL (supporters, admins, and editors); `gated` only locks the switches, so change both together.
+- `trade_alerts` (open for now, off by default): notifications when a cap on your wishlist is listed for sale or trade, and when someone lists a wishlist with a cap you have available (see `docs/agents/notifications.md`). `gated` only locks the switches: locking the perk also takes `has_supporter_perks(user_id)`, the check for any perk that runs in SQL (supporters, admins, and editors), in `notify_trade_matches()`.
 
 ## App
 
