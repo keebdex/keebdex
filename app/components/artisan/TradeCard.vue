@@ -60,7 +60,7 @@
         </span>
         <span class="flex items-center gap-1">
           <UIcon name="solar:calendar-line-duotone" class="size-4" />
-          {{ formatDate(trade.created_at) }}
+          {{ formatDate(trade.published_at) }}
         </span>
       </p>
     </template>

@@ -21,13 +21,7 @@
     </template>
   </UDashboardPanel>
 
-  <UModal v-model:open="visible">
-    <template #content>
-      <UPageCard>
-        <ModalLogin />
-      </UPageCard>
-    </template>
-  </UModal>
+  <SharedSignInModal v-model:open="visible" />
 </template>
 
 <script setup>

@@ -14,13 +14,13 @@ export const collectionIntentItems: {
   {
     label: 'Wishlist',
     description:
-      'Caps you are hunting for. Share it publicly to list it in the Trading Hub as a buying list.',
+      'Caps you are hunting for. Make it public to list it in the Trading Hub as a buying list.',
     value: 'want',
   },
   {
     label: 'For Sale or Trade',
     description:
-      'Caps you are letting go. Share it publicly to list it in the Trading Hub with your prices.',
+      'Caps you are letting go. Make it public to list it in the Trading Hub with your prices.',
     value: 'sell',
   },
 ]
@@ -38,6 +38,10 @@ export const TRADE_INTENTS = {
     color: 'warning',
   },
 } as const
+
+/** The Trading Hub with a collection's listing open, where its contact is. */
+export const tradeListingPath = (collectionId: string) =>
+  `/artisan/marketplace?listing=${collectionId}`
 
 /** The orders an artisan collection offers, the first being the default. */
 export const artisanCollectionSortItems = [

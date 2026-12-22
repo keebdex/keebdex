@@ -13,14 +13,20 @@
         <UPageFeature
           :icon="group.icon"
           :title="group.label"
-          :description="group.description"
+          :description="groupDescription(group)"
+        />
+
+        <SharedSupporterPerkBadge
+          v-if="group.perk"
+          :perk="group.perk"
+          class="shrink-0 mt-0.5"
         />
 
         <USwitch
           v-if="group.items.length === 1"
-          :model-value="preferences?.[group.items[0]!.key] ?? true"
+          :model-value="isOn(group, group.items[0]!.key)"
           :aria-label="`${group.label} ${group.items[0]!.label.toLowerCase()} notifications`"
-          :disabled="!preferences"
+          :disabled="!preferences || isLocked(group)"
           class="shrink-0 mt-0.5 me-3 sm:me-4"
           @update:model-value="
             (enabled) => save({ [group.items[0]!.key]: !!enabled })
@@ -46,10 +52,10 @@
           />
 
           <USwitch
-            :model-value="preferences?.[item.key] ?? true"
+            :model-value="isOn(group, item.key)"
             :label="item.label"
             :description="item.description"
-            :disabled="!preferences"
+            :disabled="!preferences || isLocked(group)"
             class="flex-1 flex-row-reverse justify-between gap-4"
             @update:model-value="(enabled) => save({ [item.key]: !!enabled })"
           />
@@ -62,7 +68,7 @@
 <script setup lang="ts">
 import {
   NOTIFICATION_PREFERENCE_GROUPS,
-  type NotificationPreferences,
+  type NotificationPreferenceGroup,
 } from '~/utils/notification-preferences'
 import type { NotificationColor } from '~/utils/notifications'
 
@@ -74,8 +80,6 @@ useSeoMeta({
   title: 'Notification Settings',
 })
 
-const toast = useToast()
-
 // Tailwind needs the full class names, so they can't be built from the color.
 const ICON_CLASSES: Record<NotificationColor, string> = {
   success: 'text-success',
@@ -84,7 +88,12 @@ const ICON_CLASSES: Record<NotificationColor, string> = {
   info: 'text-info',
   supporter: 'text-supporter',
 }
-const { isModerator } = storeToRefs(useUserStore())
+const userStore = useUserStore()
+const { isModerator } = storeToRefs(userStore)
+
+// Saved choices stay, and apply again once the perk is back
+const isLocked = (group: NotificationPreferenceGroup) =>
+  !!group.perk && !userStore.canUsePerk(group.perk)
 
 // Staff-only items (e.g. Resubmitted) are hidden from everyone else, and so
 // is a group left without items.
@@ -95,29 +104,15 @@ const groups = computed(() =>
   })).filter((group) => group.items.length),
 )
 
-const { data } = useFetch<{ preferences: NotificationPreferences }>(
-  '/api/notifications/preferences',
-  { key: 'notification-preferences' },
-)
+const { preferences, save } = useNotificationPreferences()
 
-const preferences = computed(() => data.value?.preferences)
+const groupDescription = (group: NotificationPreferenceGroup) =>
+  [group.description, group.perk && perkOpenNote(group.perk)]
+    .filter(Boolean)
+    .join(' ')
 
-// Applies the change right away and rolls it back if saving fails.
-const save = async (patch: NotificationPreferences) => {
-  if (!data.value) return
-
-  const previous = data.value.preferences
-
-  data.value = { preferences: { ...previous, ...patch } }
-
-  try {
-    data.value = await $fetch('/api/notifications/preferences', {
-      method: 'patch',
-      body: patch,
-    })
-  } catch (error) {
-    data.value = { preferences: previous }
-    toast.add(errorToast(error))
-  }
-}
+// A locked perk sends nothing, so its switches read off
+const isOn = (group: NotificationPreferenceGroup, key: string) =>
+  !isLocked(group) &&
+  (preferences.value ?? resolveNotificationPreferences())[key]
 </script>

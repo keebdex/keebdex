@@ -11,13 +11,15 @@ const querySchema = createPaginationQuerySchema({
   maxSize: MAX_PAGE_SIZE,
 }).extend({
   intent: z.enum(['want', 'sell', 'all']).or(z.literal('')).optional(),
+  listing: z.uuid().optional(),
 })
 
 /**
  * Published Wishlist / For Sale or Trade artisan collections that list at
- * least one item, newest first, one page at a time, each with its listed
+ * least one item, last made public first, one page at a time, each with its listed
  * items. `intent=want|sell` keeps only Wishlist or For Sale or Trade
- * collections. Backs the Trading Hub. The Discord contact is left out for
+ * collections, and `listing=<collection id>` only that one (what a trade match
+ * notification opens). Backs the Trading Hub. The Discord contact is left out for
  * signed-out visitors, who are asked to sign in to reach the collector.
  */
 export default defineEventHandler(async (event) => {
@@ -27,6 +29,7 @@ export default defineEventHandler(async (event) => {
     page,
     size: pageSize,
     intent,
+    listing,
   } = await validatedQuery(event, querySchema)
   const intents =
     intent === 'want' || intent === 'sell' ? [intent] : [...INTENTS]
@@ -37,12 +40,10 @@ export default defineEventHandler(async (event) => {
   // The inner join keeps only collections with a listed item, so pages and
   // the total count never include empty collections
   // `uid` is never sent, and guests never ask for `contact`
-  const collectionColumns = user
-    ? `${COLLECTION_COLUMNS}, contact`
-    : COLLECTION_COLUMNS
+  const collectionColumns = `${COLLECTION_COLUMNS}, published_at${user ? ', contact' : ''}`
 
-  const listedCollections = (head = false) =>
-    client
+  const listedCollections = (head = false) => {
+    const query = client
       .from('user_collections')
       .select(`${collectionColumns}, listed:user_collection_items!inner(id)`, {
         count: 'exact',
@@ -53,12 +54,16 @@ export default defineEventHandler(async (event) => {
       .in('intent', intents)
       .eq('listed.exchange', true)
 
+    return listing ? query.eq('id', listing) : query
+  }
+
   const {
     data: collections,
     count,
     error: collectionsError,
   } = await listedCollections()
-    .order('created_at', { ascending: false })
+    .order('published_at', { ascending: false, nullsFirst: false })
+    .order('id')
     .range(from, to)
 
   // PostgREST rejects a range past the last row (e.g. a stale page in the
@@ -88,7 +93,7 @@ export default defineEventHandler(async (event) => {
     .select(
       // Only what the Trading Hub shows; full colorway rows made the
       // response far larger than needed
-      'id, collection_id, priority, asking_price, artisan:artisan_colorways(id, name, img, maker_id, sculpt_id, colorway_id, sculpt:artisan_sculpts(name), maker:artisan_makers(name))',
+      `id, collection_id, priority, asking_price, artisan:artisan_colorways(${LISTED_ARTISAN_COLUMNS})`,
     )
     .in(
       'collection_id',

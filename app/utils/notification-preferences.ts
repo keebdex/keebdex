@@ -1,9 +1,10 @@
 import type { NotificationColor } from '~/utils/notifications'
+import type { SupporterPerk } from '~/utils/supporters'
 
 /**
  * Notification preference registry, shared by the settings page and the
  * preferences API. Each key is checked by `push_notification(p_preference)`
- * in the database; a key that is not stored counts as on. To add a kind of
+ * in the database; a key that is not stored counts as on, except `optIn` ones. To add a kind of
  * notification, add its key here (in an existing or new group) and pass it
  * to `push_notification()` from its trigger. `announcement_toasts` is the
  * exception: `GET /api/announcements` reads it to skip announcement toasts.
@@ -18,6 +19,9 @@ export interface NotificationPreferenceItem {
   // notification's own icon and color where there is one.
   icon?: string
   color?: NotificationColor
+  // Off until the user turns it on; its trigger must require a stored row,
+  // since `push_notification()` reads a missing one as on.
+  optIn?: boolean
   // Shown only to staff (moderators of some scope).
   staffOnly?: boolean
 }
@@ -27,6 +31,9 @@ export interface NotificationPreferenceGroup {
   label: string
   description: string
   icon: string
+  // Notifications only this Supporter perk sends; its switches are disabled
+  // while the perk is locked.
+  perk?: SupporterPerk
   items: NotificationPreferenceItem[]
 }
 
@@ -98,6 +105,32 @@ export const NOTIFICATION_PREFERENCE_GROUPS: NotificationPreferenceGroup[] = [
     ],
   },
   {
+    id: 'trading',
+    label: 'Trading Hub',
+    description:
+      'Matches between your artisan collections and the caps other collectors list. Off until you turn them on.',
+    icon: 'solar:shop-line-duotone',
+    perk: 'trade_alerts',
+    items: [
+      {
+        key: 'wishlist_match',
+        label: 'Wishlist Caps for Sale',
+        description: 'A cap you are still looking for is listed for sale or trade.',
+        icon: 'solar:tag-price-line-duotone',
+        color: 'success',
+        optIn: true,
+      },
+      {
+        key: 'sale_match',
+        label: 'Buyers for Your Caps',
+        description: 'Someone lists a wishlist with a cap you have available.',
+        icon: 'solar:money-bag-line-duotone',
+        color: 'info',
+        optIn: true,
+      },
+    ],
+  },
+  {
     id: 'feedback',
     label: 'Feedback',
     description: 'Feedback you send while signed in, once we resolve it.',
@@ -113,12 +146,14 @@ export const NOTIFICATION_PREFERENCE_KEYS =
 
 export type NotificationPreferences = Record<string, boolean>
 
-/** Every known key, on unless `stored` turns it off. */
+/** Every known key: as `stored`, or on (off for `optIn` keys) by default. */
 export const resolveNotificationPreferences = (
   stored: { preference: string; enabled: boolean }[] = [],
 ): NotificationPreferences => {
   const preferences: NotificationPreferences = Object.fromEntries(
-    NOTIFICATION_PREFERENCE_KEYS.map((key) => [key, true]),
+    NOTIFICATION_PREFERENCE_GROUPS.flatMap((group) =>
+      group.items.map((item) => [item.key, !item.optIn]),
+    ),
   )
 
   for (const row of stored) {

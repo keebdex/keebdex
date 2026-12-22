@@ -129,6 +129,7 @@ export type NoticeKey =
   | 'suggestion_pending'
   | 'color_fetched'
   | 'already_in_collection'
+  | 'trade_alerts_on'
 
 const NOTICES: Record<NoticeKey, (detail?: string) => ToastMessage> = {
   copied: () => ({
@@ -189,6 +190,12 @@ const NOTICES: Record<NoticeKey, (detail?: string) => ToastMessage> = {
     title: 'Already in Collection',
     description: `This item is already in ${detail ? `"${detail}"` : 'your collection'}. You have great taste!`,
     color: 'info',
+  }),
+  trade_alerts_on: () => ({
+    title: 'Alerts Turned On',
+    description:
+      'You will get a notification for new matches. Turn it off anytime in your notification settings.',
+    color: 'success',
   }),
 }
 

@@ -50,7 +50,17 @@
 
     <template #body>
       <UPage>
-        <ArtisanMarketplaceListing :intent="intent" />
+        <ArtisanTradeAlertsPrompt v-if="authenticated" class="mb-6" />
+
+        <ArtisanTradeMatches v-if="intent === 'matches'" />
+        <ArtisanMarketplaceListing v-else :intent="intent" />
+
+        <ArtisanTradeLinkedListing
+          v-if="listing"
+          :key="listing"
+          :listing="listing"
+          @closed="closeListing"
+        />
       </UPage>
     </template>
   </UDashboardPanel>
@@ -64,6 +74,8 @@ useSeoMeta({
 
 const route = useRoute()
 const router = useRouter()
+
+const { authenticated } = storeToRefs(useUserStore())
 
 const steps = [
   {
@@ -82,7 +94,7 @@ const steps = [
     icon: 'solar:share-line-duotone',
     title: 'Make It Public',
     description:
-      'Open Share on the collection and choose Create Public Link. Collectors reach you through its Discord username.',
+      'Open the Private button at the top of the collection and turn on Public. Collectors reach you through its Discord username.',
   },
 ]
 
@@ -90,12 +102,19 @@ const intentItems = [
   { label: 'All', value: 'all' },
   { ...TRADE_INTENTS.want, value: 'want' },
   { ...TRADE_INTENTS.sell, value: 'sell' },
+  {
+    label: 'Matches',
+    icon: 'solar:hand-shake-line-duotone',
+    value: 'matches',
+  },
 ]
 
 // kept in the URL; switching starts again from the first page
 const intent = computed({
   get: () =>
-    ['want', 'sell'].includes(route.query.intent) ? route.query.intent : 'all',
+    ['want', 'sell', 'matches'].includes(route.query.intent)
+      ? route.query.intent
+      : 'all',
   set: (value) =>
     router.replace({
       path: route.path,
@@ -103,7 +122,18 @@ const intent = computed({
         ...route.query,
         intent: value === 'all' ? undefined : value,
         page: undefined,
+        listing: undefined,
       },
     }),
 })
+
+// `?listing=<collection id>`: the link of a trade match notification, and of
+// a card on the Matches tab. It opens over the current tab.
+const listing = computed(() => route.query.listing?.toString() || undefined)
+
+const closeListing = () =>
+  router.replace({
+    path: route.path,
+    query: { ...route.query, listing: undefined },
+  })
 </script>
