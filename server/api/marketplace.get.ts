@@ -11,7 +11,7 @@ const querySchema = createPaginationQuerySchema({
   maxSize: MAX_PAGE_SIZE,
 }).extend({
   intent: z.enum(['want', 'sell', 'all']).or(z.literal('')).optional(),
-  listing: z.uuid().optional().catch(undefined),
+  listing: z.uuid().optional(),
 })
 
 /**
@@ -40,9 +40,7 @@ export default defineEventHandler(async (event) => {
   // The inner join keeps only collections with a listed item, so pages and
   // the total count never include empty collections
   // `uid` is never sent, and guests never ask for `contact`
-  const collectionColumns = user
-    ? `${COLLECTION_COLUMNS}, published_at, contact`
-    : `${COLLECTION_COLUMNS}, published_at`
+  const collectionColumns = `${COLLECTION_COLUMNS}, published_at${user ? ', contact' : ''}`
 
   const listedCollections = (head = false) => {
     const query = client
@@ -95,7 +93,7 @@ export default defineEventHandler(async (event) => {
     .select(
       // Only what the Trading Hub shows; full colorway rows made the
       // response far larger than needed
-      'id, collection_id, priority, asking_price, artisan:artisan_colorways(id, name, img, maker_id, sculpt_id, colorway_id, sculpt:artisan_sculpts(name), maker:artisan_makers(name))',
+      `id, collection_id, priority, asking_price, artisan:artisan_colorways(${LISTED_ARTISAN_COLUMNS})`,
     )
     .in(
       'collection_id',

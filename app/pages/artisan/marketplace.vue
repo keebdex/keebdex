@@ -50,17 +50,16 @@
 
     <template #body>
       <UPage>
-        <ArtisanTradeAlertsPrompt
-          v-if="authenticated && !listing"
-          class="mb-6"
-        />
+        <ArtisanTradeAlertsPrompt v-if="authenticated" class="mb-6" />
 
-        <ArtisanTradeMatches v-if="intent === 'matches' && !listing" />
-        <ArtisanMarketplaceListing
-          v-else
-          :intent="intent"
+        <ArtisanTradeMatches v-if="intent === 'matches'" />
+        <ArtisanMarketplaceListing v-else :intent="intent" />
+
+        <ArtisanTradeLinkedListing
+          v-if="listing"
+          :key="listing"
           :listing="listing"
-          @close-listing="closeListing"
+          @closed="closeListing"
         />
       </UPage>
     </template>
@@ -129,7 +128,7 @@ const intent = computed({
 })
 
 // `?listing=<collection id>`: the link of a trade match notification, and of
-// a card on the Matches tab, which closing the listing returns to
+// a card on the Matches tab. It opens over the current tab.
 const listing = computed(() => route.query.listing?.toString() || undefined)
 
 const closeListing = () =>

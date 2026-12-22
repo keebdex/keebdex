@@ -113,5 +113,6 @@ const groupDescription = (group: NotificationPreferenceGroup) =>
 
 // A locked perk sends nothing, so its switches read off
 const isOn = (group: NotificationPreferenceGroup, key: string) =>
-  !isLocked(group) && (preferences.value?.[key] ?? true)
+  !isLocked(group) &&
+  (preferences.value ?? resolveNotificationPreferences())[key]
 </script>

@@ -39,6 +39,10 @@ export const TRADE_INTENTS = {
   },
 } as const
 
+/** The Trading Hub with a collection's listing open, where its contact is. */
+export const tradeListingPath = (collectionId: string) =>
+  `/artisan/marketplace?listing=${collectionId}`
+
 /** The orders an artisan collection offers, the first being the default. */
 export const artisanCollectionSortItems = [
   {

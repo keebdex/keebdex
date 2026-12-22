@@ -3,7 +3,7 @@
        popover changes it at once and holds the public link. Owner only. -->
   <UPopover :content="{ align: 'end' }">
     <UButton
-      :icon="published ? PUBLIC_ICON : 'solar:lock-line-duotone'"
+      :icon="published ? 'solar:global-line-duotone' : 'solar:lock-line-duotone'"
       :label="published ? 'Public' : 'Private'"
       :aria-label="`Visibility: ${published ? 'Public' : 'Private'}`"
       :color="published ? 'primary' : undefined"
@@ -40,14 +40,14 @@
           </UFieldGroup>
 
           <UButton
-            v-if="listable && listedCount"
+            v-if="listable && hasListed"
             label="View in Trading Hub"
             trailing-icon="solar:arrow-right-linear"
             variant="link"
             color="primary"
             class="px-0"
             :ui="{ label: 'block' }"
-            :to="`/artisan/marketplace?listing=${collection.id}`"
+            :to="tradeListingPath(collection.id)"
           />
         </template>
       </div>
@@ -56,8 +56,6 @@
 </template>
 
 <script setup lang="ts">
-const PUBLIC_ICON = 'solar:global-line-duotone'
-
 const { collection } = defineProps<{
   // An artisan collection of the signed-in user, with its items
   collection: Record<string, any>
@@ -88,8 +86,8 @@ const url = computed(
 // Published wishlists and sale lists are in the Trading Hub, as long as they
 // have a cap that is still looked for or available
 const listable = computed(() => ['want', 'sell'].includes(collection.intent))
-const listedCount = computed(
-  () => (collection.items || []).filter((item: any) => item.exchange).length,
+const hasListed = computed(() =>
+  collection.items?.some((item: any) => item.exchange),
 )
 
 const description = computed(() => {
@@ -103,7 +101,7 @@ const description = computed(() => {
     return 'Only you can see it. Turn on to share it by link and list it in the Trading Hub.'
   }
 
-  return listedCount.value
+  return hasListed.value
     ? 'Anyone with the link can view it, and it is listed in the Trading Hub.'
     : `Anyone with the link can view it. It joins the Trading Hub once it has a cap marked ${collection.intent === 'want' ? 'Still Looking' : 'Available'}.`
 })

@@ -8,6 +8,10 @@ export const COLLECTION_COLUMNS =
 export const COLLECTION_ITEM_COLUMNS =
   'id, collection_id, artisan_item_id, keyset_item_id, keyboard_item_id, asking_price, exchange, order, priority'
 
+// A listed cap as the Trading Hub shows it (`ArtisanTradeItemCard`)
+export const LISTED_ARTISAN_COLUMNS =
+  'id, name, img, maker_id, sculpt_id, colorway_id, sculpt:artisan_sculpts(name), maker:artisan_makers(name)'
+
 // The catalog record behind each item, with only what the collection pages
 // show and sort by: whole rows would also send `fts` and `submitted_by`
 export const COLLECTION_ITEM_EMBEDS = [

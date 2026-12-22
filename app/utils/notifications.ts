@@ -7,6 +7,7 @@
  * database trigger calling `push_notification()`.
  */
 
+import { tradeListingPath } from './collections'
 import { daysAgo } from './date'
 import { formatPrice } from './index'
 import { supporterUntilLabel } from './supporters'
@@ -134,12 +135,6 @@ const tradeSubject = (data: Record<string, any>) =>
 
 const tradePrice = (data: Record<string, any>) =>
   formatPrice(data.asking_price, 'USD', { stripZeros: true })
-
-// The Trading Hub with this listing open, where its Discord contact is
-const tradeListingPath = (data: Record<string, any>) =>
-  data.collection_id
-    ? `/artisan/marketplace?listing=${data.collection_id}`
-    : '/artisan/marketplace'
 
 const REGISTRY: Record<string, NotificationRenderer> = {
   // data: { status: 'approved' | 'rejected', note, submission_name,
@@ -297,7 +292,7 @@ const REGISTRY: Record<string, NotificationRenderer> = {
       : `${tradeSubject(data)} is now listed in "${data.collection_name}"${data.asking_price ? ` for ${tradePrice(data)}` : ''}.`,
     icon: 'solar:tag-price-bold-duotone',
     color: 'success',
-    to: tradeListingPath(data),
+    to: tradeListingPath(data.collection_id),
   }),
   sale_match: ({ data }) => ({
     title: isPlural(data)
@@ -308,7 +303,7 @@ const REGISTRY: Record<string, NotificationRenderer> = {
       : `${tradeSubject(data)} is on the wishlist "${data.collection_name}"${data.asking_price ? `, with an offer of ${tradePrice(data)}` : ''}.`,
     icon: 'solar:money-bag-bold-duotone',
     color: 'info',
-    to: tradeListingPath(data),
+    to: tradeListingPath(data.collection_id),
   }),
   // data: { message (excerpt of the feedback), note }
   feedback_resolved: ({ data }) => ({

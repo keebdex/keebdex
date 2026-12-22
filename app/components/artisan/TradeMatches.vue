@@ -18,13 +18,7 @@
         ]"
       />
 
-      <UModal v-model:open="signInOpen">
-        <template #content>
-          <UPageCard>
-            <ModalLogin />
-          </UPageCard>
-        </template>
-      </UModal>
+      <SharedSignInModal v-model:open="signInOpen" />
     </template>
 
     <div v-else-if="status === 'pending' && !data" :class="artisanGridClass">
@@ -81,58 +75,21 @@
         <p class="mt-1 mb-4 text-sm text-muted">{{ section.description }}</p>
 
         <div :class="artisanGridClass">
-          <UPageCard
+          <ArtisanTradeItemCard
             v-for="match in section.matches"
             :key="match.id"
-            :title="match.artisan.name ?? undefined"
-            :description="colorwayCaption(match.artisan)"
+            :item="match"
+            :buying="section.buying"
             :to="{
               path: '/artisan/marketplace',
               query: { intent: 'matches', listing: match.collection.id },
             }"
-            reverse
-            variant="soft"
-            :highlight="!!match.priority"
-            :ui="{
-              root: 'h-full flex flex-col',
-              container: imageCardContainerClass,
-              footer: 'w-full',
-            }"
           >
-            <div class="relative aspect-square overflow-hidden">
-              <NuxtImg
-                preset="square"
-                loading="lazy"
-                decoding="async"
-                :alt="match.artisan.name ?? ''"
-                :src="match.artisan.img ?? undefined"
-                class="size-full rounded object-cover"
-              />
-              <UBadge
-                v-if="match.priority"
-                label="Top Priority"
-                icon="solar:star-line-duotone"
-                color="primary"
-                size="sm"
-                class="absolute top-2 left-2"
-              />
-            </div>
-
-            <template #footer>
-              <div class="flex flex-col gap-1 text-sm">
-                <p v-if="match.asking_price" class="flex items-baseline gap-1">
-                  <span class="text-muted">{{ section.priceLabel }}</span>
-                  <span class="font-semibold text-highlighted">
-                    {{ formatPrice(match.asking_price) }}
-                  </span>
-                </p>
-                <p class="truncate text-muted">{{ match.collection.name }}</p>
-                <p v-if="match.collection.published_at" class="text-dimmed">
-                  {{ formatDate(match.collection.published_at) }}
-                </p>
-              </div>
-            </template>
-          </UPageCard>
+            <p class="truncate text-muted">{{ match.collection.name }}</p>
+            <p v-if="match.collection.published_at" class="text-dimmed">
+              {{ formatDate(match.collection.published_at) }}
+            </p>
+          </ArtisanTradeItemCard>
         </div>
       </section>
     </div>
@@ -157,13 +114,13 @@ const sections = computed(() =>
     {
       title: 'Caps You Want',
       description: 'On your wishlists, and listed for sale or trade.',
-      priceLabel: 'Asking',
+      buying: false,
       matches: data.value?.selling ?? [],
     },
     {
       title: 'Collectors Who Want Yours',
       description: 'Caps you have available that others are looking for.',
-      priceLabel: 'Offer',
+      buying: true,
       matches: data.value?.buying ?? [],
     },
   ].filter(({ matches }) => matches.length),

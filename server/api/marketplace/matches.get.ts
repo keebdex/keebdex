@@ -5,7 +5,7 @@ import { chunk, uniq } from 'es-toolkit'
 const IDS_PER_REQUEST = 500
 
 const MATCH_COLUMNS =
-  'id, asking_price, priority, artisan:artisan_colorways!inner(id, name, img, maker_id, sculpt_id, colorway_id, sculpt:artisan_sculpts(name), maker:artisan_makers(name)), collection:user_collections!inner(id, name, published_at)'
+  `id, asking_price, priority, artisan:artisan_colorways!inner(${LISTED_ARTISAN_COLUMNS}), collection:user_collections!inner(id, name, published_at)` as const
 
 /**
  * The Trading Hub listings that match the signed-in collector's own caps:
@@ -60,12 +60,9 @@ export default defineEventHandler(async (event) => {
       ),
     )
 
-    const failed = results.find((result) => result.error)
-    if (failed?.error) {
-      throw createError({
-        statusCode: 500,
-        statusMessage: failed.error.message,
-      })
+    const failed = results.find((result) => result.error)?.error
+    if (failed) {
+      throw createError({ statusCode: 500, statusMessage: failed.message })
     }
 
     return results

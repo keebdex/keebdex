@@ -51,13 +51,7 @@
       :ui="{ label: 'block' }"
     />
 
-    <UModal v-model:open="visible">
-      <template #content>
-        <UPageCard>
-          <ModalLogin />
-        </UPageCard>
-      </template>
-    </UModal>
+    <SharedSignInModal v-model:open="visible" />
 
     <ModalDonate v-model:open="donateVisible" />
   </UDropdownMenu>

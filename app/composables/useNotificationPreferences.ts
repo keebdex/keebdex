@@ -2,14 +2,15 @@ import type { NotificationPreferences } from '~/utils/notification-preferences'
 
 /**
  * The signed-in user's notification preferences, shared under one key by the
- * settings page and `ArtisanTradeAlertsPrompt`. Fetched in the browser only.
+ * settings page and `ArtisanTradeAlertsPrompt`. Fetched in the browser only,
+ * and not at all with `immediate: false`.
  */
-export const useNotificationPreferences = () => {
+export const useNotificationPreferences = ({ immediate = true } = {}) => {
   const toast = useToast()
 
   const { data } = useFetch<{ preferences: NotificationPreferences }>(
     '/api/notifications/preferences',
-    { key: 'notification-preferences', server: false, lazy: true },
+    { key: 'notification-preferences', server: false, lazy: true, immediate },
   )
 
   const preferences = computed(() => data.value?.preferences)

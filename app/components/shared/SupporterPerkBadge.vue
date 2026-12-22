@@ -24,8 +24,8 @@ defineOptions({ inheritAttrs: false })
 const userStore = useUserStore()
 
 const tooltip = computed(() => {
-  if (!SUPPORTER_PERKS[perk].gated)
-    return 'A Supporter perk, free for everyone for now'
+  const openNote = perkOpenNote(perk)
+  if (openNote) return openNote
 
   if (userStore.isSupporterActive)
     return 'A Supporter perk. Thanks for your support!'

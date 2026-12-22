@@ -144,10 +144,6 @@ export const NOTIFICATION_PREFERENCE_KEYS =
     group.items.map((item) => item.key),
   )
 
-const OPT_IN_KEYS = NOTIFICATION_PREFERENCE_GROUPS.flatMap((group) =>
-  group.items.filter((item) => item.optIn).map((item) => item.key),
-)
-
 export type NotificationPreferences = Record<string, boolean>
 
 /** Every known key: as `stored`, or on (off for `optIn` keys) by default. */
@@ -155,7 +151,9 @@ export const resolveNotificationPreferences = (
   stored: { preference: string; enabled: boolean }[] = [],
 ): NotificationPreferences => {
   const preferences: NotificationPreferences = Object.fromEntries(
-    NOTIFICATION_PREFERENCE_KEYS.map((key) => [key, !OPT_IN_KEYS.includes(key)]),
+    NOTIFICATION_PREFERENCE_GROUPS.flatMap((group) =>
+      group.items.map((item) => [item.key, !item.optIn]),
+    ),
   )
 
   for (const row of stored) {
