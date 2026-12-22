@@ -27,4 +27,5 @@ title: Unreleased
 - **The Support window** explains each way to support and, once you sign in, shows your link code ready to copy.
 - **Supporter Payments** shows admins every payment under running totals, and lets them add PayPal payments, correct the ones they added, and link the rest to an account.
 - **Staff notifications** say which role you have and what it lets you manage.
+- **Submission reviews** show staff who sent each new item and suggested edit right in the list, including for keysets and keyboards before they are expanded.
 - **Image uploads** take JPEG, PNG, GIF, WebP, or HEIC, and tell you so when a file is in another format.

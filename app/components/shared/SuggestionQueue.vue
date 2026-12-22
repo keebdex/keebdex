@@ -54,6 +54,10 @@
         </div>
       </template>
 
+      <template #submitter-cell="{ row }">
+        <SharedSubmissionSubmitters :rows="[row.original]" />
+      </template>
+
       <template #created_at-cell="{ row }">
         <span class="text-sm text-muted whitespace-nowrap">
           {{ formatDate(row.original.created_at) }}
@@ -182,13 +186,14 @@ const NAME_COLUMNS: Record<KeebModule, { id: string; header: string }[]> = {
   ],
 }
 
-const columns = [
+const columns = computed(() => [
   ...NAME_COLUMNS[props.domain],
   { id: 'changes', header: 'Changes' },
+  ...(isModerator.value ? [{ id: 'submitter', header: 'Submitter' }] : []),
   { accessorKey: 'created_at', header: 'Suggested' },
   { accessorKey: 'review_status', header: 'Status' },
   { id: 'action' },
-]
+])
 
 const statusFilter = ref('Pending')
 

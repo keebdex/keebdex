@@ -6,6 +6,7 @@ import {
   suggestionsTable,
   withSuggestionRecords,
 } from '../../utils/edit-suggestions'
+import { withSubmitters } from '../../utils/revisions'
 import { KEEB_MODULES } from '~/utils/keeb-modules'
 
 const querySchema = z.object({
@@ -14,7 +15,8 @@ const querySchema = z.object({
 
 /**
  * Edits tab of `/{domain}/submissions`: suggestions of one domain and status,
- * newest first, each with its record's current values. RLS returns the
+ * newest first, each with its record's current values and, for staff, its
+ * submitter. RLS returns the
  * caller's own suggestions plus, for staff, those of their scope; regular
  * users are narrowed to their own here too.
  */
@@ -42,8 +44,10 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 500, statusMessage: error.message })
   }
 
+  const rows = await withSuggestionRecords(client, data || [])
+
   return {
-    data: await withSuggestionRecords(client, data || []),
+    data: isModerator ? await withSubmitters(client, rows) : rows,
     count: count || 0,
     page,
     size,

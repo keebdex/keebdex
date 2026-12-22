@@ -6,13 +6,13 @@ import {
   suggestionsTable,
   withSuggestionRecords,
 } from '../../../utils/edit-suggestions'
-import { getActorNames, requireRevisionStaff } from '../../../utils/revisions'
+import { requireRevisionStaff, withSubmitters } from '../../../utils/revisions'
 
 /**
  * Other Pending suggestions for the same record that change at least one of
  * this suggestion's fields, oldest first, shaped like the Edits queue's rows
  * (so the review modal can open one) plus `overlap` (the shared fields) and
- * the submitter's name and avatar. Each user has at most one Pending
+ * the submitter. Each user has at most one Pending
  * suggestion per record, so these always come from someone else. Staff only;
  * RLS keeps them to their scope.
  */
@@ -56,19 +56,7 @@ export default defineEventHandler(async (event) => {
 
   if (!overlapping.length) return { data: [] }
 
-  const [rows, names] = await Promise.all([
-    withSuggestionRecords(client, overlapping),
-    getActorNames(
-      client,
-      overlapping.map((row: any) => row.submitted_by),
-    ),
-  ])
+  const rows = await withSuggestionRecords(client, overlapping)
 
-  return {
-    data: rows.map((row) => ({
-      ...row,
-      submitter_name: names.get(row.submitted_by)?.name ?? null,
-      submitter_avatar: names.get(row.submitted_by)?.avatar ?? null,
-    })),
-  }
+  return { data: await withSubmitters(client, rows) }
 })

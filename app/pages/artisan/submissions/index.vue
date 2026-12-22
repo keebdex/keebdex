@@ -68,6 +68,10 @@
             {{ row.original.sculpt?.name || row.original.sculpt_id }}
           </template>
 
+          <template #submitter-cell="{ row }">
+            <SharedSubmissionSubmitters :rows="[row.original]" />
+          </template>
+
           <template #review_status-cell="{ row }">
             <UBadge
               :label="row.original.review_status"
@@ -170,7 +174,7 @@ useSeoMeta({ title: 'Artisan Submissions' })
 
 const { view, links: viewLinks } = useSubmissionViews()
 
-const columns = [
+const columns = computed(() => [
   { accessorKey: 'img', header: 'Image' },
   { id: 'dimensions', header: 'Size' },
   { accessorKey: 'name', header: 'Name' },
@@ -178,9 +182,10 @@ const columns = [
   { accessorKey: 'sculpt', header: 'Sculpt' },
   { accessorKey: 'release', header: 'Release' },
   { accessorKey: 'qty', header: 'Qty' },
+  ...(isModerator.value ? [{ id: 'submitter', header: 'Submitter' }] : []),
   { accessorKey: 'review_status', header: 'Status' },
   { id: 'action' },
-]
+])
 
 const {
   isModerator,

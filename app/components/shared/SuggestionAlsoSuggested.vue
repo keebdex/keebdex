@@ -11,9 +11,9 @@
       />
       <span>Also suggested by</span>
       <UUser
-        :name="suggestion.submitter_name || 'Someone'"
+        :name="suggestion.submitter?.name || 'Someone'"
         :avatar="
-          userAvatar(suggestion.submitter_avatar, suggestion.submitter_name)
+          userAvatar(suggestion.submitter?.avatar, suggestion.submitter?.name)
         "
         size="3xs"
         :ui="{ name: 'text-xs font-medium text-toned' }"

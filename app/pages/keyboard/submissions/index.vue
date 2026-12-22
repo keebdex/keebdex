@@ -83,6 +83,10 @@
             {{ row.original.variants.length }}
           </template>
 
+          <template #submitter-cell="{ row }">
+            <SharedSubmissionSubmitters :rows="row.original.variants" />
+          </template>
+
           <template #status-cell="{ row }">
             <UBadge
               :label="row.original.keyboard?.review_status || 'Published'"
@@ -168,13 +172,7 @@
               </template>
 
               <template #submitter-cell="{ row: variantRow }">
-                <span class="truncate max-w-40 block">
-                  {{
-                    variantRow.original.submitter?.full_name ||
-                    variantRow.original.submitter?.email ||
-                    '-'
-                  }}
-                </span>
+                <SharedSubmissionSubmitters :rows="[variantRow.original]" />
               </template>
 
               <template #status-cell="{ row: variantRow }">
@@ -286,26 +284,27 @@ useSeoMeta({ title: 'Keyboard Submissions' })
 
 const { view, links: viewLinks } = useSubmissionViews()
 
-const groupColumns = [
+const groupColumns = computed(() => [
   { id: 'expand' },
   { id: 'keyboard', header: 'Keyboard' },
   { id: 'form_factor', header: 'Form Factor' },
   { id: 'releases', header: 'Releases' },
   { id: 'variants', header: 'Variants' },
+  ...(isModerator.value ? [{ id: 'submitter', header: 'Submitter' }] : []),
   { id: 'status', header: 'Status' },
   { id: 'action' },
-]
+])
 
-const variantColumns = [
+const variantColumns = computed(() => [
   { accessorKey: 'img', header: 'Image' },
   { id: 'dimensions', header: 'Size' },
   { accessorKey: 'release', header: 'Release' },
   { accessorKey: 'variant', header: 'Variant' },
   { accessorKey: 'price', header: 'Price' },
-  { accessorKey: 'submitter', header: 'Submitter' },
+  ...(isModerator.value ? [{ id: 'submitter', header: 'Submitter' }] : []),
   { accessorKey: 'status', header: 'Status' },
   { id: 'action' },
-]
+])
 
 const variantLabel = (variant) =>
   [variant.release?.keyboard?.name, variant.release?.name, variant.variant_name]

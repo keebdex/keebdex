@@ -87,6 +87,10 @@
             />
           </template>
 
+          <template #submitter-cell="{ row }">
+            <SharedSubmissionSubmitters :rows="row.original.kits" />
+          </template>
+
           <template #status-cell="{ row }">
             <UBadge
               :label="row.original.keyset?.review_status || 'Published'"
@@ -158,13 +162,7 @@
               </template>
 
               <template #submitter-cell="{ row: kitRow }">
-                <span class="truncate max-w-40 block">
-                  {{
-                    kitRow.original.submitter?.full_name ||
-                    kitRow.original.submitter?.email ||
-                    '-'
-                  }}
-                </span>
+                <SharedSubmissionSubmitters :rows="[kitRow.original]" />
               </template>
 
               <template #status-cell="{ row: kitRow }">
@@ -276,26 +274,27 @@ useSeoMeta({ title: 'Keyset Submissions' })
 
 const { view, links: viewLinks } = useSubmissionViews()
 
-const groupColumns = [
+const groupColumns = computed(() => [
   { id: 'expand' },
   { id: 'img', header: 'Image' },
   { id: 'dimensions', header: 'Size' },
   { id: 'keyset', header: 'Keyset' },
   { id: 'kits', header: 'Kits' },
+  ...(isModerator.value ? [{ id: 'submitter', header: 'Submitter' }] : []),
   { id: 'status', header: 'Status' },
   { id: 'action' },
-]
+])
 
-const kitColumns = [
+const kitColumns = computed(() => [
   { accessorKey: 'img', header: 'Image' },
   { id: 'dimensions', header: 'Size' },
   { accessorKey: 'kit', header: 'Kit' },
   { accessorKey: 'price', header: 'Price' },
   { accessorKey: 'qty', header: 'Qty' },
-  { accessorKey: 'submitter', header: 'Submitter' },
+  ...(isModerator.value ? [{ id: 'submitter', header: 'Submitter' }] : []),
   { accessorKey: 'status', header: 'Status' },
   { id: 'action' },
-]
+])
 
 const kitName = (kit) => kit.name || kit.category?.name || kit.kit_id
 

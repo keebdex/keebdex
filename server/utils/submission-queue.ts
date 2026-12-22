@@ -5,6 +5,7 @@ import { getActorProfile } from './admin'
 import { REVIEW_STATUSES, getAssignmentScope } from './child-submissions'
 import type { ReviewStatus } from './child-submissions'
 import { omitSensitive } from './index'
+import { withSubmitters } from './revisions'
 import { canManageAnyAssignment } from '~/utils/permissions'
 import { paginationQuerySchema } from '~/utils/schemas/common'
 
@@ -206,7 +207,14 @@ export const listGroupedSubmissions = async (
     ]),
   )
 
-  for (const row of data || []) {
+  // A child without a submitter of its own goes by its parent's.
+  const owned = (data || []).map((row: any) => ({
+    ...row,
+    submitted_by: row.submitted_by ?? parentOf(row)?.submitted_by ?? null,
+  }))
+  const rows = isModerator ? await withSubmitters(client, owned) : owned
+
+  for (const row of rows) {
     const group = groups.get(row[groupKey])
 
     if (!group) continue
@@ -217,7 +225,6 @@ export const listGroupedSubmissions = async (
     group[childrenName].push({
       ...omitSensitive(row),
       status: row.review_status ?? parent?.review_status,
-      submitter: row.submitter ?? parent?.submitter,
     })
   }
 

@@ -1,5 +1,6 @@
 import { createError, defineEventHandler } from 'h3'
 import { omitSensitive } from '../../utils'
+import { withSubmitters } from '../../utils/revisions'
 import { getReviewQueueContext } from '../../utils/submission-queue'
 
 export default defineEventHandler(async (event) => {
@@ -32,8 +33,10 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 500, statusMessage: error.message })
   }
 
+  const rows = (data || []).map(omitSensitive)
+
   return {
-    data: (data || []).map(omitSensitive),
+    data: isModerator ? await withSubmitters(client, rows) : rows,
     count: count || 0,
     page,
     size,

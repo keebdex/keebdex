@@ -112,6 +112,34 @@ export const getActorNames = async (
 }
 
 /**
+ * Adds `submitter` (id, name, avatar) to each row of a review queue from its
+ * `submitted_by`, null when nobody submitted it. Only staff get the names, so
+ * callers skip this for submitters listing their own rows.
+ */
+export const withSubmitters = async <
+  T extends { submitted_by?: string | null },
+>(
+  client: SupabaseClient,
+  rows: T[],
+) => {
+  const names = await getActorNames(
+    client,
+    rows.map((row) => row.submitted_by),
+  )
+
+  return rows.map((row) => ({
+    ...row,
+    submitter: row.submitted_by
+      ? {
+          id: row.submitted_by,
+          name: names.get(row.submitted_by)?.name ?? null,
+          avatar: names.get(row.submitted_by)?.avatar ?? null,
+        }
+      : null,
+  }))
+}
+
+/**
  * Adds `actor_name` / `actor_avatar` to each revision, and for applied
  * suggestions `suggested_by` with the submitter's name and avatar. Names come from
  * `revision_actors()`, since staff other than admins cannot read other users.
