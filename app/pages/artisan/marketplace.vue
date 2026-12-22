@@ -55,7 +55,9 @@
           class="mb-6"
         />
 
+        <ArtisanTradeMatches v-if="intent === 'matches' && !listing" />
         <ArtisanMarketplaceListing
+          v-else
           :intent="intent"
           :listing="listing"
           @close-listing="closeListing"
@@ -101,12 +103,19 @@ const intentItems = [
   { label: 'All', value: 'all' },
   { ...TRADE_INTENTS.want, value: 'want' },
   { ...TRADE_INTENTS.sell, value: 'sell' },
+  {
+    label: 'Matches',
+    icon: 'solar:hand-shake-line-duotone',
+    value: 'matches',
+  },
 ]
 
 // kept in the URL; switching starts again from the first page
 const intent = computed({
   get: () =>
-    ['want', 'sell'].includes(route.query.intent) ? route.query.intent : 'all',
+    ['want', 'sell', 'matches'].includes(route.query.intent)
+      ? route.query.intent
+      : 'all',
   set: (value) =>
     router.replace({
       path: route.path,
@@ -119,7 +128,8 @@ const intent = computed({
     }),
 })
 
-// `?listing=<collection id>`: a trade match notification's link
+// `?listing=<collection id>`: the link of a trade match notification, and of
+// a card on the Matches tab, which closing the listing returns to
 const listing = computed(() => route.query.listing?.toString() || undefined)
 
 const closeListing = () =>
