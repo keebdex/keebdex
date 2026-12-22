@@ -1,3 +1,28 @@
+<template>
+  <div :class="[props.inline ? 'inline-flex' : 'flex', 'flex-col items-start']">
+    <span
+      :class="[
+        sizeMap[props.size].text,
+        'font-dosis font-extrabold leading-none tracking-tight',
+      ]"
+    >
+      <span ref="keebRef" :class="keebTextClass">keeb</span
+      ><span :class="dexTextClass">dex</span>
+    </span>
+    <div
+      :class="[
+        sizeMap[props.size].bar,
+        sizeMap[props.size].mt,
+        'rounded-full transition-[width]',
+        barClass,
+      ]"
+      :style="{
+        width: barWidth > 0 ? `${barWidth}px` : sizeMap[props.size].barDefault,
+      }"
+    />
+  </div>
+</template>
+
 <script setup>
 const props = defineProps({
   size: {
@@ -76,28 +101,3 @@ function measureBar() {
 
 onMounted(measureBar)
 </script>
-
-<template>
-  <div :class="[props.inline ? 'inline-flex' : 'flex', 'flex-col items-start']">
-    <span
-      :class="[
-        sizeMap[props.size].text,
-        'font-dosis font-extrabold leading-none tracking-tight',
-      ]"
-    >
-      <span ref="keebRef" :class="keebTextClass">keeb</span
-      ><span :class="dexTextClass">dex</span>
-    </span>
-    <div
-      :class="[
-        sizeMap[props.size].bar,
-        sizeMap[props.size].mt,
-        'rounded-full transition-[width]',
-        barClass,
-      ]"
-      :style="{
-        width: barWidth > 0 ? `${barWidth}px` : sizeMap[props.size].barDefault,
-      }"
-    />
-  </div>
-</template>

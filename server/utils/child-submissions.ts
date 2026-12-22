@@ -404,6 +404,7 @@ export const readDeletionNote = async (event: H3Event, isStaff: boolean) => {
 
   // A missing or unreadable body means no note; only a note that is there
   // and too long (or blank) is rejected.
+  // eslint-disable-next-line no-restricted-syntax -- validatedBody would reject the missing body
   const body = await readBody(event).catch(() => null)
   const note = validate(deletionNoteBodySchema, body)?.note
 

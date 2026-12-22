@@ -1,3 +1,25 @@
+<template>
+  <div
+    :class="[
+      'shrink-0 flex flex-col items-center justify-center',
+      props.framed ? [sizeMap[props.size].frame, frameClass] : 'gap-1',
+    ]"
+  >
+    <span
+      :class="[
+        'font-dosis font-extrabold leading-none lowercase',
+        sizeMap[props.size].text,
+        textClass,
+      ]"
+    >
+      kd
+      <div
+        :class="['w-full rounded-full', sizeMap[props.size].bar, barClass]"
+      />
+    </span>
+  </div>
+</template>
+
 <script setup>
 const props = defineProps({
   size: {
@@ -80,25 +102,3 @@ const barClass = computed(() => {
   return 'bg-white dark:bg-teal-400'
 })
 </script>
-
-<template>
-  <div
-    :class="[
-      'shrink-0 flex flex-col items-center justify-center',
-      props.framed ? [sizeMap[props.size].frame, frameClass] : 'gap-1',
-    ]"
-  >
-    <span
-      :class="[
-        'font-dosis font-extrabold leading-none lowercase',
-        sizeMap[props.size].text,
-        textClass,
-      ]"
-    >
-      kd
-      <div
-        :class="['w-full rounded-full', sizeMap[props.size].bar, barClass]"
-      />
-    </span>
-  </div>
-</template>
