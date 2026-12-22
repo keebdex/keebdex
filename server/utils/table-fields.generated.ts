@@ -378,6 +378,13 @@ export const TABLE_FIELDS = {
     "role",
     "status"
   ],
+  "trade_match_alerts": [
+    "artisan_item_id",
+    "intent",
+    "lister_id",
+    "sent_at",
+    "user_id"
+  ],
   "user_collection_item_notes": [
     "item_id",
     "note",

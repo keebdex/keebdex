@@ -18,6 +18,22 @@
       </div>
     </UPageGrid>
 
+    <!-- A notification's listing that was taken down or sold since -->
+    <UEmpty
+      v-else-if="listing && !trades.length"
+      icon="solar:shop-bold-duotone"
+      title="No Longer Listed"
+      description="This collector took the listing down, or its caps are gone."
+      :actions="[
+        {
+          label: 'See All Listings',
+          icon: 'solar:arrow-right-linear',
+          to: '/artisan/marketplace',
+          ui: { label: 'block' },
+        },
+      ]"
+    />
+
     <UEmpty
       v-else-if="!trades.length"
       icon="solar:shop-bold-duotone"
@@ -39,10 +55,12 @@
         :key="trade.id"
         :title="trade.name"
         :description="slideoverDescription(trade)"
+        :open="openId === trade.id"
         :ui="{
           // Nuxt UI sets the width as sm:max-w-md, so override it at sm too
           content: 'sm:max-w-4xl',
         }"
+        @update:open="(open) => toggleListing(trade.id, open)"
       >
         <ArtisanTradeCard :trade="trade" />
 
@@ -158,13 +176,20 @@
 </template>
 
 <script setup>
-const { intent } = defineProps({
+const { intent, listing } = defineProps({
   // 'want', 'sell', or 'all'
   intent: {
     type: String,
     default: 'all',
   },
+  // The only collection to show, already open (a trade match notification)
+  listing: {
+    type: String,
+    default: undefined,
+  },
 })
+
+const emit = defineEmits(['close-listing'])
 
 const toast = useToast()
 
@@ -178,19 +203,39 @@ const { page, size, setPage } = usePagination(20)
 const { data, status } = await useAsyncData(
   // Signing in refetches, since contacts come only with a session
   () =>
-    `marketplace-${intent}-${page.value}-${authenticated.value ? 'user' : 'guest'}`,
+    `marketplace-${listing || intent}-${page.value}-${authenticated.value ? 'user' : 'guest'}`,
   () =>
     $fetch('/api/marketplace', {
       query: {
-        page: page.value,
+        page: listing ? 1 : page.value,
         size,
-        intent: intent === 'all' ? undefined : intent,
+        intent: listing || intent === 'all' ? undefined : intent,
+        listing,
       },
     }),
 )
 
 const trades = computed(() => data.value?.data || [])
 const total = computed(() => data.value?.total || 0)
+
+// The listing whose slideover is open. One named in the URL opens in the
+// browser only, and closing it goes back to every listing.
+const openId = ref()
+
+onMounted(() => {
+  watch(
+    () => listing,
+    (id) => {
+      openId.value = id
+    },
+    { immediate: true },
+  )
+})
+
+const toggleListing = (id, open) => {
+  openId.value = open ? id : undefined
+  if (!open && listing) emit('close-listing')
+}
 
 const emptyDescription = computed(() => {
   if (intent === 'want') return 'Nobody is looking for caps right now.'

@@ -1,4 +1,5 @@
 import type { NotificationColor } from '~/utils/notifications'
+import type { SupporterPerk } from '~/utils/supporters'
 
 /**
  * Notification preference registry, shared by the settings page and the
@@ -27,6 +28,9 @@ export interface NotificationPreferenceGroup {
   label: string
   description: string
   icon: string
+  // Notifications only this Supporter perk sends; its switches are disabled
+  // while the perk is locked.
+  perk?: SupporterPerk
   items: NotificationPreferenceItem[]
 }
 
@@ -94,6 +98,30 @@ export const NOTIFICATION_PREFERENCE_GROUPS: NotificationPreferenceGroup[] = [
         description: "With the moderator's note.",
         icon: 'solar:close-circle-line-duotone',
         color: 'error',
+      },
+    ],
+  },
+  {
+    id: 'trading',
+    label: 'Trading Hub',
+    description:
+      'Matches between your artisan collections and the caps other collectors list.',
+    icon: 'solar:shop-line-duotone',
+    perk: 'trade_alerts',
+    items: [
+      {
+        key: 'wishlist_match',
+        label: 'Wishlist Caps for Sale',
+        description: 'A cap you are still looking for is listed for sale or trade.',
+        icon: 'solar:tag-price-line-duotone',
+        color: 'success',
+      },
+      {
+        key: 'sale_match',
+        label: 'Buyers for Your Caps',
+        description: 'Someone lists a wishlist with a cap you have available.',
+        icon: 'solar:money-bag-line-duotone',
+        color: 'info',
       },
     ],
   },

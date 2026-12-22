@@ -50,7 +50,11 @@
 
     <template #body>
       <UPage>
-        <ArtisanMarketplaceListing :intent="intent" />
+        <ArtisanMarketplaceListing
+          :intent="intent"
+          :listing="listing"
+          @close-listing="closeListing"
+        />
       </UPage>
     </template>
   </UDashboardPanel>
@@ -103,7 +107,17 @@ const intent = computed({
         ...route.query,
         intent: value === 'all' ? undefined : value,
         page: undefined,
+        listing: undefined,
       },
     }),
 })
+
+// `?listing=<collection id>`: a trade match notification's link
+const listing = computed(() => route.query.listing?.toString() || undefined)
+
+const closeListing = () =>
+  router.replace({
+    path: route.path,
+    query: { ...route.query, listing: undefined },
+  })
 </script>

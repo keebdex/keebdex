@@ -22,6 +22,10 @@ export const SUPPORTER_PERKS = {
   featured_caps: { label: 'Featured caps', gated: false },
   // Appearance: the theme presets with `perk: 'themes'`
   themes: { label: 'Supporter palettes', gated: true },
+  // Notifications: caps on a wishlist going on sale, and buyers for caps on
+  // sale. Sent by the database, which checks `has_supporter_perks()`, so
+  // `gated` here only locks the switches: change both together
+  trade_alerts: { label: 'Trade match alerts', gated: true },
 } satisfies Record<string, { label: string; gated: boolean }>
 
 export type SupporterPerk = keyof typeof SUPPORTER_PERKS

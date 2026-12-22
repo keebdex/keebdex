@@ -11,13 +11,15 @@ const querySchema = createPaginationQuerySchema({
   maxSize: MAX_PAGE_SIZE,
 }).extend({
   intent: z.enum(['want', 'sell', 'all']).or(z.literal('')).optional(),
+  listing: z.uuid().optional().catch(undefined),
 })
 
 /**
  * Published Wishlist / For Sale or Trade artisan collections that list at
  * least one item, newest first, one page at a time, each with its listed
  * items. `intent=want|sell` keeps only Wishlist or For Sale or Trade
- * collections. Backs the Trading Hub. The Discord contact is left out for
+ * collections, and `listing=<collection id>` only that one (what a trade match
+ * notification opens). Backs the Trading Hub. The Discord contact is left out for
  * signed-out visitors, who are asked to sign in to reach the collector.
  */
 export default defineEventHandler(async (event) => {
@@ -27,6 +29,7 @@ export default defineEventHandler(async (event) => {
     page,
     size: pageSize,
     intent,
+    listing,
   } = await validatedQuery(event, querySchema)
   const intents =
     intent === 'want' || intent === 'sell' ? [intent] : [...INTENTS]
@@ -41,8 +44,8 @@ export default defineEventHandler(async (event) => {
     ? `${COLLECTION_COLUMNS}, contact`
     : COLLECTION_COLUMNS
 
-  const listedCollections = (head = false) =>
-    client
+  const listedCollections = (head = false) => {
+    const query = client
       .from('user_collections')
       .select(`${collectionColumns}, listed:user_collection_items!inner(id)`, {
         count: 'exact',
@@ -52,6 +55,9 @@ export default defineEventHandler(async (event) => {
       .eq('category', 'artisan')
       .in('intent', intents)
       .eq('listed.exchange', true)
+
+    return listing ? query.eq('id', listing) : query
+  }
 
   const {
     data: collections,

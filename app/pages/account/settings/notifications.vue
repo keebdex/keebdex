@@ -16,11 +16,17 @@
           :description="group.description"
         />
 
+        <SharedSupporterPerkBadge
+          v-if="group.perk"
+          :perk="group.perk"
+          class="shrink-0 mt-0.5"
+        />
+
         <USwitch
           v-if="group.items.length === 1"
-          :model-value="preferences?.[group.items[0]!.key] ?? true"
+          :model-value="isOn(group, group.items[0]!.key)"
           :aria-label="`${group.label} ${group.items[0]!.label.toLowerCase()} notifications`"
-          :disabled="!preferences"
+          :disabled="!preferences || isLocked(group)"
           class="shrink-0 mt-0.5 me-3 sm:me-4"
           @update:model-value="
             (enabled) => save({ [group.items[0]!.key]: !!enabled })
@@ -46,10 +52,10 @@
           />
 
           <USwitch
-            :model-value="preferences?.[item.key] ?? true"
+            :model-value="isOn(group, item.key)"
             :label="item.label"
             :description="item.description"
-            :disabled="!preferences"
+            :disabled="!preferences || isLocked(group)"
             class="flex-1 flex-row-reverse justify-between gap-4"
             @update:model-value="(enabled) => save({ [item.key]: !!enabled })"
           />
@@ -62,6 +68,7 @@
 <script setup lang="ts">
 import {
   NOTIFICATION_PREFERENCE_GROUPS,
+  type NotificationPreferenceGroup,
   type NotificationPreferences,
 } from '~/utils/notification-preferences'
 import type { NotificationColor } from '~/utils/notifications'
@@ -84,7 +91,12 @@ const ICON_CLASSES: Record<NotificationColor, string> = {
   info: 'text-info',
   supporter: 'text-supporter',
 }
-const { isModerator } = storeToRefs(useUserStore())
+const userStore = useUserStore()
+const { isModerator } = storeToRefs(userStore)
+
+// Saved choices stay, and apply again once the perk is back
+const isLocked = (group: NotificationPreferenceGroup) =>
+  !!group.perk && !userStore.canUsePerk(group.perk)
 
 // Staff-only items (e.g. Resubmitted) are hidden from everyone else, and so
 // is a group left without items.
@@ -101,6 +113,10 @@ const { data } = useFetch<{ preferences: NotificationPreferences }>(
 )
 
 const preferences = computed(() => data.value?.preferences)
+
+// A locked perk sends nothing, so its switches read off
+const isOn = (group: NotificationPreferenceGroup, key: string) =>
+  !isLocked(group) && (preferences.value?.[key] ?? true)
 
 // Applies the change right away and rolls it back if saving fails.
 const save = async (patch: NotificationPreferences) => {

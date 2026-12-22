@@ -8,6 +8,7 @@
  */
 
 import { daysAgo } from './date'
+import { formatPrice } from './index'
 import { supporterUntilLabel } from './supporters'
 import { countLabel } from './toast'
 
@@ -124,6 +125,21 @@ const supporterView = (supporter: boolean): NotificationView =>
         icon: 'solar:heart-off-bold-duotone',
         color: 'info',
       }
+
+// `"Frost Keyby"` for one matched cap; `3 caps` once several merged
+const tradeSubject = (data: Record<string, any>) =>
+  isPlural(data)
+    ? countLabel(Number(data.count), 'cap')
+    : `"${[data.colorway_name, data.sculpt_name].filter(Boolean).join(' ')}"`
+
+const tradePrice = (data: Record<string, any>) =>
+  formatPrice(data.asking_price, 'USD', { stripZeros: true })
+
+// The Trading Hub with this listing open, where its Discord contact is
+const tradeListingPath = (data: Record<string, any>) =>
+  data.collection_id
+    ? `/artisan/marketplace?listing=${data.collection_id}`
+    : '/artisan/marketplace'
 
 const REGISTRY: Record<string, NotificationRenderer> = {
   // data: { status: 'approved' | 'rejected', note, submission_name,
@@ -268,6 +284,31 @@ const REGISTRY: Record<string, NotificationRenderer> = {
     icon: 'solar:hearts-bold-duotone',
     color: 'supporter',
     to: '/account/settings/supporter',
+  }),
+  // Both from `notify_trade_matches()`, about someone else's public listing.
+  // data: { collection_id, collection_name, colorway_name, sculpt_name,
+  // asking_price, count }
+  wishlist_match: ({ data }) => ({
+    title: isPlural(data)
+      ? 'Wishlist Caps for Sale or Trade'
+      : 'Wishlist Cap for Sale or Trade',
+    description: isPlural(data)
+      ? `${tradeSubject(data)} on your wishlist are now listed in "${data.collection_name}".`
+      : `${tradeSubject(data)} is now listed in "${data.collection_name}"${data.asking_price ? ` for ${tradePrice(data)}` : ''}.`,
+    icon: 'solar:tag-price-bold-duotone',
+    color: 'success',
+    to: tradeListingPath(data),
+  }),
+  sale_match: ({ data }) => ({
+    title: isPlural(data)
+      ? 'Someone Wants Your Caps'
+      : 'Someone Wants Your Cap',
+    description: isPlural(data)
+      ? `${tradeSubject(data)} you are selling are on the wishlist "${data.collection_name}".`
+      : `${tradeSubject(data)} is on the wishlist "${data.collection_name}"${data.asking_price ? `, with an offer of ${tradePrice(data)}` : ''}.`,
+    icon: 'solar:money-bag-bold-duotone',
+    color: 'info',
+    to: tradeListingPath(data),
   }),
   // data: { message (excerpt of the feedback), note }
   feedback_resolved: ({ data }) => ({

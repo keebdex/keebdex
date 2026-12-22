@@ -1846,6 +1846,53 @@ export type Database = {
         }
         Relationships: []
       }
+      trade_match_alerts: {
+        Row: {
+          artisan_item_id: number
+          intent: string
+          lister_id: string
+          sent_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          artisan_item_id: number
+          intent: string
+          lister_id: string
+          sent_at?: string
+          user_id: string
+        }
+        Update: {
+          artisan_item_id?: number
+          intent?: string
+          lister_id?: string
+          sent_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trade_match_alerts_artisan_item_id_fkey"
+            columns: ["artisan_item_id"]
+            isOneToOne: false
+            referencedRelation: "artisan_colorways"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_match_alerts_lister_id_fkey"
+            columns: ["lister_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trade_match_alerts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_collection_item_notes: {
         Row: {
           item_id: number
@@ -2156,6 +2203,7 @@ export type Database = {
         Args: { p_entity_type: string; p_key: string }
         Returns: boolean
       }
+      has_supporter_perks: { Args: { p_user_id: string }; Returns: boolean }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_official_review_status: {
         Args: { s: Database["public"]["Enums"]["review_status"] }
@@ -2209,6 +2257,10 @@ export type Database = {
         }[]
       }
       merge_dismissals: { Args: { p_keys: string[] }; Returns: number }
+      notify_trade_matches: {
+        Args: { p_collection_id: string; p_item_id?: number }
+        Returns: undefined
+      }
       parse_colors_change: {
         Args: { p_current: number[]; p_value: Json }
         Returns: Json
