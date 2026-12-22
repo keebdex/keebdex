@@ -2016,6 +2016,7 @@ export type Database = {
           message: string | null
           name: string
           published: boolean
+          published_at: string | null
           sort_by: string
           uid: string
         }
@@ -2029,6 +2030,7 @@ export type Database = {
           message?: string | null
           name: string
           published?: boolean
+          published_at?: string | null
           sort_by?: string
           uid: string
         }
@@ -2041,6 +2043,7 @@ export type Database = {
           message?: string | null
           name?: string
           published?: boolean
+          published_at?: string | null
           sort_by?: string
           uid?: string
         }

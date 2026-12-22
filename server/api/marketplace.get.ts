@@ -16,7 +16,7 @@ const querySchema = createPaginationQuerySchema({
 
 /**
  * Published Wishlist / For Sale or Trade artisan collections that list at
- * least one item, newest first, one page at a time, each with its listed
+ * least one item, last made public first, one page at a time, each with its listed
  * items. `intent=want|sell` keeps only Wishlist or For Sale or Trade
  * collections, and `listing=<collection id>` only that one (what a trade match
  * notification opens). Backs the Trading Hub. The Discord contact is left out for
@@ -41,8 +41,8 @@ export default defineEventHandler(async (event) => {
   // the total count never include empty collections
   // `uid` is never sent, and guests never ask for `contact`
   const collectionColumns = user
-    ? `${COLLECTION_COLUMNS}, contact`
-    : COLLECTION_COLUMNS
+    ? `${COLLECTION_COLUMNS}, published_at, contact`
+    : `${COLLECTION_COLUMNS}, published_at`
 
   const listedCollections = (head = false) => {
     const query = client
@@ -64,7 +64,8 @@ export default defineEventHandler(async (event) => {
     count,
     error: collectionsError,
   } = await listedCollections()
-    .order('created_at', { ascending: false })
+    .order('published_at', { ascending: false, nullsFirst: false })
+    .order('id')
     .range(from, to)
 
   // PostgREST rejects a range past the last row (e.g. a stale page in the

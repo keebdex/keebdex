@@ -412,6 +412,7 @@ export const TABLE_FIELDS = {
     "message",
     "name",
     "published",
+    "published_at",
     "sort_by",
     "uid"
   ],
