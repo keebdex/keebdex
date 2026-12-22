@@ -240,7 +240,7 @@ const toggleListing = (id, open) => {
 const emptyDescription = computed(() => {
   if (intent === 'want') return 'Nobody is looking for caps right now.'
   if (intent === 'sell') return 'Nobody is selling caps right now.'
-  return 'Share a Wishlist or For Sale or Trade collection to be the first.'
+  return 'Make a Wishlist or For Sale or Trade collection public to be the first.'
 })
 
 const isBuying = (trade) => trade.intent === 'want'

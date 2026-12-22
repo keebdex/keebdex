@@ -47,8 +47,10 @@
       <USeparator label="Trading Hub Listing" />
 
       <p class="text-sm text-muted">
-        Shown in the Trading Hub once you make this collection public from
-        <span class="font-medium text-default">Share</span> on its page.
+        Shown in the Trading Hub once you switch this collection from
+        <span class="font-medium text-default">Private</span> to
+        <span class="font-medium text-default">Public</span> at the top of its
+        page.
       </p>
 
       <UFormField

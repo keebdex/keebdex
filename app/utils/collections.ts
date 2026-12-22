@@ -14,13 +14,13 @@ export const collectionIntentItems: {
   {
     label: 'Wishlist',
     description:
-      'Caps you are hunting for. Share it publicly to list it in the Trading Hub as a buying list.',
+      'Caps you are hunting for. Make it public to list it in the Trading Hub as a buying list.',
     value: 'want',
   },
   {
     label: 'For Sale or Trade',
     description:
-      'Caps you are letting go. Share it publicly to list it in the Trading Hub with your prices.',
+      'Caps you are letting go. Make it public to list it in the Trading Hub with your prices.',
     value: 'sell',
   },
 ]

@@ -1,6 +1,6 @@
 <template>
   <!-- A collection page's header actions, in the detail-page order: the
-       page's labeled primary action (default slot, e.g. Share), then Edit and
+       page's labeled primary action (default slot, e.g. Visibility), then Edit and
        Delete as `SharedRecordActions` (no History: a collection has no
        revision history). Owner only. -->
   <slot />

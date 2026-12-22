@@ -16,48 +16,7 @@
             @updated="refresh"
             @deleted="onDeleted"
           >
-            <UModal
-              v-model:open="shareOpen"
-              title="Share Collection"
-              description="Control the visibility of this collection and generate a shareable link if needed."
-            >
-              <UButton
-                icon="solar:share-circle-line-duotone"
-                label="Share"
-                :ui="{ label: 'block' }"
-              />
-
-              <template #body>
-                <URadioGroup
-                  v-model="shareOption"
-                  variant="table"
-                  indicator="end"
-                  :items="shareItems"
-                />
-              </template>
-
-              <template v-if="shareOption === 'public'" #footer>
-                <UInput :model-value="shareUrl" readonly class="flex-1" />
-                <UButton
-                  label="Copy Link"
-                  icon="solar:link-line-duotone"
-                  loading-auto
-                  @click="copyShareUrl"
-                />
-              </template>
-              <template
-                v-else-if="shareOption === 'private' && data?.published"
-                #footer="{ close }"
-              >
-                <UButton label="Cancel" variant="ghost" @click="close" />
-                <UButton
-                  label="Make Private"
-                  color="error"
-                  loading-auto
-                  @click="saveShareOption(close)"
-                />
-              </template>
-            </UModal>
+            <CollectionVisibility :collection="data" @updated="refresh" />
           </CollectionHeaderActions>
         </template>
       </UPageHeader>
@@ -184,9 +143,7 @@
 <script setup>
 import { sortBy } from 'es-toolkit/compat'
 
-const config = useRuntimeConfig()
 const route = useRoute()
-const toast = useToast()
 
 const { data, status, refresh, onDeleted, isOwner } = useCollection(
   () => route.params.collection,
@@ -200,27 +157,6 @@ const { removeItem, moveItem, removing, confirmRemove, confirmRemoval } =
 const listing = computed(() => ['want', 'sell'].includes(data.value?.intent))
 const buying = computed(() => data.value?.intent === 'want')
 
-const shareUrl = computed(() => config.public.site.homepage + route.fullPath)
-const shareOption = ref('private')
-const shareItems = computed(() => [
-  {
-    label: 'Keep Private',
-    description: 'Only you have access',
-    value: 'private',
-    icon: 'solar:lock-line-duotone',
-  },
-  {
-    label: 'Create Public Link',
-    description: listing.value
-      ? 'Anyone with the link can view, and it is listed in the Trading Hub'
-      : 'Anyone with the link can view',
-    value: 'public',
-    icon: 'solar:global-line-duotone',
-  },
-])
-
-const shareOpen = ref(false)
-
 // One listing form for every item
 const listingItem = reactive({ open: false, name: '', item: null })
 
@@ -230,43 +166,6 @@ const editListing = ({ artisan, ...item }) => {
     name: colorwayTitle(artisan),
     item,
   })
-}
-
-// Sync shareOption with saved state whenever the modal is closed
-// (handles initial async data load + reset after close-without-save)
-watchEffect(() => {
-  if (!shareOpen.value) {
-    shareOption.value = data.value?.published ? 'public' : 'private'
-  }
-})
-
-const saveShareOption = (close) => {
-  const published = shareOption.value === 'public'
-  return $fetch(`/api/users/${data.value?.uid}/collections/${data.value?.id}`, {
-    method: 'post',
-    body: { published },
-  })
-    .then(() => {
-      refresh()
-      toast.add(
-        successToast('update', {
-          entity: 'Collection',
-          name: data.value?.name,
-        }),
-      )
-      if (!published) close()
-    })
-    .catch((error) => {
-      toast.add(errorToast(error))
-    })
-}
-
-const copyShareUrl = async () => {
-  if (!data.value?.published) {
-    await saveShareOption(() => {})
-  }
-  navigator.clipboard.writeText(shareUrl.value)
-  toast.add(noticeToast('copied'))
 }
 
 const sort = computed(() => artisanCollectionSort(data.value?.sort_by))

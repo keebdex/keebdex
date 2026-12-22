@@ -19,6 +19,7 @@ title: Unreleased
 
 ### 🚀 Improvements
 
+- **Collection visibility** is now a button at the top of each artisan collection that says whether it is _Private_ or _Public_. One switch changes it right away, and the public link and its Trading Hub listing are in the same place, instead of behind _Share_.
 - **Analog Dreams** shows more of its keyset: the pink, mint, cream, and periwinkle of the keys now color titles and menu icons, and calmer body text makes long pages easier to read.
 - **Pantone colors** fill in their hex value and name as soon as you type the code, such as _185 C_, as RAL codes already do; since Pantone publishes no hex values, these swatches are marked as approximate.
 - **Change history names each sync after the bot that made it**, such as _Bowerbird_ for artisans, and shows its source, such as _Google Docs_, on hover.

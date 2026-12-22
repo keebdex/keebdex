@@ -93,7 +93,7 @@ const steps = [
     icon: 'solar:share-line-duotone',
     title: 'Make It Public',
     description:
-      'Open Share on the collection and choose Create Public Link. Collectors reach you through its Discord username.',
+      'Open the Private button at the top of the collection and turn on Public. Collectors reach you through its Discord username.',
   },
 ]
 
