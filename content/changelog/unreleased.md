@@ -7,8 +7,8 @@ title: Unreleased
 - **Supporting Keebdex turns on Supporter perks by itself**: every $5 adds two months, the days add up, and they stay yours if you cancel. The new _Supporter_ tab in Settings shows when your perks end and gives you a link code, so your support finds your account.
 - **Supporter palettes** are the first perk for active supporters: _Gurokawa_, _Hyperfuse_, _Laser_, _Mictlan_, and _Olivia_ bring the colors of well-loved keysets to the whole site. Every palette you already had stays free.
 - **Matches** in the Trading Hub bring together collectors selling the caps on your wishlist and collectors looking for the caps you are selling. Your own collections can stay private.
-- **Trade match alerts** tell you when a cap on your wishlist is listed for sale or trade, or when someone is looking for a cap you are selling, even if your own collection is private. Turn them on from the Trading Hub or your collection; they are a Supporter perk, free for everyone for now.
-- **Featured caps** show up to three of your grails large in the Wishlist Image, in the middle of the list or along its edges. They are a Supporter perk, free for everyone for now.
+- **Trade match alerts** tell you when a cap on your wishlist is listed for sale or trade, or when someone is looking for a cap you are selling, even if your own collection is private. Turn them on from the Trading Hub or your collection; they are a Supporter perk, free to try for now.
+- **Featured caps** show up to three of your grails large in the Wishlist Image, in the middle of the list or along its edges. They are a Supporter perk, free to try for now.
 - **Private notes** on every item in your collections keep track of where it came from, what it cost, or anything else worth remembering. Only you can see them, even when the collection is public.
 - **The Supporter badge** is now separate from staff roles, so staff who donate show both, and supporters get a glowing ring and a heart on their avatar.
 - **Keysets discovered on geekhack** wait in a new _Discovered_ tab for staff to check and approve, so new Interest Checks and Group Buys reach the catalog sooner.

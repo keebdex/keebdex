@@ -56,7 +56,7 @@ export const canUsePerk = (
 export const perkOpenNote = (perk: SupporterPerk) =>
   SUPPORTER_PERKS[perk].gated
     ? ''
-    : 'A Supporter perk, free for everyone for now.'
+    : 'A Supporter perk, free to try for now.'
 
 export const SUPPORT_LINKS = {
   membership: 'https://www.buymeacoffee.com/anhthang/membership',
