@@ -202,7 +202,7 @@ export default defineNuxtConfig({
     url: app.homepage,
   },
 
-  // /sitemap.xml (see AGENTS.md): static pages from app/pages, catalog pages
+  // /sitemap.xml (see docs/agents/cloudflare.md): static pages from app/pages, catalog pages
   // from the source, cached for an hour per Worker isolate
   sitemap: {
     sources: ['/api/__sitemap__/urls'],

@@ -6,7 +6,7 @@ import type { PublicTable } from '../../utils/database'
 // Supabase returns at most 1000 rows per request
 const PAGE_SIZE = 1000
 
-// The sitemap's dynamic pages (see AGENTS.md): every published maker, sculpt,
+// The sitemap's dynamic pages (see docs/agents/cloudflare.md): every published maker, sculpt,
 // profile, keyset, brand, and keyboard, children only under a published parent
 export default defineSitemapEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)

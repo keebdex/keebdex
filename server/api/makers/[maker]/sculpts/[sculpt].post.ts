@@ -5,9 +5,6 @@ export default defineEventHandler(async (event) => {
   const { client, user, profile } = await getActorProfile(event)
   const { maker: makerId } = getRouterParams(event)
 
-  // TODO: drop this `Record<string, unknown>` cast once the artisan sculpt
-  // submission-status migration has been applied and
-  // `bun run generate:table-fields` regenerated.
   // The database builds maker_sculpt_id (update_maker_sculpt_id) and sets
   // source_slug on the first rename of a synced sculpt (keep_source_slug).
   const rawBody = await validatedBody(event, sculptBodySchema)
