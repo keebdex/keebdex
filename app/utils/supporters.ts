@@ -20,6 +20,8 @@ import { countLabel } from './toast'
 export const SUPPORTER_PERKS = {
   // Wishlist Image: large featured caps, their size and position
   featured_caps: { label: 'Featured caps', gated: false },
+  // Appearance: the theme presets with `perk: 'themes'`
+  themes: { label: 'Supporter palettes', gated: true },
 } satisfies Record<string, { label: string; gated: boolean }>
 
 export type SupporterPerk = keyof typeof SUPPORTER_PERKS

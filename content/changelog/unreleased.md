@@ -8,6 +8,7 @@ title: Unreleased
 - **The Supporter badge** is now separate from staff roles, so staff who donate show both, such as _Editor · Supporter_, and supporters get a glowing ring and a heart on their avatar.
 - **Keysets discovered on geekhack** wait in a new _Discovered_ tab of _Keyset Submissions_, where staff check each against its thread, pick its images from the thread, and approve or dismiss it, so new Interest Checks and Group Buys reach the catalog without being copied by hand.
 - **Private notes** on every artisan, keyset, and keyboard in your collections keep track of where it came from, what it cost, or anything else worth remembering, and only you can see them, even when the collection is public.
+- **Supporter palettes** are the first perk for active supporters: _Gurokawa_, orchid and mint on lavender or deep plum; _Hyperfuse_, bright mint and purple on gray; _Laser_, neon magenta and cyan on deep violet; _Mictlan_, marigold orange on black with the pink, teal, violet, and yellow of its legends; and _Olivia_, rose gold on charcoal, join the palettes in _Appearance_ settings. Every palette you already had stays free, and your choice comes back if you support again after a break.
 - **Featured caps** in the Wishlist Image show up to three of your grails large, 2×2, 3×3, or 4×4 caps wide, in the middle of the list, across the top, or down either side. Featuring a cap only changes this image, and the feature is free for everyone for now before it becomes a Supporter perk.
 
 ### 🐛 Bug Fixes
@@ -17,6 +18,7 @@ title: Unreleased
 
 ### 🚀 Improvements
 
+- **Analog Dreams** shows more of its keyset: the pink, mint, cream, and periwinkle of the keys now color titles and menu icons, and calmer body text makes long pages easier to read.
 - **Pantone colors** fill in their hex value and name as soon as you type the code, such as _185 C_, as RAL codes already do; since Pantone publishes no hex values, these swatches are marked as approximate.
 - **Change history names each sync after the bot that made it**, such as _Bowerbird_ for artisans, and shows its source, such as _Google Docs_, on hover.
 - **The Support window** explains each way to support and, once you sign in, shows your link code ready to copy.

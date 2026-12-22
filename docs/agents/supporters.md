@@ -46,6 +46,7 @@ Every perk is a key of `SUPPORTER_PERKS` (`app/utils/supporters.ts`), with a `la
 - Check a perk with `canUsePerk(perk, profile)` (open, `isSupporterActive`, or `hasStaffPerks` from the profile's `role`), on the client through the user store getter `userStore.canUsePerk('featured_caps')`. Never test `gated` or the supporter date yourself. A perk that saves data also needs its check on the server (and in RLS through `is_supporter()` if it is read directly), which `gated` does not cover yet; the database check must let admins and editors through too.
 - A locked perk keeps what the user already set, and only stops showing it, so supporting again brings it back.
 - `featured_caps`: the Wishlist Image's featured caps (the _Featured Caps_ settings group, `useWishlistFeatured` in `useTradingConfig.ts`). Locked, the group and the Feature buttons are disabled and featured caps draw as regular caps, keeping their flag.
+- `themes` (gated): the Supporter palettes on the Appearance page (see `docs/agents/theme-presets.md`). They save for anyone and are checked where they show.
 
 ## App
 

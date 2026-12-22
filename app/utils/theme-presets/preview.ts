@@ -32,7 +32,11 @@ export function resolvePresetToken(
   mode: Mode,
   token: string,
 ): string {
-  const value = preset.css[mode]?.[token] ?? DEFAULT_TOKENS[mode][token]
+  const status = token.match(/^--ui-(secondary|success|info|warning|error)$/)
+  const value =
+    preset.css[mode]?.[token] ??
+    DEFAULT_TOKENS[mode][token] ??
+    (status && `var(--ui-color-${status[1]}-${mode === 'light' ? 500 : 400})`)
   if (!value) return `var(${token})`
   if (value === 'var(--ui-color-white)') return '#ffffff'
 

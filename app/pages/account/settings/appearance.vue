@@ -20,107 +20,90 @@
       </div>
     </section>
 
-    <section class="space-y-4">
+    <section v-for="group in groups" :key="group.title" class="space-y-4">
       <div>
-        <h2 class="text-lg font-semibold text-highlighted">Palette</h2>
+        <h2
+          class="flex items-center gap-2 text-lg font-semibold text-highlighted"
+        >
+          {{ group.title }}
+          <SharedSupporterPerkBadge v-if="group.perk" :perk="group.perk" />
+        </h2>
         <p class="text-sm text-muted">
-          Select a palette to apply it immediately.
+          <template v-if="group.locked">
+            <ULink to="/account/settings/supporter" class="text-primary">
+              Support Keebdex</ULink
+            >
+            to unlock these palettes.
+          </template>
+          <template v-else>{{ group.description }}</template>
         </p>
       </div>
 
-      <div class="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
         <button
-          v-for="preset in presets"
+          v-for="preset in group.presets"
           :key="preset.id"
           type="button"
-          class="group overflow-hidden rounded-lg border text-start transition-colors"
-          :class="
+          class="overflow-hidden rounded-lg border text-start transition-colors"
+          :class="[
             themeId === preset.id
               ? 'border-primary ring-2 ring-primary/20'
-              : 'border-default hover:border-primary/50'
-          "
-          @click="setTheme(preset.id)"
+              : 'border-default',
+            group.locked
+              ? 'cursor-not-allowed'
+              : themeId !== preset.id && 'hover:border-primary/50',
+          ]"
+          :style="previewStyle(preset, previewMode)"
+          :aria-pressed="themeId === preset.id"
+          :aria-disabled="group.locked"
+          @click="!group.locked && setTheme(preset.id)"
         >
-          <div
-            class="flex items-center justify-between border-b px-4 py-3"
-            :style="{
-              ...previewStyle(preset, previewMode),
-              background: 'var(--preview-bg)',
-              borderColor: 'var(--preview-border)',
-            }"
-          >
+          <!-- A small page in the palette's own colors: its name, a card with
+               a title and text, and a button -->
+          <span class="block space-y-2.5 bg-(--preview-bg) p-3">
             <span
-              class="flex items-center gap-2 font-semibold text-[var(--preview-text)]"
+              class="flex items-center gap-1.5 text-sm font-semibold text-(--preview-text)"
             >
-              <UIcon :name="preset.icon" class="size-5" />
-              {{ preset.label }}
+              <UIcon :name="preset.icon" class="size-4 shrink-0" />
+              <span class="truncate">{{ preset.label }}</span>
+              <UIcon
+                v-if="themeId === preset.id"
+                name="solar:check-circle-line-duotone"
+                class="ms-auto size-4 shrink-0 text-(--preview-primary)"
+              />
             </span>
-            <UBadge
-              v-if="themeId === preset.id"
-              label="Selected"
-              color="primary"
-            />
-          </div>
-
-          <div
-            class="p-4"
-            :style="{
-              ...previewStyle(preset, previewMode),
-              background: 'var(--preview-bg)',
-            }"
-          >
-            <div
-              class="border p-3"
-              style="
-                border-color: var(--preview-border);
-                background: var(--preview-surface);
-                border-radius: var(--preview-radius);
-              "
+            <span
+              class="flex items-end justify-between gap-3 rounded-(--preview-radius) border border-(--preview-border) bg-(--preview-surface) p-2.5"
             >
-              <div class="mb-4 flex items-center gap-2">
+              <span class="flex-1 space-y-1.5">
                 <span
-                  class="h-2 w-16 rounded-full"
-                  style="background: var(--preview-border)"
+                  class="block h-1.5 w-2/3 rounded-full bg-(--preview-primary)"
                 />
-                <span
-                  class="h-2 w-10 rounded-full"
-                  style="background: var(--preview-border)"
-                />
-              </div>
-              <div class="grid grid-cols-[1fr_4rem] gap-3">
-                <div
-                  class="p-3"
-                  style="
-                    background: var(--preview-bg);
-                    border: 1px solid var(--preview-border);
-                    border-radius: var(--preview-radius);
-                  "
-                >
-                  <div
-                    class="mb-3 h-2 w-2/3 rounded-full"
-                    style="background: var(--preview-primary)"
+                <span class="block h-1.5 rounded-full bg-(--preview-text)/20" />
+                <span v-if="preset.accents" class="flex w-4/5 gap-1">
+                  <span
+                    v-for="accent in preset.accents"
+                    :key="accent"
+                    class="h-1.5 flex-1 rounded-full"
+                    :style="{
+                      backgroundColor: resolvePresetToken(
+                        preset,
+                        previewMode,
+                        `--ui-${accent}`,
+                      ),
+                    }"
                   />
-                  <div class="space-y-2">
-                    <div
-                      class="h-2 w-full rounded-full"
-                      style="background: var(--preview-border)"
-                    />
-                    <div
-                      class="h-2 w-4/5 rounded-full"
-                      style="background: var(--preview-border)"
-                    />
-                  </div>
-                </div>
-                <div
-                  style="
-                    background: var(--preview-primary);
-                    opacity: 0.85;
-                    border-radius: var(--preview-radius);
-                  "
+                </span>
+                <span
+                  v-else
+                  class="block h-1.5 w-4/5 rounded-full bg-(--preview-text)/20"
                 />
-              </div>
-            </div>
-          </div>
+              </span>
+              <span
+                class="h-4 w-7 shrink-0 rounded-(--preview-radius) bg-(--preview-primary)"
+              />
+            </span>
+          </span>
         </button>
       </div>
     </section>
@@ -137,6 +120,25 @@ useSeoMeta({ title: 'Appearance Settings' })
 
 const colorMode = useColorMode()
 const { themeId, presets, setTheme } = useAppTheme()
+const userStore = useUserStore()
+
+// Everyone's palettes, then the Supporter ones
+const groups = computed(() => [
+  {
+    title: 'Palette',
+    description: 'Select a palette to apply it immediately.',
+    presets: presets.filter((preset) => !preset.perk),
+    perk: undefined,
+    locked: false,
+  },
+  {
+    title: 'Supporter Palettes',
+    description: 'Extra palettes for supporters. Thanks for your support!',
+    presets: presets.filter((preset) => preset.perk),
+    perk: 'themes' as const,
+    locked: !userStore.canUsePerk('themes'),
+  },
+])
 
 const modeItems = [
   { label: 'Sync with system', value: 'system' },

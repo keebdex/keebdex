@@ -10,7 +10,8 @@ function isColorMode(
 
 export function useSyncAppearance() {
   const userStore = useUserStore()
-  const { themeId, setTheme } = useAppTheme()
+  // The choice, not what shows: a locked Supporter theme stays saved
+  const { chosenId, setTheme } = useAppTheme()
   const colorMode = useColorMode()
   let applyingFromServer = false
 
@@ -25,7 +26,7 @@ export function useSyncAppearance() {
     if (hasColorMode) colorMode.preference = serverColorMode
     applyingFromServer = false
 
-    const resolvedTheme = themeId.value
+    const resolvedTheme = chosenId.value
     const resolvedColorMode = colorMode.preference
     if (!hasTheme || theme !== resolvedTheme || !hasColorMode) {
       userStore.saveAppearance({
@@ -36,7 +37,7 @@ export function useSyncAppearance() {
   }
 
   watch(
-    [themeId, () => colorMode.preference],
+    [chosenId, () => colorMode.preference],
     () => {
       if (
         !import.meta.client ||
@@ -48,11 +49,11 @@ export function useSyncAppearance() {
       }
 
       if (
-        userStore.appearance.theme !== themeId.value ||
+        userStore.appearance.theme !== chosenId.value ||
         userStore.appearance.colorMode !== colorMode.preference
       ) {
         userStore.saveAppearance({
-          theme: themeId.value,
+          theme: chosenId.value,
           colorMode: colorMode.preference,
         })
       }

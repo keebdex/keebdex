@@ -3,6 +3,8 @@ import { createError, defineEventHandler } from 'h3'
 import { z } from 'zod'
 import { themePresets } from '~/utils/theme-presets'
 
+// Supporter themes save for anyone: useAppTheme decides whether they show, so a
+// lapsed supporter's choice stays
 const appearanceSchema = z
   .object({
     theme: z

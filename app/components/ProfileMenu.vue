@@ -58,6 +58,8 @@
         </UPageCard>
       </template>
     </UModal>
+
+    <ModalDonate v-model:open="donateVisible" />
   </UDropdownMenu>
 </template>
 
@@ -78,7 +80,7 @@ const roleOnlyLabel = computed(() => userRoleLabel(role.value))
 const client = useSupabaseClient()
 const toast = useToast()
 
-const { colorModeItems, paletteItems } = useThemeMenu()
+const { colorModeItems, paletteItems, supporterPaletteItems } = useThemeMenu()
 
 // Keep the dropdown open so users can compare several options in a row.
 const keepOpen = (items) =>
@@ -126,7 +128,7 @@ const items = computed(() => {
       }
     : null
 
-  // Light/dark mode and the palette in one submenu, a labeled group each,
+  // Light/dark mode and the palettes in one submenu, a labeled group each,
   // named as on the Appearance settings page
   const appearance = {
     label: 'Appearance',
@@ -134,6 +136,23 @@ const items = computed(() => {
     children: [
       [{ type: 'label', label: 'Theme' }, ...keepOpen(colorModeItems.value)],
       [{ type: 'label', label: 'Palette' }, ...keepOpen(paletteItems.value)],
+      [
+        { type: 'label', label: 'Supporter Palettes' },
+        ...keepOpen(supporterPaletteItems.value),
+        // Says why they are disabled; a tooltip would not open on touch
+        ...(supporterPaletteItems.value.some((item) => item.disabled)
+          ? [
+              {
+                label: 'Support to Unlock',
+                icon: 'solar:hand-heart-bold-duotone',
+                color: 'supporter',
+                onSelect() {
+                  donateVisible.value = true
+                },
+              },
+            ]
+          : []),
+      ],
     ],
   }
 
@@ -196,6 +215,7 @@ const items = computed(() => {
 })
 
 const visible = ref(false)
+const donateVisible = ref(false)
 const toggleShowLogin = () => {
   visible.value = !visible.value
 }

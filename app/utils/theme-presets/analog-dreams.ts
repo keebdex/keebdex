@@ -4,11 +4,12 @@ export default {
   id: 'analog-dreams',
   label: 'Analog Dreams',
   icon: 'solar:cassette-line-duotone',
+  accents: ['primary', 'secondary', 'warning', 'info'],
   ui: {
     colors: {
       primary: 'analog-orchid',
       secondary: 'analog-mint',
-      success: 'analog-mint',
+      success: 'analog-matcha',
       info: 'analog-periwinkle',
       warning: 'analog-sand',
       error: 'analog-rose',
@@ -60,6 +61,20 @@ export default {
         900: '#26524c',
         950: '#0f2f2b',
       }),
+      // Matcha green for success, apart from the mint
+      ...palette('analog-matcha', {
+        50: '#f3faee',
+        100: '#e3f4d8',
+        200: '#c9e9b5',
+        300: '#abdb8e',
+        400: '#8cc96b',
+        500: '#69ab48',
+        600: '#467c2c',
+        700: '#3a6526',
+        800: '#315122',
+        900: '#2a441f',
+        950: '#13240d',
+      }),
       // Dusty raspberry, softer than the default red and close to the orchid hue
       ...palette('analog-rose', {
         50: '#fff0f2',
@@ -103,44 +118,52 @@ export default {
         950: '#29260c',
       }),
     },
+    // The purple legends by day, the pink Enter key by night
+    headings: { color: 'var(--ui-primary)' },
     light: {
-      // Like the R2/R3 kits: taupe alphas for the page, mint modifiers for
-      // hovered and selected surfaces, orchid legends on both
+      // Like the R2/R3 kits: taupe alphas for the page and its surfaces, the
+      // pink Enter key for hovered and selected ones, and orchid legends, with
+      // ink body text since all-orchid text reads heavy. Mint stays an accent:
+      // as a background it takes over the page
       '--ui-primary': 'var(--ui-color-primary-600)',
       '--ui-secondary': 'var(--ui-color-secondary-700)',
-      '--ui-success': 'var(--ui-color-success-700)',
+      '--ui-success': 'var(--ui-color-success-600)',
       '--ui-info': 'var(--ui-color-info-600)',
-      '--ui-warning': 'var(--ui-color-warning-600)',
+      '--ui-warning': 'var(--ui-color-warning-700)',
       '--ui-error': 'var(--ui-color-error-600)',
       '--ui-bg': 'var(--ui-color-neutral-50)',
       '--ui-bg-muted': 'var(--ui-color-neutral-100)',
-      '--ui-bg-elevated': 'var(--ui-color-secondary-100)',
-      '--ui-bg-accented': 'var(--ui-color-secondary-200)',
+      '--ui-bg-elevated': 'var(--ui-color-neutral-100)',
+      '--ui-bg-accented': 'var(--ui-color-primary-200)',
       '--ui-bg-inverted': 'var(--ui-color-neutral-800)',
       '--ui-text-dimmed': 'var(--ui-color-neutral-500)',
       '--ui-text-muted': 'var(--ui-color-neutral-600)',
-      '--ui-text-toned': 'var(--ui-color-primary-500)',
-      '--ui-text': 'var(--ui-color-primary-600)',
+      '--ui-text-toned': 'var(--ui-color-primary-600)',
+      '--ui-text': 'var(--ui-color-neutral-700)',
       '--ui-text-highlighted': 'var(--ui-color-primary-700)',
       '--ui-text-inverted': 'var(--ui-color-neutral-50)',
       '--ui-border-inverted': 'var(--ui-color-neutral-600)',
     },
     dark: {
+      // Taupe body text over night violet, leaving mint, pink, and cream to
+      // the accents
       '--ui-primary': 'var(--ui-color-primary-300)',
+      '--ui-info': 'var(--ui-color-info-300)',
+      '--ui-error': 'var(--ui-color-error-300)',
       '--ui-bg': 'var(--ui-color-neutral-800)',
       '--ui-bg-muted': 'var(--ui-color-neutral-900)',
       '--ui-bg-elevated': 'var(--ui-color-neutral-900)',
-      '--ui-bg-accented': 'var(--ui-color-neutral-950)',
-      '--ui-bg-inverted': 'var(--ui-color-secondary-400)',
-      '--ui-text-dimmed': 'var(--ui-color-secondary-600)',
-      '--ui-text-muted': 'var(--ui-color-secondary-400)',
-      '--ui-text-toned': 'var(--ui-color-secondary-300)',
-      '--ui-text': 'var(--ui-color-secondary-200)',
-      '--ui-text-highlighted': 'var(--ui-color-secondary-50)',
+      '--ui-bg-accented': 'var(--ui-color-primary-900)',
+      '--ui-bg-inverted': 'var(--ui-color-neutral-200)',
+      '--ui-text-dimmed': 'var(--ui-color-neutral-500)',
+      '--ui-text-muted': 'var(--ui-color-neutral-400)',
+      '--ui-text-toned': 'var(--ui-color-secondary-400)',
+      '--ui-text': 'var(--ui-color-neutral-200)',
+      '--ui-text-highlighted': 'var(--ui-color-neutral-50)',
       '--ui-text-inverted': 'var(--ui-color-neutral-950)',
       '--ui-border': 'var(--ui-color-neutral-700)',
-      '--ui-border-accented': 'var(--ui-color-neutral-600)',
-      '--ui-border-inverted': 'var(--ui-color-secondary-400)',
+      '--ui-border-accented': 'var(--ui-color-primary-800)',
+      '--ui-border-inverted': 'var(--ui-color-neutral-200)',
     },
   },
 } satisfies ThemePreset

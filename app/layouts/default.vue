@@ -34,6 +34,7 @@
           orientation="vertical"
           tooltip
           popover
+          class="accent-groups"
         />
 
         <UNavigationMenu
@@ -41,7 +42,7 @@
           :items="links"
           orientation="vertical"
           tooltip
-          class="mt-auto"
+          class="accent-items mt-auto"
         />
       </template>
 
@@ -90,7 +91,7 @@ const cookieConsent = useCookieConsent()
 const open = ref(false)
 const collapsed = ref(false)
 const routesMenuKey = ref(0)
-const { paletteItems } = useThemeMenu()
+const { paletteItems, supporterPaletteItems } = useThemeMenu()
 const { routes, personalLinks } = useSidebarNavigation(collapsed)
 
 // The page you are on shows its icon filled (bold-duotone), the rest outlined
@@ -149,7 +150,10 @@ const groups = computed(() => [
   {
     id: 'palette',
     label: 'Palette',
-    items: paletteItems.value,
+    items: [
+      ...paletteItems.value,
+      ...supporterPaletteItems.value.filter((item) => !item.disabled),
+    ],
   },
 ])
 
