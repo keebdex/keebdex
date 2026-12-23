@@ -16,6 +16,7 @@ title: Unreleased
 ### 🐛 Bug Fixes
 
 - **Search** finds names with symbols, such as _Jelly & Jam_, instead of failing or coming back empty.
+- **Keyboard pages** open reliably again, instead of sometimes showing an error when you follow a link straight to one.
 - **Links** on maker, brand, and keyset pages always lead to a web page, since forms now accept only http(s) addresses.
 
 ### 🚀 Improvements

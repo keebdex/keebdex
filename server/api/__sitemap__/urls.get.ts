@@ -6,9 +6,23 @@ import type { PublicTable } from '../../utils/database'
 // Supabase returns at most 1000 rows per request
 const PAGE_SIZE = 1000
 
+const CACHE_MAX_AGE_MS = 60 * 60 * 1000
+
+interface CatalogUrl {
+  loc: string
+  lastmod?: string
+}
+
+// The last finished result, kept per Worker isolate. Only data may be shared
+// between requests, never a pending promise (so no Nitro cache here): on
+// Workers it never settles once the request that created it has ended
+let cached: { urls: CatalogUrl[]; expires: number } | undefined
+
 // The sitemap's dynamic pages (see docs/agents/cloudflare.md): every published maker, sculpt,
 // profile, keyset, brand, and keyboard, children only under a published parent
 export default defineSitemapEventHandler(async (event) => {
+  if (cached && cached.expires > Date.now()) return cached.urls
+
   const client = await serverSupabaseClient(event)
 
   // One column of a published row, in pages of PAGE_SIZE; `parent` names a
@@ -63,7 +77,7 @@ export default defineSitemapEventHandler(async (event) => {
       ),
     ])
 
-  return [
+  const urls: CatalogUrl[] = [
     ...makers.map((m) => ({
       loc: `/artisan/maker/${m.maker_id}`,
       lastmod: m.updated_at ?? undefined,
@@ -76,4 +90,8 @@ export default defineSitemapEventHandler(async (event) => {
       loc: `/keyboard/brand/${k.brand_keyboard_slug}`,
     })),
   ]
+
+  cached = { urls, expires: Date.now() + CACHE_MAX_AGE_MS }
+
+  return urls
 })

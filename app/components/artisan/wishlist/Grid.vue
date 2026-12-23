@@ -76,7 +76,9 @@
 </template>
 
 <script setup>
-import draggable from 'vuedraggable'
+// Loaded on the client only: vuedraggable crashes when a Cloudflare Worker
+// evaluates it (see docs/agents/cloudflare.md)
+const draggable = defineAsyncComponent(() => import('vuedraggable'))
 
 const emit = defineEmits(['onRemove', 'onHighlight', 'onReorder', 'onFeature'])
 

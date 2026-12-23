@@ -57,7 +57,9 @@
 <script setup>
 import { sortBy } from 'es-toolkit/compat'
 
-import draggable from 'vuedraggable'
+// Loaded on the client only: vuedraggable crashes when a Cloudflare Worker
+// evaluates it (see docs/agents/cloudflare.md)
+const draggable = defineAsyncComponent(() => import('vuedraggable'))
 
 const emit = defineEmits(['onSuccess'])
 

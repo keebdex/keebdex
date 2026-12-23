@@ -78,8 +78,6 @@ export default defineNuxtConfig({
     '/keyset/submissions/**': privatePage,
 
     '/keyboard': { redirect: '/keyboard/brand' },
-    // The sitemap's catalog pages, rebuilt at most hourly like the sitemap
-    '/api/__sitemap__/urls': { cache: { maxAge: 60 * 60 } },
   },
 
   css: ['~/assets/main.css'],
@@ -203,10 +201,12 @@ export default defineNuxtConfig({
   },
 
   // /sitemap.xml (see docs/agents/cloudflare.md): static pages from app/pages, catalog pages
-  // from the source, cached for an hour per Worker isolate
+  // from the source. The module's own cache stays off: Nitro's cached functions
+  // share pending promises between requests, which Workers do not allow. The
+  // source caches its result instead
   sitemap: {
     sources: ['/api/__sitemap__/urls'],
-    cacheMaxAgeSeconds: 60 * 60,
+    cacheMaxAgeSeconds: false,
   },
 
   supabase: {
