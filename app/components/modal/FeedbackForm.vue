@@ -1,11 +1,7 @@
 <template>
   <UForm :schema :state="feedback" class="space-y-4" @submit="onSubmit">
     <UFormField v-if="!authenticated" label="Name" name="name" required>
-      <UInput
-        v-model.trim="feedback.name"
-        icon="solar:user-circle-line-duotone"
-        class="w-full"
-      />
+      <UInput v-model.trim="feedback.name" icon="solar:user-circle-line-duotone" class="w-full" />
     </UFormField>
 
     <UFormField
@@ -48,9 +44,7 @@
       :ui="{ root: 'rounded-none p-0', title: 'font-bold' }"
     />
 
-    <UButton block color="primary" type="submit" loading-auto>
-      Send Feedback
-    </UButton>
+    <UButton block color="primary" type="submit" loading-auto> Send Feedback </UButton>
   </UForm>
 </template>
 
@@ -88,9 +82,7 @@ const onSubmit = async () => {
 
   await $fetch('/api/feedbacks', {
     method: 'post',
-    body: authenticated.value
-      ? { message }
-      : { name, message, email: email || null },
+    body: authenticated.value ? { message } : { name, message, email: email || null },
   })
     .then(() => {
       toast.add(noticeToast('feedback_sent'))

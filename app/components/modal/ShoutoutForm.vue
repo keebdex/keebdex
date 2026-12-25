@@ -26,9 +26,7 @@
       <UTextarea v-model.trim="form.content" :rows="6" class="w-full" />
     </UFormField>
 
-    <UButton type="submit" block color="primary" :loading="saving">
-      Save
-    </UButton>
+    <UButton type="submit" block color="primary" :loading="saving"> Save </UButton>
   </UForm>
 </template>
 
@@ -103,9 +101,11 @@ const onSubmit = async () => {
       })
     }
 
-    toast.add(successToast(isEdit && metadata?.id ? 'update' : 'add', {
+    toast.add(
+      successToast(isEdit && metadata?.id ? 'update' : 'add', {
         entity: 'Shoutout',
-      }))
+      }),
+    )
     emit('onSuccess')
   } catch (error) {
     toast.add(errorToast(error))

@@ -33,9 +33,7 @@
         />
 
         <template #hint>
-          <span class="tabular-nums">
-            {{ note.length }}/{{ REVIEW_NOTE_MAX_LENGTH }}
-          </span>
+          <span class="tabular-nums"> {{ note.length }}/{{ REVIEW_NOTE_MAX_LENGTH }} </span>
         </template>
       </UFormField>
     </template>
@@ -110,18 +108,14 @@ const pickedPresets = () =>
 
 // One item reads as a sentence; several become a bulleted list
 const compose = (items: string[]) =>
-  items.length > 1
-    ? items.map((item) => `• ${item}`).join('\n')
-    : (items[0] ?? '')
+  items.length > 1 ? items.map((item) => `• ${item}`).join('\n') : (items[0] ?? '')
 
 const toggled = (preset: string) => {
   const picked = pickedPresets()
 
   return compose([
     ...typedLines(),
-    ...(isPicked(preset)
-      ? picked.filter((item) => item !== preset)
-      : [...picked, preset]),
+    ...(isPicked(preset) ? picked.filter((item) => item !== preset) : [...picked, preset]),
   ])
 }
 

@@ -4,10 +4,7 @@ import { booleanFlag, clampedInt } from '~/utils/schemas/common'
 const querySchema = z.object({
   before: z
     .string()
-    .refine(
-      (value) => !value || !Number.isNaN(Date.parse(value)),
-      'Invalid cursor',
-    )
+    .refine((value) => !value || !Number.isNaN(Date.parse(value)), 'Invalid cursor')
     .optional(),
   unread: booleanFlag,
   limit: clampedInt(NOTIFICATION_PAGE_SIZE, 1, NOTIFICATION_PAGE_SIZE),
@@ -17,11 +14,7 @@ const querySchema = z.object({
 // to older ones; `unread=1` keeps unread ones only.
 export default defineEventHandler(async (event) => {
   const { client } = await getNotificationsContext(event)
-  const {
-    before,
-    unread,
-    limit: size,
-  } = await validatedQuery(event, querySchema)
+  const { before, unread, limit: size } = await validatedQuery(event, querySchema)
 
   let query = client
     .from('notifications')
@@ -34,10 +27,7 @@ export default defineEventHandler(async (event) => {
 
   if (unread) query = query.is('read_at', null)
 
-  const [{ data, error }, unreadCount] = await Promise.all([
-    query,
-    getUnreadCount(client),
-  ])
+  const [{ data, error }, unreadCount] = await Promise.all([query, getUnreadCount(client)])
 
   if (error) {
     throw createError({ statusCode: 500, statusMessage: error.message })

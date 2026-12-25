@@ -26,8 +26,7 @@ export const useSubmissionReview = (mode: SubmissionWizardMode) => {
   const canSave = computed(
     () =>
       isReview &&
-      (userStore.isModerator ||
-        ['Pending', 'Rejected'].includes(reviewStatus.value || '')),
+      (userStore.isModerator || ['Pending', 'Rejected'].includes(reviewStatus.value || '')),
   )
 
   return { isReview, reviewStatus, canSave, canDelete: canSave }

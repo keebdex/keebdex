@@ -72,11 +72,7 @@
       <!-- Kits and colors are headed by section-sized page headers (an h2
            title), with ghost actions so they don't read as the page's own -->
       <section class="space-y-4 pt-4">
-        <UPageHeader
-          title="Kits"
-          :as="detailSectionHeaderAs"
-          :ui="detailSectionHeaderUi"
-        >
+        <UPageHeader title="Kits" :as="detailSectionHeaderAs" :ui="detailSectionHeaderUi">
           <template v-if="authenticated" #links>
             <UTooltip text="Add Kit">
               <UButton
@@ -95,9 +91,7 @@
             :key="kit.id"
             :title="kitLabel(kit)"
             :description="kit.description"
-            :price="
-              kit.price && formatPrice(kit.price, 'USD', { stripZeros: true })
-            "
+            :price="kit.price && formatPrice(kit.price, 'USD', { stripZeros: true })"
             :price-struck="kit.cancelled"
             :img="kit.img"
             fallback="/keyset.png"
@@ -129,9 +123,7 @@
             <template v-if="kit.qty" #footer-start>
               <div class="flex items-center gap-1.5 text-xs text-muted">
                 <UIcon name="solar:box-line-duotone" class="size-4" />
-                <span class="tabular-nums">
-                  {{ formatNumber(kit.qty) }} units
-                </span>
+                <span class="tabular-nums"> {{ formatNumber(kit.qty) }} units </span>
               </div>
             </template>
           </SharedCatalogCard>
@@ -221,11 +213,7 @@
 
         <UModal v-model:open="keysetFormOpen" title="Edit Keyset">
           <template #body>
-            <KeysetModalKeysetForm
-              :is-edit="true"
-              :metadata="data"
-              @on-success="onFormSuccess"
-            />
+            <KeysetModalKeysetForm :is-edit="true" :metadata="data" @on-success="onFormSuccess" />
           </template>
         </UModal>
 
@@ -267,9 +255,7 @@
       <KeysetColorDrawer
         v-model:open="colorDrawerOpen"
         :color-id="selectedColorId"
-        :preview="
-          data.colors?.find((item) => item.color.id === selectedColorId)?.color
-        "
+        :preview="data.colors?.find((item) => item.color.id === selectedColorId)?.color"
         :exclude="`${profile}/${keyset}`"
       />
 
@@ -284,10 +270,7 @@
       <UModal
         v-model:open="preview.open"
         :title="previewKit ? kitLabel(previewKit) : preview.title"
-        :description="
-          (previewKit ? previewKit.description : preview.description) ||
-          undefined
-        "
+        :description="(previewKit ? previewKit.description : preview.description) || undefined"
         :ui="{ content: 'max-w-5xl' }"
       >
         <template #body>
@@ -341,12 +324,7 @@ const { manufacturers } = useKeysetProfiles()
 const { profile, keyset } = route.params
 const editable = computed(() => userStore.isEditable(`${profile}/${keyset}`))
 
-const {
-  target: suggestTarget,
-  open: suggestOpen,
-  canSuggest,
-  suggest,
-} = useSuggestEdit(editable)
+const { target: suggestTarget, open: suggestOpen, canSuggest, suggest } = useSuggestEdit(editable)
 
 const { data, refresh, error } = await useAsyncData(
   `keyset/${profile}/${keyset}`,
@@ -441,9 +419,7 @@ const showHistory = (entityType, entityId, label) => {
 const kitLabel = (kit) => kit.name || kit.category?.name || 'Kit'
 
 // Prefer the keyset's own cover, then the first kit render; no placeholder
-const coverImg = computed(
-  () => data.value?.img || kits.value.find((kit) => kit.img)?.img || '',
-)
+const coverImg = computed(() => data.value?.img || kits.value.find((kit) => kit.img)?.img || '')
 
 // NuxtImg also reports an image that failed during SSR once it mounts
 const coverFailed = ref(false)
@@ -603,8 +579,7 @@ const meta = computed(() => {
   return {
     title,
     description:
-      data.value.description ||
-      `Kits, colors, and group buy details of the ${title} keyset.`,
+      data.value.description || `Kits, colors, and group buy details of the ${title} keyset.`,
   }
 })
 

@@ -63,17 +63,16 @@ const selected = computed({
 
 // The first page loads when the menu opens (or on typing), not with every
 // form that shows the picker.
-const { data, status, refresh, shouldSearch, normalizedTerm } =
-  useAdvancedSearch('/api/colors', {
-    key: 'keyset-color-picker-search',
-    term,
-    minLength: 2,
-    immediate: false,
-    pagination: {
-      page,
-      size,
-    },
-  })
+const { data, status, refresh, shouldSearch, normalizedTerm } = useAdvancedSearch('/api/colors', {
+  key: 'keyset-color-picker-search',
+  term,
+  minLength: 2,
+  immediate: false,
+  pagination: {
+    page,
+    size,
+  },
+})
 
 const onOpen = (open) => {
   if (open && status.value === 'idle') refresh()

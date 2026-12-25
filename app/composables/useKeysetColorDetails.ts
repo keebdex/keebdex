@@ -12,18 +12,11 @@ const MAX_COLORS_PER_REQUEST = 200
  * `/api/colors` in one request. `remember` adds colors a page already has,
  * e.g. search results.
  */
-export const useKeysetColorDetails = (
-  ids: MaybeRefOrGetter<number[] | null | undefined> = [],
-) => {
-  const details = useState<Record<number, RevisionColor>>(
-    'keyset-color-details',
-    () => ({}),
-  )
+export const useKeysetColorDetails = (ids: MaybeRefOrGetter<number[] | null | undefined> = []) => {
+  const details = useState<Record<number, RevisionColor>>('keyset-color-details', () => ({}))
 
   const remember = (colors: RevisionColor[]) => {
-    const unknown = colors.filter(
-      (color) => color?.id && !details.value[color.id],
-    )
+    const unknown = colors.filter((color) => color?.id && !details.value[color.id])
 
     if (unknown.length) {
       details.value = {
@@ -44,19 +37,15 @@ export const useKeysetColorDetails = (
       const batches = Array.from(
         { length: Math.ceil(missing.length / MAX_COLORS_PER_REQUEST) },
         (_, index) =>
-          missing.slice(
-            index * MAX_COLORS_PER_REQUEST,
-            (index + 1) * MAX_COLORS_PER_REQUEST,
-          ),
+          missing.slice(index * MAX_COLORS_PER_REQUEST, (index + 1) * MAX_COLORS_PER_REQUEST),
       )
 
       await Promise.all(
         batches.map(async (batch) => {
           try {
-            const { data } = await $fetch<{ data: RevisionColor[] }>(
-              '/api/colors',
-              { query: { ids: batch.join(','), size: batch.length } },
-            )
+            const { data } = await $fetch<{ data: RevisionColor[] }>('/api/colors', {
+              query: { ids: batch.join(','), size: batch.length },
+            })
 
             remember(data)
           } catch (error) {

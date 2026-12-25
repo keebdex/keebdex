@@ -1,19 +1,12 @@
 <template>
   <div class="divide-y divide-default rounded-md border border-default">
-    <div
-      v-for="revision in revisions"
-      :key="revision.id"
-      class="flex items-start gap-2 px-3 py-2"
-    >
+    <div v-for="revision in revisions" :key="revision.id" class="flex items-start gap-2 px-3 py-2">
       <div class="min-w-0 flex-1 space-y-1">
         <p class="text-xs text-muted">
           <SharedRevisionAuthors :revisions="[revision]" />
           {{ revisionVerb(revision) }}
           ·
-          <time
-            :datetime="revision.created_at"
-            :title="formatDateTime(revision.created_at)"
-          >
+          <time :datetime="revision.created_at" :title="formatDateTime(revision.created_at)">
             {{ formatTimeAgo(revision.created_at) }}
           </time>
         </p>
@@ -68,6 +61,5 @@ const props = defineProps<{
 
 const image = computed(() => isImageSuggestionField(props.field))
 
-const changeOf = (revision: Revision) =>
-  revision.changes?.[props.field] || [null, null]
+const changeOf = (revision: Revision) => revision.changes?.[props.field] || [null, null]
 </script>

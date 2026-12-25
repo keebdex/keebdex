@@ -14,29 +14,21 @@ const profileSchema = z
     leaderboard_hidden: z.boolean().optional(),
     // Per catalog, each pinned maker or brand mapped to its pinned sculpt ids
     // or keyboard slugs (userStore.savePins)
-    pins: z
-      .record(z.string(), z.record(z.string(), z.array(z.string().max(200))))
-      .optional(),
+    pins: z.record(z.string(), z.record(z.string(), z.array(z.string().max(200)))).optional(),
   })
   .strict()
 
 export default defineEventHandler(async (event) => {
   const user = await serverSupabaseUser(event)
   const id = event.context.params?.id
-  if (!user)
-    throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
-  if (!id)
-    throw createError({ statusCode: 400, statusMessage: 'Missing user id' })
-  if (user.sub !== id)
-    throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
+  if (!user) throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
+  if (!id) throw createError({ statusCode: 400, statusMessage: 'Missing user id' })
+  if (user.sub !== id) throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
 
   const payload = await validatedBody(event, profileSchema)
 
   const client = await serverSupabaseClient(event)
-  const { data, error } = await client
-    .from('users')
-    .update(payload)
-    .eq('id', id)
+  const { data, error } = await client.from('users').update(payload).eq('id', id)
 
   if (error) {
     throw createError({

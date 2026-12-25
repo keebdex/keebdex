@@ -43,8 +43,7 @@ export const WISHLIST_FEATURED_LAYOUTS = [
   { label: 'Right', value: 'right' },
 ] as const
 
-export type WishlistFeaturedLayout =
-  (typeof WISHLIST_FEATURED_LAYOUTS)[number]['value']
+export type WishlistFeaturedLayout = (typeof WISHLIST_FEATURED_LAYOUTS)[number]['value']
 
 // Layouts that center the blocks across the grid, and so balance its columns
 const CENTERED_LAYOUTS: string[] = ['center', 'top']
@@ -103,12 +102,10 @@ export const wishlistFeaturedPlacement = (
   const span = Math.max(1, Math.min(size, columns))
   const perRow = Math.max(1, Math.floor(columns / span))
   const blockRows = Math.ceil(featured.length / perRow)
-  const cells =
-    items.length - featured.length + featured.length * span * span
+  const cells = items.length - featured.length + featured.length * span * span
   const rows = Math.max(Math.ceil(cells / columns), blockRows * span)
   // Only `center` sits in the middle rows; the others start at the top
-  const top =
-    layout === 'center' ? Math.floor((rows - blockRows * span) / 2) : 0
+  const top = layout === 'center' ? Math.floor((rows - blockRows * span) / 2) : 0
 
   featured.forEach((item, index) => {
     const row = Math.floor(index / perRow)
@@ -135,9 +132,7 @@ export const wishlistFeaturedPlacement = (
  * (a selling list shows its WTS/WTT placeholder in the first section).
  */
 export const wishlistSectionTitles = ({ type, buying, selling }: any) => ({
-  buying:
-    buying.title ||
-    (type === 'selling' ? selling.placeholder : buying.placeholder),
+  buying: buying.title || (type === 'selling' ? selling.placeholder : buying.placeholder),
   selling: selling.title || selling.placeholder,
 })
 
@@ -146,11 +141,7 @@ export const wishlistSectionTitles = ({ type, buying, selling }: any) => ({
  * or the caps for sale on a selling list), then Have on a trading list.
  * `buying` marks a section of caps wanted.
  */
-export const wishlistSections = (
-  config: any,
-  buyingItems: any[],
-  sellingItems: any[],
-) => {
+export const wishlistSections = (config: any, buyingItems: any[], sellingItems: any[]) => {
   const titles = wishlistSectionTitles(config)
   const sections = [
     {

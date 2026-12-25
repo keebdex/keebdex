@@ -13,16 +13,11 @@
         :ui="{ container: 'min-w-0', wrapper: 'min-w-0' }"
       >
         <template #header>
-          Review community feedback, resolve entries, and promote worthy
-          messages to shoutouts.
+          Review community feedback, resolve entries, and promote worthy messages to shoutouts.
         </template>
 
         <div class="flex justify-end px-4 py-3.5 border-b border-accented">
-          <USelect
-            v-model="resolvedFilter"
-            :items="resolvedFilterOptions"
-            class="w-full sm:w-52"
-          />
+          <USelect v-model="resolvedFilter" :items="resolvedFilterOptions" class="w-full sm:w-52" />
         </div>
 
         <UTable
@@ -39,42 +34,29 @@
           </template>
 
           <template #name-cell="{ row }">
-            <div
-              class="font-medium truncate cursor-pointer"
-              @click="toggleExpand(row.original.id)"
-            >
+            <div class="font-medium truncate cursor-pointer" @click="toggleExpand(row.original.id)">
               {{ authorName(row.original) }}
             </div>
           </template>
 
           <template #email-cell="{ row }">
-            <div
-              class="truncate cursor-pointer"
-              @click="toggleExpand(row.original.id)"
-            >
+            <div class="truncate cursor-pointer" @click="toggleExpand(row.original.id)">
               {{ authorEmail(row.original) }}
             </div>
           </template>
 
           <template #message-cell="{ row }">
-            <div
-              class="cursor-pointer max-w-xl"
-              @click="toggleExpand(row.original.id)"
-            >
+            <div class="cursor-pointer max-w-xl" @click="toggleExpand(row.original.id)">
               <p
                 class="text-sm"
                 :class="
-                  isExpanded(row.original.id)
-                    ? 'whitespace-pre-wrap'
-                    : 'line-clamp-1 truncate'
+                  isExpanded(row.original.id) ? 'whitespace-pre-wrap' : 'line-clamp-1 truncate'
                 "
               >
                 {{ row.original.message || '-' }}
               </p>
               <p
-                v-if="
-                  isExpanded(row.original.id) && row.original.resolution_note
-                "
+                v-if="isExpanded(row.original.id) && row.original.resolution_note"
                 class="mt-2 text-sm text-muted border-s-2 border-success/50 ps-2 whitespace-pre-wrap"
               >
                 {{ row.original.resolution_note }}
@@ -112,9 +94,7 @@
         >
           <p class="text-toned text-sm text-center sm:text-left">
             Showing {{ paginationMeta.from }} to {{ paginationMeta.to }} of
-            <span class="font-semibold text-highlighted">{{
-              paginationMeta.total
-            }}</span>
+            <span class="font-semibold text-highlighted">{{ paginationMeta.total }}</span>
           </p>
 
           <UPagination
@@ -276,11 +256,9 @@ const paginationMeta = computed(() => {
 })
 
 // Signed-in authors' name and email come from their profile.
-const authorName = (feedback) =>
-  feedback.submitter?.full_name || feedback.name || 'Anonymous'
+const authorName = (feedback) => feedback.submitter?.full_name || feedback.name || 'Anonymous'
 
-const authorEmail = (feedback) =>
-  feedback.submitter?.email || feedback.email || '-'
+const authorEmail = (feedback) => feedback.submitter?.email || feedback.email || '-'
 
 // Resolving notifies a signed-in author (database trigger), with the
 // comment when there is one.

@@ -69,8 +69,7 @@
             class="group justify-between"
             :ui="{
               label: 'block',
-              trailingIcon:
-                'transition-transform duration-200 group-data-[state=open]:rotate-180',
+              trailingIcon: 'transition-transform duration-200 group-data-[state=open]:rotate-180',
             }"
           />
 
@@ -81,30 +80,18 @@
                 :description="sculpt.story"
                 class="text-sm text-muted"
               />
-              <SharedSpecList
-                v-if="sculptSpecs.length"
-                :items="sculptSpecs"
-                layout="rows"
-              />
+              <SharedSpecList v-if="sculptSpecs.length" :items="sculptSpecs" layout="rows" />
             </div>
           </template>
         </UCollapsible>
 
         <!-- Only the specs the catalog has: most sculpts have a few -->
-        <SharedSpecList
-          v-else-if="sculptSpecs.length"
-          :items="sculptSpecs"
-          layout="rows"
-        />
+        <SharedSpecList v-else-if="sculptSpecs.length" :items="sculptSpecs" layout="rows" />
       </SharedDetailHero>
 
       <section class="space-y-4 pt-4">
         <!-- The list's own control sits with the list -->
-        <UPageHeader
-          title="Colorways"
-          :as="detailSectionHeaderAs"
-          :ui="detailSectionHeaderUi"
-        >
+        <UPageHeader title="Colorways" :as="detailSectionHeaderAs" :ui="detailSectionHeaderUi">
           <template #links>
             <USelect
               v-model="sortValue"
@@ -161,10 +148,7 @@
       <!-- Share Card: the trading card popup, over the drawer -->
       <UModal v-model:open="cardOpen" :ui="{ content: 'w-fit' }">
         <template #content>
-          <ArtisanColorwayCard
-            v-if="selectedColorway.colorway_id"
-            :colorway="selectedColorway"
-          />
+          <ArtisanColorwayCard v-if="selectedColorway.colorway_id" :colorway="selectedColorway" />
         </template>
       </UModal>
 
@@ -320,9 +304,7 @@ const onReverted = ({ entityType, changes }) => {
     changes.sculpt_id &&
     changes.sculpt_id !== route.params.sculpt
   ) {
-    return navigateTo(
-      `/artisan/maker/${route.params.maker}/${changes.sculpt_id}`,
-    )
+    return navigateTo(`/artisan/maker/${route.params.maker}/${changes.sculpt_id}`)
   }
 
   refresh()
@@ -330,9 +312,7 @@ const onReverted = ({ entityType, changes }) => {
 
 const sculptSpecs = computed(() => sculptSpecItems(sculpt.value || {}))
 
-const hasDetails = computed(
-  () => !!sculpt.value?.story || sculptSpecs.value.length > 0,
-)
+const hasDetails = computed(() => !!sculpt.value?.story || sculptSpecs.value.length > 0)
 
 // The sculpt this one revises: `is_revision_of` holds another of the maker's
 // sculpts' maker_sculpt_id, so the maker's sculpt list has it
@@ -359,9 +339,7 @@ const breadcrumbs = computed(() => {
         alt: sculpt.value.maker_name,
         ui: {
           root: 'bg-transparent',
-          image: sculpt.value.invertible_logo
-            ? 'rounded-none dark:invert'
-            : 'rounded-none',
+          image: sculpt.value.invertible_logo ? 'rounded-none dark:invert' : 'rounded-none',
         },
       },
     },
@@ -375,8 +353,7 @@ const description = computed(
 )
 
 useSeoMeta({
-  title: () =>
-    sculpt.value ? `${sculpt.value.name} • ${sculpt.value.maker_name}` : '',
+  title: () => (sculpt.value ? `${sculpt.value.name} • ${sculpt.value.maker_name}` : ''),
   description,
 })
 
@@ -392,12 +369,7 @@ const { authenticated } = storeToRefs(userStore)
 
 const editable = computed(() => userStore.isEditable(sculpt.value?.maker_id))
 
-const {
-  target: suggestTarget,
-  open: suggestOpen,
-  canSuggest,
-  suggest,
-} = useSuggestEdit(editable)
+const { target: suggestTarget, open: suggestOpen, canSuggest, suggest } = useSuggestEdit(editable)
 
 // The colorway drawer, and the trading card popup it opens (Share Card)
 const detailOpen = ref(false)
@@ -423,12 +395,10 @@ const newColorwayMetadata = computed(() => ({
 
 // Staff add a colorway in place; other signed-in users submit one
 const addColorwayTarget = computed(() =>
-  submissionTarget(
-    editable.value,
-    () => (newColorwayOpen.value = true),
-    'artisan',
-    { maker: route.params.maker, sculpt: route.params.sculpt },
-  ),
+  submissionTarget(editable.value, () => (newColorwayOpen.value = true), 'artisan', {
+    maker: route.params.maker,
+    sculpt: route.params.sculpt,
+  }),
 )
 
 const selectedColorway = ref({})
@@ -508,9 +478,7 @@ const syncColorwayCardFromQuery = () => {
     }
   }
 
-  const colorway = sculpt.value?.colorways?.find(
-    (item) => item.colorway_id === colorwayCid.value,
-  )
+  const colorway = sculpt.value?.colorways?.find((item) => item.colorway_id === colorwayCid.value)
 
   if (!colorway) {
     detailOpen.value = false
@@ -522,11 +490,7 @@ const syncColorwayCardFromQuery = () => {
 }
 
 watch(
-  [
-    colorwayCid,
-    () => sculpt.value?.selected_colorway_index,
-    () => sculpt.value?.colorways,
-  ],
+  [colorwayCid, () => sculpt.value?.selected_colorway_index, () => sculpt.value?.colorways],
   () => {
     syncColorwayCardFromQuery()
   },

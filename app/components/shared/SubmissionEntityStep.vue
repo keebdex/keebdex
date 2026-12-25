@@ -4,8 +4,7 @@
     <template v-if="mode === 'review'">
       <template v-if="underReview">
         <p class="text-sm text-muted">
-          This {{ entity }} is still under review. Review and edit it here
-          before approving.
+          This {{ entity }} is still under review. Review and edit it here before approving.
         </p>
 
         <slot />
@@ -13,8 +12,7 @@
 
       <div v-else class="space-y-2">
         <p class="text-sm text-muted">
-          This {{ entity }} is already published. Only the {{ reviewed }} is
-          reviewed here.
+          This {{ entity }} is already published. Only the {{ reviewed }} is reviewed here.
         </p>
 
         <NuxtLink

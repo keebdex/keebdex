@@ -23,9 +23,7 @@
 
       <template #body>
         <!-- Section progress dots -->
-        <div
-          class="fixed right-5 top-1/2 z-50 hidden -translate-y-1/2 flex-col gap-2.5 lg:flex"
-        >
+        <div class="fixed right-5 top-1/2 z-50 hidden -translate-y-1/2 flex-col gap-2.5 lg:flex">
           <button
             v-for="(label, i) in sectionLabels"
             :key="i"
@@ -67,21 +65,13 @@
               </template>
 
               <template #description>
-                <p
-                  class="text-lg font-medium leading-relaxed text-muted text-start"
-                >
+                <p class="text-lg font-medium leading-relaxed text-muted text-start">
                   {{ $config.public.site.description }}
                 </p>
 
                 <div class="flex gap-12">
-                  <div
-                    v-for="item in heroMeta"
-                    :key="item.key"
-                    class="flex flex-col gap-1"
-                  >
-                    <span
-                      class="font-mono text-[10px] uppercase tracking-[0.18em] text-muted"
-                    >
+                  <div v-for="item in heroMeta" :key="item.key" class="flex flex-col gap-1">
+                    <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-muted">
                       {{ item.key }}
                     </span>
                     <span class="text-[15px] font-bold">{{ item.val }}</span>
@@ -103,17 +93,13 @@
           class="relative flex min-h-dvh snap-start flex-col items-center justify-center py-20"
         >
           <!-- Mobile: rows / Tablet+: 2x2 grid -->
-          <div
-            class="flex flex-col gap-0.5 overflow-hidden rounded-2xl sm:grid sm:grid-cols-2"
-          >
+          <div class="flex flex-col gap-0.5 overflow-hidden rounded-2xl sm:grid sm:grid-cols-2">
             <div
               class="flex items-center justify-between gap-8 bg-teal-50 px-8 py-10 sm:flex-col sm:items-center sm:justify-center sm:gap-8 sm:px-12 sm:py-16"
             >
               <AppWordmark size="lg" variant="light" class="sm:hidden" />
               <AppWordmark size="xl" variant="light" class="hidden sm:block" />
-              <span
-                class="font-mono text-[10px] uppercase tracking-[0.18em] text-black/35"
-              >
+              <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-black/35">
                 Light
               </span>
             </div>
@@ -122,9 +108,7 @@
             >
               <AppWordmark size="lg" variant="dark" class="sm:hidden" />
               <AppWordmark size="xl" variant="dark" class="hidden sm:block" />
-              <span
-                class="font-mono text-[10px] uppercase tracking-[0.18em] text-white/35"
-              >
+              <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-white/35">
                 Dark
               </span>
             </div>
@@ -133,9 +117,7 @@
             >
               <AppWordmark size="lg" variant="dark" class="sm:hidden" />
               <AppWordmark size="xl" variant="dark" class="hidden sm:block" />
-              <span
-                class="font-mono text-[10px] uppercase tracking-[0.18em] text-black/35"
-              >
+              <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-black/35">
                 Teal
               </span>
             </div>
@@ -144,9 +126,7 @@
             >
               <AppWordmark size="lg" variant="dark" class="sm:hidden" />
               <AppWordmark size="xl" variant="dark" class="hidden sm:block" />
-              <span
-                class="font-mono text-[10px] uppercase tracking-[0.18em] text-white/35"
-              >
+              <span class="font-mono text-[10px] uppercase tracking-[0.18em] text-white/35">
                 Slate
               </span>
             </div>
@@ -163,9 +143,7 @@
           description='The mark distills the wordmark into "kd" — short for keebdex — with the Esc bar below. Used as favicon, app icon, and avatar across all platforms.'
           class="relative flex min-h-dvh snap-start flex-col items-center justify-center py-20"
         >
-          <div
-            class="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:divide-x sm:divide-default sm:gap-0"
-          >
+          <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 sm:divide-x sm:divide-default sm:gap-0">
             <div class="flex items-end justify-center gap-6 sm:pr-8">
               <div
                 v-for="size in ['xl', 'lg', 'md']"
@@ -173,9 +151,7 @@
                 class="flex flex-col items-center gap-3"
               >
                 <AppFaviconLogo :size="size" variant="light" framed />
-                <span
-                  class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted"
-                >
+                <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
                   {{ size }} · Light
                 </span>
               </div>
@@ -187,9 +163,7 @@
                 class="flex flex-col items-center gap-3"
               >
                 <AppFaviconLogo :size="size" variant="dark" framed />
-                <span
-                  class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted"
-                >
+                <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
                   {{ size }} · Dark
                 </span>
               </div>
@@ -219,10 +193,7 @@
                 container: 'gap-y-2',
               }"
             >
-              <div
-                :style="{ backgroundColor: color.hex }"
-                class="h-16 rounded"
-              />
+              <div :style="{ backgroundColor: color.hex }" class="h-16 rounded" />
               <template #description>
                 {{ color.hex }}
                 <p class="mt-1 text-xs text-muted">{{ color.role }}</p>
@@ -251,20 +222,15 @@
               <div
                 class="flex w-full shrink-0 flex-row items-baseline gap-3 sm:w-36 sm:flex-col sm:gap-0.5"
               >
-                <span
-                  class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted"
-                >
+                <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
                   {{ scale.family }}
                 </span>
-                <span
-                  class="font-mono text-[10px] tracking-[0.1em] text-muted/60"
-                >
+                <span class="font-mono text-[10px] tracking-[0.1em] text-muted/60">
                   {{ scale.weight }}
                 </span>
-                <span
-                  class="hidden text-[11px] text-muted/50 sm:block sm:mt-1"
-                  >{{ scale.use }}</span
-                >
+                <span class="hidden text-[11px] text-muted/50 sm:block sm:mt-1">{{
+                  scale.use
+                }}</span>
               </div>
               <span
                 :class="[
@@ -327,10 +293,7 @@
                   <AppWordmark
                     size="lg"
                     variant="light"
-                    style="
-                      transform: scaleX(1.5) scaleY(0.75);
-                      transform-origin: center center;
-                    "
+                    style="transform: scaleX(1.5) scaleY(0.75); transform-origin: center center"
                   />
                 </template>
               </UPageCard>
@@ -370,8 +333,7 @@
                 }"
               >
                 <template #header>
-                  <span
-                    class="font-sans text-3xl font-extrabold leading-none tracking-tight"
+                  <span class="font-sans text-3xl font-extrabold leading-none tracking-tight"
                     >keeb</span
                   ><span
                     class="font-sans text-3xl font-extrabold leading-none tracking-tight text-teal-500 dark:text-teal-400"
@@ -414,9 +376,7 @@
             class="absolute inset-x-0 bottom-6 flex flex-wrap items-center justify-between gap-4 border-t border-default pt-6"
           >
             <AppWordmark size="md" variant="auto" />
-            <p class="font-mono text-xs text-muted">
-              keebdex.org — Brand Guidelines v1.0
-            </p>
+            <p class="font-mono text-xs text-muted">keebdex.org — Brand Guidelines v1.0</p>
           </div>
         </UPageSection>
       </template>
@@ -527,8 +487,7 @@ const typeScales = [
     weight: '400',
     use: 'Body text',
     size: '16px',
-    sample:
-      'Look up any maker, sculpt, colorway, keyset, or group buy from one search.',
+    sample: 'Look up any maker, sculpt, colorway, keyset, or group buy from one search.',
     muted: true,
   },
   {
@@ -552,7 +511,6 @@ const heroMeta = [
 
 useSeoMeta({
   title: 'Brand Guidelines',
-  description:
-    'Keebdex brand guidelines and press kit — logos, colors, and typography.',
+  description: 'Keebdex brand guidelines and press kit — logos, colors, and typography.',
 })
 </script>

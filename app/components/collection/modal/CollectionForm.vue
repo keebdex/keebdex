@@ -1,17 +1,8 @@
 <template>
-  <UForm
-    :schema="collectionSchema"
-    :state="collection"
-    class="space-y-4"
-    @submit="onSubmit"
-  >
+  <UForm :schema="collectionSchema" :state="collection" class="space-y-4" @submit="onSubmit">
     <div class="grid grid-cols-2 gap-2">
       <UFormField label="Name" name="name" required>
-        <UInput
-          v-model="collection.name"
-          placeholder="e.g. Grails, Desk Shelf"
-          class="w-full"
-        />
+        <UInput v-model="collection.name" placeholder="e.g. Grails, Desk Shelf" class="w-full" />
       </UFormField>
 
       <UFormField label="Category" name="category">
@@ -27,11 +18,7 @@
 
     <template v-if="isArtisan">
       <UFormField label="What's This Collection For?" name="intent">
-        <URadioGroup
-          v-model="collection.intent"
-          variant="table"
-          :items="collectionIntentItems"
-        />
+        <URadioGroup v-model="collection.intent" variant="table" :items="collectionIntentItems" />
       </UFormField>
 
       <UFormField label="Sort Order" name="sort_by">
@@ -49,8 +36,7 @@
       <p class="text-sm text-muted">
         Shown in the Trading Hub once you switch this collection from
         <span class="font-medium text-default">Private</span> to
-        <span class="font-medium text-default">Public</span> at the top of its
-        page.
+        <span class="font-medium text-default">Public</span> at the top of its page.
       </p>
 
       <UFormField
@@ -86,10 +72,7 @@
 
 <script setup lang="ts">
 import { Constants } from '~/types/database.types'
-import {
-  collectionSchema,
-  type CollectionIntent,
-} from '~/utils/schemas/collection'
+import { collectionSchema, type CollectionIntent } from '~/utils/schemas/collection'
 
 type CollectionState = {
   id?: string
@@ -121,9 +104,7 @@ const { user, social } = storeToRefs(userStore)
 
 // The user store is plain JavaScript, so its state carries no field types
 const uid = computed(() => (user.value as { uid?: string }).uid)
-const discord = computed(
-  () => (social.value as { discord?: string | null }).discord || null,
-)
+const discord = computed(() => (social.value as { discord?: string | null }).discord || null)
 
 const categoryItems = Constants.public.Enums.module.map((value) => ({
   label: value,
@@ -155,9 +136,7 @@ watch(discord, (value) => {
 })
 
 const isArtisan = computed(() => collection.value.category === 'artisan')
-const listable = computed(
-  () => isArtisan.value && collection.value.intent !== 'keep',
-)
+const listable = computed(() => isArtisan.value && collection.value.intent !== 'keep')
 
 const messagePlaceholder = computed(() =>
   collection.value.intent === 'want'

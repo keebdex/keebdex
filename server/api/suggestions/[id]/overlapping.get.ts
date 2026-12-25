@@ -18,11 +18,9 @@ import { requireRevisionStaff, withSubmitters } from '../../../utils/revisions'
  */
 export default defineEventHandler(async (event) => {
   const { client } = await requireRevisionStaff(event)
-  const { id: suggestionId } = await validatedParams(
-    event,
-    numericIdParamSchema,
-    { statusMessage: 'Invalid suggestion id' },
-  )
+  const { id: suggestionId } = await validatedParams(event, numericIdParamSchema, {
+    statusMessage: 'Invalid suggestion id',
+  })
   const { id } = await getSuggestion(client, suggestionId)
 
   const { data: suggestion, error: readError } = await suggestionsTable(client)

@@ -34,10 +34,7 @@ export default defineEventHandler(async (event) => {
     data.kits = sortBy(
       keepAll
         ? data.kits
-        : data.kits.filter(
-            (kit: any) =>
-              !kit.review_status || kit.review_status === 'Approved',
-          ),
+        : data.kits.filter((kit: any) => !kit.review_status || kit.review_status === 'Approved'),
       'id',
     )
   }

@@ -1,12 +1,6 @@
 <template>
   <div class="space-y-6">
-    <UStepper
-      ref="stepper"
-      v-model="wizard.active"
-      :items="items"
-      disabled
-      class="w-full"
-    >
+    <UStepper ref="stepper" v-model="wizard.active" :items="items" disabled class="w-full">
       <template #profile>
         <SharedSubmissionEntityStep
           v-bind="ownerStep"
@@ -83,9 +77,7 @@
               <KeysetModalKeysetKitForm
                 v-model="kits[index]"
                 mode="embedded"
-                @update:uploading="
-                  wizard.setImageUploading(`kit-${item._key}`, $event)
-                "
+                @update:uploading="wizard.setImageUploading(`kit-${item._key}`, $event)"
               />
             </template>
           </SharedSubmissionItemList>
@@ -146,9 +138,7 @@ const {
 } = owner
 
 const kitLabel = () =>
-  [keyset.value.name, kits.value[0]?.name || kits.value[0]?.kit_id]
-    .filter(Boolean)
-    .join(' - ')
+  [keyset.value.name, kits.value[0]?.name || kits.value[0]?.kit_id].filter(Boolean).join(' - ')
 
 const wizard = useSubmissionWizardActions({
   mode: props.mode,
@@ -157,8 +147,7 @@ const wizard = useSubmissionWizardActions({
   stepCount: 3,
   // A profile or keyset under review is reviewed first; otherwise land on the
   // kit itself.
-  reviewStep: () =>
-    ownerReviewStatus.value ? 0 : keysetUnderReview.value ? 1 : 2,
+  reviewStep: () => (ownerReviewStatus.value ? 0 : keysetUnderReview.value ? 1 : 2),
   createStep: () => (profile.value.id && existingKeyset.value.id ? 2 : 0),
   wizard: submissionWizard,
   emit,

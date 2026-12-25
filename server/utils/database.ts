@@ -1,9 +1,5 @@
 import { createError } from 'h3'
-import type {
-  Database,
-  TablesInsert,
-  TablesUpdate,
-} from '~/types/database.types'
+import type { Database, TablesInsert, TablesUpdate } from '~/types/database.types'
 import { TABLE_FIELDS } from './table-fields.generated'
 
 export type PublicTable = keyof Database['public']['Tables']

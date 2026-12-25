@@ -28,9 +28,7 @@ export const fieldErrorMap: z.core.$ZodErrorMap = (issue) => {
   if (!FIELD_ISSUE_CODES.has(issue.code ?? '')) return undefined
 
   // The innermost named key: `kit_id` in `kits.0.kit_id`
-  const key = issue.path?.findLast(
-    (segment): segment is string => typeof segment === 'string',
-  )
+  const key = issue.path?.findLast((segment): segment is string => typeof segment === 'string')
   if (!key) return undefined
 
   const field = key.replaceAll('_', ' ')
@@ -84,8 +82,7 @@ export const validatedBody = async <T>(
   event: H3Event,
   schema: ZodType<T>,
   override?: ValidationErrorOverride,
-): Promise<T> =>
-  validate(schema, await readBody(event, { strict: true }), override)
+): Promise<T> => validate(schema, await readBody(event, { strict: true }), override)
 
 export const validatedQuery = async <T>(
   event: H3Event,

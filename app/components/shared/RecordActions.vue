@@ -5,11 +5,7 @@
        `@history` and `@delete`; others with `suggestable` get Edit, which suggests an edit.
        Page headers take the theme's button style, like their other actions;
        cards and release rows pass `ghost`. -->
-  <div
-    v-if="actions.length"
-    class="flex items-center"
-    :class="ghost ? 'gap-1' : 'gap-2'"
-  >
+  <div v-if="actions.length" class="flex items-center" :class="ghost ? 'gap-1' : 'gap-2'">
     <!-- Tooltips only in the browser: a grid of cards would otherwise render
          up to three tooltip trees per card on the server, for a label the
          aria-label already gives -->

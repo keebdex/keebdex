@@ -38,10 +38,7 @@
               :alt="`${title} (${photo.label})`"
               class="aspect-video w-full object-cover rounded-lg border border-default"
             />
-            <figcaption
-              v-if="photos.length > 1"
-              class="text-xs text-center text-muted"
-            >
+            <figcaption v-if="photos.length > 1" class="text-xs text-center text-muted">
               {{ photo.label }}
             </figcaption>
           </figure>
@@ -79,12 +76,7 @@
       <!-- The copied image: the same variant at a fixed width, with the
            photos picked above -->
       <SharedSnapshot ref="snapshotRef" width="48rem">
-        <KeyboardVariantCard
-          :title="title"
-          :photos="photos"
-          :specs="specs"
-          :variant="variant"
-        />
+        <KeyboardVariantCard :title="title" :photos="photos" :specs="specs" :variant="variant" />
       </SharedSnapshot>
     </template>
   </USlideover>

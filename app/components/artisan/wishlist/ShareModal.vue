@@ -13,7 +13,7 @@
               v-if="imageUrl"
               class="max-h-[60vh] overflow-auto rounded-md border border-default"
             >
-              <img :src="imageUrl" alt="Wishlist image" class="w-full" >
+              <img :src="imageUrl" alt="Wishlist image" class="w-full" />
             </div>
             <UEmpty
               v-else-if="imageError"
@@ -74,13 +74,8 @@
               :ui="{ base: 'text-sm' }"
             />
 
-            <div
-              class="grid gap-2"
-              :class="shareTextSupported ? 'grid-cols-2' : 'grid-cols-1'"
-            >
-              <UButton block icon="solar:copy-line-duotone" @click="copyText">
-                Copy Text
-              </UButton>
+            <div class="grid gap-2" :class="shareTextSupported ? 'grid-cols-2' : 'grid-cols-1'">
+              <UButton block icon="solar:copy-line-duotone" @click="copyText"> Copy Text </UButton>
               <UButton
                 v-if="shareTextSupported"
                 block

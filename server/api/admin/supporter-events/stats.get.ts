@@ -10,9 +10,7 @@ import { requireAdminClient } from '../../../utils/admin'
 export default defineEventHandler(async (event) => {
   const client = await requireAdminClient(event)
   const now = new Date()
-  const monthStart = new Date(
-    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1),
-  ).toISOString()
+  const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString()
 
   const [events, unmatched] = await Promise.all([
     client
@@ -40,12 +38,7 @@ export default defineEventHandler(async (event) => {
   for (const payment of events.data) {
     // A payment that earned days counts; a refund takes its amount back;
     // membership updates with no new period carry no money
-    const sign =
-      payment.type === 'donation.refunded'
-        ? -1
-        : payment.credit_days > 0
-          ? 1
-          : 0
+    const sign = payment.type === 'donation.refunded' ? -1 : payment.credit_days > 0 ? 1 : 0
     if (!sign || payment.amount == null) continue
 
     if (sign > 0 && payment.user_id) supporters.add(payment.user_id)

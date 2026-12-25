@@ -16,8 +16,8 @@ export const COLLECTION_SORTS = [
   'order|asc',
 ] as const
 
-export const COLLECTION_CATEGORIES = Constants.public.Enums.module.map(
-  (value) => value.toLowerCase(),
+export const COLLECTION_CATEGORIES = Constants.public.Enums.module.map((value) =>
+  value.toLowerCase(),
 ) as [string, ...string[]]
 
 export type CollectionIntent = (typeof COLLECTION_INTENTS)[number]
@@ -95,9 +95,8 @@ export const collectionItemBodySchema = collectionItemFieldsSchema
   .loose()
   .refine(
     (data) =>
-      COLLECTION_ITEM_KEYS.filter(
-        (key) => data[key] !== undefined && data[key] !== null,
-      ).length === 1,
+      COLLECTION_ITEM_KEYS.filter((key) => data[key] !== undefined && data[key] !== null).length ===
+      1,
     'Collection item reference is required',
   )
 

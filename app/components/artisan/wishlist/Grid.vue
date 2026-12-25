@@ -33,10 +33,7 @@
               />
             </UTooltip>
 
-            <UTooltip
-              v-if="buying && item.exchange"
-              :text="priorityLabel(item)"
-            >
+            <UTooltip v-if="buying && item.exchange" :text="priorityLabel(item)">
               <UButton
                 icon="solar:star-line-duotone"
                 :color="item.priority ? 'primary' : 'neutral'"
@@ -82,7 +79,6 @@ const draggable = defineAsyncComponent(() => import('vuedraggable'))
 
 const emit = defineEmits(['onRemove', 'onHighlight', 'onReorder', 'onFeature'])
 
-
 const { data, editable, compact } = defineProps({
   data: {
     type: Array,
@@ -102,8 +98,7 @@ const onDragEnd = ({ oldIndex, newIndex }) => {
 }
 
 // The Top Priority button's tooltip and label: what a click does
-const priorityLabel = (item) =>
-  item.priority ? 'Remove Top Priority' : 'Top Priority'
+const priorityLabel = (item) => (item.priority ? 'Remove Top Priority' : 'Top Priority')
 
 const featured = useWishlistFeatured()
 const canFeature = featured.canFeature

@@ -16,13 +16,7 @@
 
       <UDashboardToolbar>
         <template #left>
-          <UTabs
-            v-model="view"
-            :items="viewItems"
-            :content="false"
-            size="xs"
-            aria-label="Show"
-          />
+          <UTabs v-model="view" :items="viewItems" :content="false" size="xs" aria-label="Show" />
         </template>
       </UDashboardToolbar>
     </template>
@@ -50,13 +44,12 @@
       >
         <template #header>
           <template v-if="view === 'unmatched'">
-            Payments no account matched yet: no link code or Discord username
-            in the note, and a payer email no account signs in with. Link each
-            to its account to add its days of perks.
+            Payments no account matched yet: no link code or Discord username in the note, and a
+            payer email no account signs in with. Link each to its account to add its days of perks.
           </template>
           <template v-else>
-            Every payment, matched or not, with the account it went to and the
-            days of perks it added.
+            Every payment, matched or not, with the account it went to and the days of perks it
+            added.
           </template>
         </template>
 
@@ -122,9 +115,7 @@
           </template>
 
           <template #amount-cell="{ row }">
-            {{
-              paymentAmountLabel(row.original.amount, row.original.currency)
-            }}
+            {{ paymentAmountLabel(row.original.amount, row.original.currency) }}
           </template>
 
           <template #user-cell="{ row }">
@@ -256,21 +247,16 @@ const view = computed({
     }),
 })
 
-const { data: stats, refresh: refreshStats } = useFetch(
-  '/api/admin/supporter-events/stats',
-  {
-    key: 'admin-supporter-stats',
-    default: () => ({ total: {}, month: {}, supporters: 0, unmatched: 0 }),
-  },
-)
+const { data: stats, refresh: refreshStats } = useFetch('/api/admin/supporter-events/stats', {
+  key: 'admin-supporter-stats',
+  default: () => ({ total: {}, month: {}, supporters: 0, unmatched: 0 }),
+})
 
 // "120.00 USD", or one per currency: payments are never converted
 const amountsLabel = (amounts) => {
   const entries = Object.entries(amounts).filter(([, amount]) => amount)
   return entries.length
-    ? entries
-        .map(([currency, amount]) => paymentAmountLabel(amount, currency))
-        .join(' · ')
+    ? entries.map(([currency, amount]) => paymentAmountLabel(amount, currency)).join(' · ')
     : paymentAmountLabel(0, 'USD')
 }
 
@@ -314,9 +300,7 @@ const columns = computed(() => {
     ...(all ? [{ accessorKey: 'user', header: 'Account' }] : []),
     { accessorKey: 'type', header: 'Payment' },
     { accessorKey: 'amount', header: 'Amount' },
-    all
-      ? { accessorKey: 'credit_days', header: 'Perks' }
-      : { accessorKey: 'note', header: 'Note' },
+    all ? { accessorKey: 'credit_days', header: 'Perks' } : { accessorKey: 'note', header: 'Note' },
     { id: 'action' },
   ]
 })

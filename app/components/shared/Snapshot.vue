@@ -1,10 +1,6 @@
 <template>
   <ClientOnly>
-    <div
-      v-if="active"
-      class="fixed top-0 -left-[10000px] pointer-events-none"
-      aria-hidden="true"
-    >
+    <div v-if="active" class="fixed top-0 -left-[10000px] pointer-events-none" aria-hidden="true">
       <div ref="root" class="w-fit" :style="width ? { width } : undefined">
         <slot />
       </div>

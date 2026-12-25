@@ -52,8 +52,7 @@ export const useUserStore = defineStore('user', {
     isAdmin: (state) => state.role === 'admin',
     isModerator: (state) => canManageAnyAssignment(state),
     canManageAll: (state) => canManageAll(state),
-    isSupporterActive: (state) =>
-      isSupporterActive({ supporter_until: state.supporterUntil }),
+    isSupporterActive: (state) => isSupporterActive({ supporter_until: state.supporterUntil }),
     // canUsePerk('featured_caps'): see SUPPORTER_PERKS
     canUsePerk: (state) => (perk) =>
       canUsePerk(perk, {
@@ -130,9 +129,7 @@ export const useUserStore = defineStore('user', {
         this.supporterLinkCode = data.supporter_link_code || null
         this.assignments = data.assignments
         this.appearance =
-          data.appearance &&
-            typeof data.appearance === 'object' &&
-            !Array.isArray(data.appearance)
+          data.appearance && typeof data.appearance === 'object' && !Array.isArray(data.appearance)
             ? data.appearance
             : {}
         this.appearanceLoaded = true

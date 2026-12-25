@@ -12,11 +12,7 @@
       >
         <template #links>
           <UModal v-if="canManageAll" title="Add Keyset Profile">
-            <UButton
-              color="primary"
-              icon="solar:add-square-line-duotone"
-              label="Add Profile"
-            />
+            <UButton color="primary" icon="solar:add-square-line-duotone" label="Add Profile" />
 
             <template #body="{ close }">
               <KeysetModalProfileForm
@@ -46,11 +42,7 @@
             invertible
           />
 
-          <UModal
-            v-else
-            :title="maker.name"
-            description="Pick a profile to see its keysets."
-          >
+          <UModal v-else :title="maker.name" description="Pick a profile to see its keysets.">
             <SharedKeebLogoCard
               :title="maker.name"
               :slug="maker.id"
@@ -74,9 +66,7 @@
                   :to="`/keyset/${item.profile_id}`"
                   :title="item.name"
                   :description="
-                    item.profile && item.profile !== item.name
-                      ? item.profile
-                      : undefined
+                    item.profile && item.profile !== item.name ? item.profile : undefined
                   "
                   variant="subtle"
                   spotlight
@@ -115,10 +105,7 @@ definePageMeta({
   middleware: [
     (to) => {
       if (to.query.status) {
-        return navigateTo(
-          { path: '/keyset/group-buy', query: to.query },
-          { redirectCode: 301 },
-        )
+        return navigateTo({ path: '/keyset/group-buy', query: to.query }, { redirectCode: 301 })
       }
     },
   ],
@@ -142,13 +129,11 @@ const { profiles, status, refresh } = useKeysetProfiles()
 // without one stands alone), both by name
 const makers = computed(() =>
   sortBy(
-    Object.entries(groupBy(profiles.value, keysetProfileLogoKey)).map(
-      ([id, items]) => ({
-        id,
-        name: items[0].manufacturer || items[0].name,
-        profiles: sortBy(items, (item) => item.name.toLowerCase()),
-      }),
-    ),
+    Object.entries(groupBy(profiles.value, keysetProfileLogoKey)).map(([id, items]) => ({
+      id,
+      name: items[0].manufacturer || items[0].name,
+      profiles: sortBy(items, (item) => item.name.toLowerCase()),
+    })),
     (maker) => maker.name.toLowerCase(),
   ),
 )

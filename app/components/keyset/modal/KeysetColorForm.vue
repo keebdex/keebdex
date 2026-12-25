@@ -1,21 +1,10 @@
 <template>
-  <UForm
-    :schema="keysetColorLinkSchema"
-    :state="color"
-    class="space-y-4"
-    @submit="onSubmit"
-  >
+  <UForm :schema="keysetColorLinkSchema" :state="color" class="space-y-4" @submit="onSubmit">
     <UFormField name="name" required>
       <KeysetColorPicker v-model="colorIds" />
     </UFormField>
 
-    <UButton
-      v-if="mode === 'standalone'"
-      block
-      color="primary"
-      type="submit"
-      loading-auto
-    >
+    <UButton v-if="mode === 'standalone'" block color="primary" type="submit" loading-auto>
       Save
     </UButton>
   </UForm>
@@ -46,8 +35,7 @@ const colorIds = ref([])
 const color = computed(() => {
   return {
     profile_keyset_id: `${route.params.profile}/${route.params.keyset}`,
-    color_ids:
-      modelValue?.color_ids || colorIds.value,
+    color_ids: modelValue?.color_ids || colorIds.value,
   }
 })
 

@@ -13,22 +13,21 @@ export const useCollectionItem = (
     label: string,
     entityName?: string,
   ) => {
-    return $fetch(
-      `/api/users/${uid.value}/collections/${collection.id}/items`,
-      {
-        method: 'post',
-        body: {
-          uid: uid.value,
-          collection_id: collection.id,
-          ...body,
-        },
+    return $fetch(`/api/users/${uid.value}/collections/${collection.id}/items`, {
+      method: 'post',
+      body: {
+        uid: uid.value,
+        collection_id: collection.id,
+        ...body,
       },
-    )
+    })
       .then((result: any) => {
         if (result?.duplicate) {
           toast.add(noticeToast('already_in_collection', collection.name))
         } else {
-          toast.add(successToast('add', { entity: entityName, name: label, target: collection.name }))
+          toast.add(
+            successToast('add', { entity: entityName, name: label, target: collection.name }),
+          )
         }
       })
       .catch((error: any) => {
@@ -36,15 +35,10 @@ export const useCollectionItem = (
       })
   }
 
-  const removeItem = (
-    itemId: string | number,
-    label: string,
-    entityName?: string,
-  ) => {
-    return $fetch(
-      `/api/users/${uid.value}/collections/${toValue(collectionId)}/items/${itemId}`,
-      { method: 'delete' },
-    )
+  const removeItem = (itemId: string | number, label: string, entityName?: string) => {
+    return $fetch(`/api/users/${uid.value}/collections/${toValue(collectionId)}/items/${itemId}`, {
+      method: 'delete',
+    })
       .then(() => {
         onMutate?.()
         toast.add(successToast('remove', { entity: entityName, name: label }))
@@ -59,21 +53,16 @@ export const useCollectionItem = (
     itemId: string | number,
     label: string,
   ) => {
-    return $fetch(
-      `/api/users/${uid.value}/collections/${toValue(collectionId)}/items/${itemId}`,
-      {
-        method: 'post',
-        body: {
-          collection_id: targetCollection.id,
-          exchange: true,
-        },
+    return $fetch(`/api/users/${uid.value}/collections/${toValue(collectionId)}/items/${itemId}`, {
+      method: 'post',
+      body: {
+        collection_id: targetCollection.id,
+        exchange: true,
       },
-    )
+    })
       .then(() => {
         onMutate?.()
-        toast.add(
-          successToast('move', { name: label, target: targetCollection.name }),
-        )
+        toast.add(successToast('move', { name: label, target: targetCollection.name }))
       })
       .catch((error: any) => {
         toast.add(errorToast(error))
@@ -90,11 +79,7 @@ export const useCollectionItem = (
     entity: undefined as string | undefined,
   })
 
-  const confirmRemove = (
-    itemId: string | number,
-    label: string,
-    entityName?: string,
-  ) => {
+  const confirmRemove = (itemId: string | number, label: string, entityName?: string) => {
     Object.assign(removing, {
       open: true,
       id: itemId,

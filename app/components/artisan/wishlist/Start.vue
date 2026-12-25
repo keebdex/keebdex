@@ -15,25 +15,16 @@
       </div>
       <USkeleton class="h-8 w-48" />
       <div class="grid grid-cols-3 gap-4 md:grid-cols-4 xl:grid-cols-5">
-        <USkeleton
-          v-for="cell in 15"
-          :key="cell"
-          class="aspect-square rounded-xl"
-        />
+        <USkeleton v-for="cell in 15" :key="cell" class="aspect-square rounded-xl" />
       </div>
     </div>
 
-    <UCard
-      class="relative w-full max-w-md shadow-lg"
-      :ui="{ body: 'flex flex-col gap-5' }"
-    >
+    <UCard class="relative w-full max-w-md shadow-lg" :ui="{ body: 'flex flex-col gap-5' }">
       <div>
-        <h2 class="text-lg font-semibold text-highlighted">
-          Start Your Wishlist Image
-        </h2>
+        <h2 class="text-lg font-semibold text-highlighted">Start Your Wishlist Image</h2>
         <p class="mt-1 text-sm text-muted text-pretty">
-          Pick what the list is for and the collection to build it from. You can
-          fine-tune the titles, layout, and contacts in the settings.
+          Pick what the list is for and the collection to build it from. You can fine-tune the
+          titles, layout, and contacts in the settings.
         </p>
       </div>
 

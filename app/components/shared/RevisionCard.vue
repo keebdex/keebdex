@@ -10,11 +10,7 @@
     ]"
     @click="emit('select')"
   >
-    <span
-      v-if="selected"
-      class="absolute inset-y-0 start-0 w-1 bg-primary"
-      aria-hidden="true"
-    />
+    <span v-if="selected" class="absolute inset-y-0 start-0 w-1 bg-primary" aria-hidden="true" />
 
     <span class="flex items-center gap-3">
       <UTooltip :text="iconLabel">

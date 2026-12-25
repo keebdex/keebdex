@@ -5,17 +5,13 @@
     :open-delay="100"
     :content="{ align: 'end' }"
   >
-    <UButton
-      icon="solar:question-circle-line-duotone"
-      label="How Points Work"
-    />
+    <UButton icon="solar:question-circle-line-duotone" label="How Points Work" />
 
     <template #content>
       <div class="w-80 max-w-[calc(100vw-2rem)] p-4">
         <p class="font-semibold">How Points Work</p>
         <p class="mt-1 text-sm text-muted">
-          Collectors earn points for what they add to Keebdex, once a moderator
-          approves it.
+          Collectors earn points for what they add to Keebdex, once a moderator approves it.
         </p>
 
         <UPageList as="ul" divide class="mt-2">

@@ -27,8 +27,7 @@ const tooltip = computed(() => {
   const openNote = perkOpenNote(perk)
   if (openNote) return openNote
 
-  if (userStore.isSupporterActive)
-    return 'A Supporter perk. Thanks for your support!'
+  if (userStore.isSupporterActive) return 'A Supporter perk. Thanks for your support!'
 
   return hasStaffPerks({ role: userStore.role })
     ? 'A Supporter perk, yours as a thank-you for helping run Keebdex'

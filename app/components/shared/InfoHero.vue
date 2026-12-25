@@ -38,14 +38,10 @@
                   :name="page.icon"
                   :class="[
                     'size-5',
-                    page.current
-                      ? 'text-primary'
-                      : 'text-muted group-hover:text-highlighted',
+                    page.current ? 'text-primary' : 'text-muted group-hover:text-highlighted',
                   ]"
                 />
-                <span
-                  class="hidden truncate text-[11px] leading-none text-dimmed sm:block"
-                >
+                <span class="hidden truncate text-[11px] leading-none text-dimmed sm:block">
                   {{ page.legend }}
                 </span>
               </span>

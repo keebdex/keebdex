@@ -49,12 +49,8 @@ export const keyboardBaseSchema = z.object({
   slug: optionalSlugSchema,
   brand_slug: z.string().nullish(),
   form_factor: z.enum(Constants.public.Enums.keyboard_form_factor),
-  top_case_styles: z.array(
-    z.enum(Constants.public.Enums.keyboard_top_case_style),
-  ),
-  mount_styles: z
-    .array(z.enum(Constants.public.Enums.keyboard_mounting_style))
-    .nullish(),
+  top_case_styles: z.array(z.enum(Constants.public.Enums.keyboard_top_case_style)),
+  mount_styles: z.array(z.enum(Constants.public.Enums.keyboard_mounting_style)).nullish(),
   typing_angle: z.coerce.number().min(0).max(30).nullish(),
   derived_from: z
     .string()
@@ -67,8 +63,7 @@ export const keyboardBaseSchema = z.object({
   description: z.string().nullish(),
 })
 
-export const keyboardSchema =
-  keyboardBaseSchema.superRefine(requireTopCaseStyles)
+export const keyboardSchema = keyboardBaseSchema.superRefine(requireTopCaseStyles)
 
 export const keyboardSubmissionSchema = keyboardBaseSchema
   .extend({
@@ -79,26 +74,13 @@ export const keyboardSubmissionSchema = keyboardBaseSchema
 export const keyboardReleaseSchema = z.object({
   name: z.string().min(1),
   release_year: z.coerce.number().min(1900).max(2100).nullish(),
-  top_case_styles: z
-    .array(z.enum(Constants.public.Enums.keyboard_top_case_style))
-    .nullish(),
-  currency: z
-    .enum(Constants.public.Enums.currency)
-    .nullish()
-    .or(z.string().min(0).max(0)),
+  top_case_styles: z.array(z.enum(Constants.public.Enums.keyboard_top_case_style)).nullish(),
+  currency: z.enum(Constants.public.Enums.currency).nullish().or(z.string().min(0).max(0)),
   msrp_price: z.coerce.number().min(0).nullish(),
-  pcb_types: z
-    .array(z.enum(Constants.public.Enums.keyboard_pcb_type))
-    .nullish(),
-  plate_materials: z
-    .array(z.enum(Constants.public.Enums.keyboard_material))
-    .nullish(),
-  case_materials: z
-    .array(z.enum(Constants.public.Enums.keyboard_material))
-    .nullish(),
-  weight_materials: z
-    .array(z.enum(Constants.public.Enums.keyboard_material))
-    .nullish(),
+  pcb_types: z.array(z.enum(Constants.public.Enums.keyboard_pcb_type)).nullish(),
+  plate_materials: z.array(z.enum(Constants.public.Enums.keyboard_material)).nullish(),
+  case_materials: z.array(z.enum(Constants.public.Enums.keyboard_material)).nullish(),
+  weight_materials: z.array(z.enum(Constants.public.Enums.keyboard_material)).nullish(),
   description: z.string().max(400).nullish().or(z.string().min(0).max(0)),
 })
 
@@ -107,31 +89,17 @@ export const keyboardVariantSchema = z.object({
   variant_name: z.string().min(1),
   finish_type: z.enum(Constants.public.Enums.keyboard_finish_type),
   units_produced: z.coerce.number().min(0).nullish(),
-  sale_type: z
-    .enum(Constants.public.Enums.sale_format)
-    .nullish()
-    .or(z.string().min(0).max(0)),
+  sale_type: z.enum(Constants.public.Enums.sale_format).nullish().or(z.string().min(0).max(0)),
   release_year: z.coerce.number().min(1900).max(2100).nullish(),
   img_front: z.httpUrl().nullish().or(z.string().min(0).max(0)),
   img_back: z.httpUrl().nullish().or(z.string().min(0).max(0)),
   photo_credit: z.string().max(255).nullish().or(z.string().min(0).max(0)),
-  currency: z
-    .enum(Constants.public.Enums.currency)
-    .nullish()
-    .or(z.string().min(0).max(0)),
+  currency: z.enum(Constants.public.Enums.currency).nullish().or(z.string().min(0).max(0)),
   msrp_price: z.coerce.number().min(0).nullish(),
-  case_materials: z
-    .array(z.enum(Constants.public.Enums.keyboard_material))
-    .nullish(),
-  pcb_types: z
-    .array(z.enum(Constants.public.Enums.keyboard_pcb_type))
-    .nullish(),
-  plate_materials: z
-    .array(z.enum(Constants.public.Enums.keyboard_material))
-    .nullish(),
-  weight_materials: z
-    .array(z.enum(Constants.public.Enums.keyboard_material))
-    .nullish(),
+  case_materials: z.array(z.enum(Constants.public.Enums.keyboard_material)).nullish(),
+  pcb_types: z.array(z.enum(Constants.public.Enums.keyboard_pcb_type)).nullish(),
+  plate_materials: z.array(z.enum(Constants.public.Enums.keyboard_material)).nullish(),
+  weight_materials: z.array(z.enum(Constants.public.Enums.keyboard_material)).nullish(),
 })
 
 export const keyboardVariantStandaloneSchema = keyboardVariantSchema.extend({
@@ -172,8 +140,7 @@ export const keyboardSubmissionBodySchema = z
       .optional(),
   })
   .refine(
-    (data) =>
-      !!data.keyboard?.name?.trim() && !!data.keyboard?.brand_slug?.trim(),
+    (data) => !!data.keyboard?.name?.trim() && !!data.keyboard?.brand_slug?.trim(),
     'Missing keyboard name or brand',
   )
 

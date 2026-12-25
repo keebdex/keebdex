@@ -5,10 +5,7 @@
   <UPopover :content="{ align: 'end' }">
     <UTooltip text="Tips">
       <UChip :color="tooMany ? 'warning' : 'primary'" inset>
-        <UButton
-          icon="solar:lightbulb-line-duotone"
-          aria-label="Wishlist Tips"
-        />
+        <UButton icon="solar:lightbulb-line-duotone" aria-label="Wishlist Tips" />
       </UChip>
     </UTooltip>
 
@@ -52,9 +49,7 @@ const tips = computed(() => [
     icon: 'solar:move-line-duotone',
     title: 'Drag to Reorder',
     description: `${
-      isMobile
-        ? 'Press and hold a card, then drag it.'
-        : 'Drag a card to move it.'
+      isMobile ? 'Press and hold a card, then drag it.' : 'Drag a card to move it.'
     } The order is saved to the collection, so the image opens the same way next time.`,
   },
   {

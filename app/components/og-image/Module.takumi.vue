@@ -8,13 +8,9 @@
     <div class="absolute inset-0" :style="bgTopLeft" />
 
     <!-- Main -->
-    <div
-      class="relative w-full h-full flex flex-col items-center justify-between gap-0"
-    >
+    <div class="relative w-full h-full flex flex-col items-center justify-between gap-0">
       <!-- Headline & Title Center -->
-      <div
-        class="flex-1 flex flex-col items-center justify-center gap-2 text-center w-full"
-      >
+      <div class="flex-1 flex flex-col items-center justify-center gap-2 text-center w-full">
         <!-- Headline & Title -->
         <div class="flex flex-col items-center gap-2">
           <!-- Optional Headline -->
@@ -24,7 +20,7 @@
               :src="headlineLogo"
               :alt="headline"
               class="h-[36px] lg:h-[48px] w-auto object-contain"
-            >
+            />
             <span
               :class="headlineClass"
               class="font-extrabold tracking-tight bg-gradient-to-r from-blue-400 via-red-500 to-amber-400 dark:via-red-400 dark:to-amber-200 text-transparent bg-clip-text"
@@ -40,7 +36,7 @@
               :src="titleLogo"
               :alt="title"
               class="h-[96px] lg:h-[120px] w-auto object-contain"
-            >
+            />
             <h1
               :class="titleClass"
               class="font-extrabold tracking-tight bg-gradient-to-r from-blue-400 via-red-500 to-amber-400 dark:via-red-400 dark:to-amber-200 text-transparent bg-clip-text"
@@ -53,10 +49,7 @@
 
       <!-- Site Footer -->
       <div class="flex flex-col items-start">
-        <span
-          :class="headlineClass"
-          class="font-extrabold tracking-tight leading-none"
-        >
+        <span :class="headlineClass" class="font-extrabold tracking-tight leading-none">
           <span class="text-slate-900 dark:text-slate-100">keeb</span
           ><span class="text-teal-500 dark:text-teal-400">dex</span>
         </span>

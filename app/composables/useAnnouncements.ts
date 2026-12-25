@@ -44,10 +44,7 @@ const readCookies = () =>
       .split(';')
       .map((part) => part.trim().split('='))
       .filter(([name]) => name)
-      .map(([name, ...value]) => [
-        decodeURIComponent(name!),
-        decodeURIComponent(value.join('=')),
-      ]),
+      .map(([name, ...value]) => [decodeURIComponent(name!), decodeURIComponent(value.join('='))]),
   )
 
 // Keys the old toasts marked acknowledged, in localStorage or (Themes) a
@@ -91,21 +88,13 @@ const legacyDismissals = () => {
 export const useAnnouncements = () => {
   const toast = useToast()
 
-  const payload = useState<AnnouncementsPayload | null>(
-    'announcements',
-    () => null,
-  )
-  const localDismissed = useState<string[]>(
-    'announcements-local-dismissed',
-    () => [],
-  )
+  const payload = useState<AnnouncementsPayload | null>('announcements', () => null)
+  const localDismissed = useState<string[]>('announcements-local-dismissed', () => [])
   const mergedKeys = useState<string[]>('announcements-merged', () => [])
   const loading = useState('announcements-loading', () => false)
 
   const syncLocal = (uid?: string | null) => {
-    localDismissed.value = [
-      ...new Set([...readJson(LOCAL_KEY), ...legacyDismissals()]),
-    ]
+    localDismissed.value = [...new Set([...readJson(LOCAL_KEY), ...legacyDismissals()])]
     mergedKeys.value = uid ? readJson(`${MERGED_PREFIX}${uid}`) : []
   }
 
@@ -127,22 +116,16 @@ export const useAnnouncements = () => {
   const toastItems = computed(() =>
     payload.value?.toasts === false
       ? []
-      : items.value.filter(
-          (item) => item.display === 'toast' && !isDismissed(item.key),
-        ),
+      : items.value.filter((item) => item.display === 'toast' && !isDismissed(item.key)),
   )
 
   // The banner: the highest-priority banner announcement not dismissed yet.
   // Not a toast, so the toast preference leaves it on.
   const bannerItem = computed(
-    () =>
-      items.value.find(
-        (item) => item.display === 'banner' && !isDismissed(item.key),
-      ) || null,
+    () => items.value.find((item) => item.display === 'banner' && !isDismissed(item.key)) || null,
   )
 
-  const isUnread = (item: Announcement) =>
-    signedIn.value && !isDismissed(item.key)
+  const isUnread = (item: Announcement) => signedIn.value && !isDismissed(item.key)
 
   const unread = computed(() => items.value.filter(isUnread).length)
 
@@ -211,10 +194,9 @@ export const useAnnouncements = () => {
 
     try {
       if (keys.length === 1) {
-        await $fetch(
-          `/api/announcements/${encodeURIComponent(keys[0]!)}/dismiss`,
-          { method: 'post' },
-        )
+        await $fetch(`/api/announcements/${encodeURIComponent(keys[0]!)}/dismiss`, {
+          method: 'post',
+        })
       } else {
         await $fetch('/api/announcements/merge-dismissals', {
           method: 'post',
@@ -234,17 +216,14 @@ export const useAnnouncements = () => {
   const dismiss = (key: string) => dismissMany([key])
 
   // Mark all as read: every unread one is dismissed (no more toasts either).
-  const markAllRead = () =>
-    dismissMany(items.value.filter(isUnread).map((item) => item.key))
+  const markAllRead = () => dismissMany(items.value.filter(isUnread).map((item) => item.key))
 
   // Adds this device's dismissals (and the old toasts' acknowledged keys) to
   // the user's dismissals, once per key and user.
   const mergeDismissals = async (uid: string) => {
     syncLocal(uid)
 
-    const keys = localDismissed.value.filter(
-      (key) => !mergedKeys.value.includes(key),
-    )
+    const keys = localDismissed.value.filter((key) => !mergedKeys.value.includes(key))
 
     if (!keys.length) return
 

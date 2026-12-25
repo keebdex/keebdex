@@ -68,10 +68,7 @@
 
 <script setup lang="ts">
 import type { BreadcrumbItem } from '@nuxt/ui'
-import type {
-  RecentChangesEntry,
-  RevisionDetail as RevisionDetailType,
-} from '~/utils/revisions'
+import type { RecentChangesEntry, RevisionDetail as RevisionDetailType } from '~/utils/revisions'
 
 // The detail side of Recent Changes: a navbar with the page's breadcrumb and
 // Open History, then one revision of the selected entry (`revisionId`, from

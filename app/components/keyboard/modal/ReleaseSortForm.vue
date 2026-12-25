@@ -25,11 +25,7 @@
           <span class="min-w-0 flex-1 truncate text-sm font-medium">
             {{ release.name }}
           </span>
-          <UBadge
-            v-if="!isApproved(release)"
-            label="In Review"
-            color="warning"
-          />
+          <UBadge v-if="!isApproved(release)" label="In Review" color="warning" />
           <UBadge
             v-if="release.release_year"
             :label="String(release.release_year)"
@@ -78,9 +74,7 @@ const toast = useToast()
 // distinct; newest (highest order) first, as the page shows them.
 const releases = ref(sortBy(keyboard.releases || [], 'order').reverse())
 const initialIds = releases.value.map(({ id }) => id).join()
-const changed = computed(
-  () => releases.value.map(({ id }) => id).join() !== initialIds,
-)
+const changed = computed(() => releases.value.map(({ id }) => id).join() !== initialIds)
 
 const saving = ref(false)
 
@@ -89,16 +83,13 @@ const save = async () => {
   saving.value = true
 
   try {
-    await $fetch(
-      `/api/keyboards/${keyboard.brand_keyboard_slug}/releases/sort`,
-      {
-        method: 'post',
-        body: releases.value.map(({ id }, idx) => ({
-          id,
-          order: total - idx,
-        })),
-      },
-    )
+    await $fetch(`/api/keyboards/${keyboard.brand_keyboard_slug}/releases/sort`, {
+      method: 'post',
+      body: releases.value.map(({ id }, idx) => ({
+        id,
+        order: total - idx,
+      })),
+    })
 
     toast.add(noticeToast('order_saved'))
     emit('onSuccess')

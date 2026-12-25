@@ -5,18 +5,10 @@
     </template>
 
     <template #body>
-      <UPageHeader
-        title="Makers"
-        :description="description"
-        :ui="listingPageHeaderUi"
-      >
+      <UPageHeader title="Makers" :description="description" :ui="listingPageHeaderUi">
         <template #links>
           <UModal v-if="canManageAll" title="Add Maker">
-            <UButton
-              color="primary"
-              icon="solar:user-plus-line-duotone"
-              label="Add Maker"
-            />
+            <UButton color="primary" icon="solar:user-plus-line-duotone" label="Add Maker" />
 
             <template #body="{ close }">
               <ArtisanModalMakerForm
@@ -36,10 +28,7 @@
             description="Pin makers to keep them at the top of the list."
           >
             <UTooltip text="Customize Pins">
-              <UButton
-                icon="solar:pin-line-duotone"
-                aria-label="Customize Pins"
-              />
+              <UButton icon="solar:pin-line-duotone" aria-label="Customize Pins" />
             </UTooltip>
 
             <template #body="{ close }">
@@ -93,24 +82,19 @@ useSeoMeta({
 
 // The grid and the pin modal only read these; the full rows (bios,
 // contributors, links) would triple the SSR payload
-const { data, refresh } = await useAsyncData(
-  'artisan-makers',
-  () => $fetch('/api/makers'),
-  {
-    transform: (makers) =>
-      makers.map(({ maker_id, name, invertible_logo }) => ({
-        maker_id,
-        name,
-        invertible_logo,
-      })),
-  },
-)
+const { data, refresh } = await useAsyncData('artisan-makers', () => $fetch('/api/makers'), {
+  transform: (makers) =>
+    makers.map(({ maker_id, name, invertible_logo }) => ({
+      maker_id,
+      name,
+      invertible_logo,
+    })),
+})
 
 const userStore = useUserStore()
 const { authenticated, canManageAll, pinnedMakers } = storeToRefs(userStore)
 
-const isPinned = (maker) =>
-  authenticated.value && Object.hasOwn(pinnedMakers.value, maker.maker_id)
+const isPinned = (maker) => authenticated.value && Object.hasOwn(pinnedMakers.value, maker.maker_id)
 
 const makers = computed(() => splitPinned(data.value || [], isPinned))
 </script>

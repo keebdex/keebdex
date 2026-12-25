@@ -6,11 +6,7 @@
     <UButton
       v-if="expandable"
       :label="allExpanded ? 'Collapse All' : 'Expand All'"
-      :icon="
-        allExpanded
-          ? 'solar:alt-arrow-up-linear'
-          : 'solar:alt-arrow-down-linear'
-      "
+      :icon="allExpanded ? 'solar:alt-arrow-up-linear' : 'solar:alt-arrow-down-linear'"
       variant="ghost"
       :disabled="disabled"
       @click="emit('toggleAll')"
@@ -18,11 +14,7 @@
 
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
       <slot />
-      <USelect
-        v-model="status"
-        :items="options || statusOptions"
-        class="w-full sm:w-52"
-      />
+      <USelect v-model="status" :items="options || statusOptions" class="w-full sm:w-52" />
     </div>
   </div>
 </template>

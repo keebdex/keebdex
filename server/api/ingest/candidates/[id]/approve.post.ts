@@ -2,24 +2,12 @@ import { createError, defineEventHandler } from 'h3'
 import { z } from 'zod'
 import { getActorProfile } from '../../../../utils/admin'
 import { MODERATION_FIELDS } from '../../../../utils/child-submissions'
-import {
-  candidateParamsError,
-  candidatesTable,
-  getCandidate,
-} from '../../../../utils/ingest'
+import { candidateParamsError, candidatesTable, getCandidate } from '../../../../utils/ingest'
 import { kitIdentity } from '~/utils/ingest'
 import { urlSlugify } from '~/utils/slug'
-import {
-  canManageAll,
-  canManageAnyAssignment,
-  canManageAssignment,
-} from '~/utils/permissions'
+import { canManageAll, canManageAnyAssignment, canManageAssignment } from '~/utils/permissions'
 import { numericIdParamSchema, recordIdSchema } from '~/utils/schemas/common'
-import {
-  createKeysetSchema,
-  isoDateSchema,
-  keysetKitSchema,
-} from '~/utils/schemas/keyset'
+import { createKeysetSchema, isoDateSchema, keysetKitSchema } from '~/utils/schemas/keyset'
 
 type KeysetRow = { id: number; profile_keyset_id: string }
 
@@ -48,9 +36,7 @@ const approveBodySchema = (matched: boolean) =>
       (value) => value || {},
       (matched ? fullKeysetSchema.partial() : fullKeysetSchema).loose(),
     ),
-    kits: z
-      .array(approveKitSchema, { error: 'Invalid kits' })
-      .max(50, 'Invalid kits'),
+    kits: z.array(approveKitSchema, { error: 'Invalid kits' }).max(50, 'Invalid kits'),
   })
 
 const fail = (error: { message: string } | null) => {
@@ -73,11 +59,7 @@ const fail = (error: { message: string } | null) => {
  * the image sync copies them to Cloudflare Images.
  */
 export default defineEventHandler(async (event) => {
-  const { id } = await validatedParams(
-    event,
-    numericIdParamSchema,
-    candidateParamsError,
-  )
+  const { id } = await validatedParams(event, numericIdParamSchema, candidateParamsError)
   const { client, user, profile } = await getActorProfile(event)
 
   if (!canManageAnyAssignment(profile)) {
@@ -100,16 +82,10 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const body = await validatedBody(
-    event,
-    approveBodySchema(!!candidate.match_key),
-  )
+  const body = await validatedBody(event, approveBodySchema(!!candidate.match_key))
 
   const kits = body.kits.map((kit) =>
-    pickTableFields('keyset_kits', kit, [
-      'profile_keyset_id',
-      ...MODERATION_FIELDS,
-    ]),
+    pickTableFields('keyset_kits', kit, ['profile_keyset_id', ...MODERATION_FIELDS]),
   )
 
   // In one keyset a `kit_id` and name pair belongs to one kit
@@ -125,9 +101,7 @@ export default defineEventHandler(async (event) => {
 
   fail(listedError)
 
-  const updated = new Set(
-    kits.map((kit: Record<string, unknown>) => kit.id).filter(Boolean),
-  )
+  const updated = new Set(kits.map((kit: Record<string, unknown>) => kit.id).filter(Boolean))
   const seen = new Set<string>()
   const finalKits = [
     ...(listedKits || []).filter((kit) => !updated.has(kit.id)),
@@ -187,11 +161,13 @@ export default defineEventHandler(async (event) => {
       })
     }
 
-    const changes = pickTableFields(
-      'keysets',
-      body.keyset,
-      ['id', 'profile_keyset_id', 'profile_id', 'slug', ...MODERATION_FIELDS],
-    )
+    const changes = pickTableFields('keysets', body.keyset, [
+      'id',
+      'profile_keyset_id',
+      'profile_id',
+      'slug',
+      ...MODERATION_FIELDS,
+    ])
 
     // The slug is the page key: it follows a new name, never the old one.
     if (changes.name) {
@@ -314,9 +290,7 @@ export default defineEventHandler(async (event) => {
       const { submitted_by: _submitter, ...approval } = verified
       const { data, error } = await client
         .from('keyset_kits')
-        .update(
-          unpublished.has(kitId as number) ? { ...kit, ...approval } : kit,
-        )
+        .update(unpublished.has(kitId as number) ? { ...kit, ...approval } : kit)
         .eq('id', kitId as number)
         .eq('profile_keyset_id', keyset.profile_keyset_id)
         .select('id')
@@ -347,9 +321,7 @@ export default defineEventHandler(async (event) => {
       inserted.push(...(data || []).map((kit) => kit.id))
     }
 
-    const { data: promoted, error: promoteError } = await candidatesTable(
-      client,
-    )
+    const { data: promoted, error: promoteError } = await candidatesTable(client)
       .update({
         state: 'promoted',
         promoted_kind: 'keyset',
@@ -403,11 +375,7 @@ export default defineEventHandler(async (event) => {
     }
 
     if (!undone) {
-      console.error(
-        'undo discovered keyset approve error',
-        keyset.profile_keyset_id,
-        error,
-      )
+      console.error('undo discovered keyset approve error', keyset.profile_keyset_id, error)
 
       throw createError({
         statusCode: 500,

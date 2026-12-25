@@ -24,12 +24,7 @@ export interface AppNotification {
   created_at: string
 }
 
-export type NotificationColor =
-  | 'success'
-  | 'error'
-  | 'warning'
-  | 'info'
-  | 'supporter'
+export type NotificationColor = 'success' | 'error' | 'warning' | 'info' | 'supporter'
 
 export interface NotificationView {
   title: string
@@ -45,10 +40,7 @@ export interface NotificationView {
 
 type NotificationRenderer = (notification: AppNotification) => NotificationView
 
-const SUBMISSION_PATHS: Record<
-  string,
-  { detail: (parentKey: string) => string; queue: string }
-> = {
+const SUBMISSION_PATHS: Record<string, { detail: (parentKey: string) => string; queue: string }> = {
   artisan: {
     detail: (key) => `/artisan/maker/${key}`,
     queue: '/artisan/submissions',
@@ -82,10 +74,7 @@ const isPlural = (data: Record<string, any>) => (Number(data.count) || 1) > 1
 
 // What each role lets its holder do, for the notification that grants it;
 // the icons are roleMap's in bold-duotone, named in full for the icon bundle
-const ROLE_NOTICES: Record<
-  string,
-  { article: string; description: string; icon: string }
-> = {
+const ROLE_NOTICES: Record<string, { article: string; description: string; icon: string }> = {
   admin: {
     article: 'an Administrator',
     icon: 'solar:shield-user-bold-duotone',
@@ -99,14 +88,12 @@ const ROLE_NOTICES: Record<
   maker: {
     article: 'a Maker',
     icon: 'solar:user-rounded-bold-duotone',
-    description:
-      'You can now manage the makers assigned to you, with their sculpts and colorways.',
+    description: 'You can now manage the makers assigned to you, with their sculpts and colorways.',
   },
   designer: {
     article: 'a Designer',
     icon: 'solar:pen-tool-bold-duotone',
-    description:
-      'You can now manage the keysets assigned to you, with their kits and colors.',
+    description: 'You can now manage the keysets assigned to you, with their kits and colors.',
   },
 }
 
@@ -150,8 +137,7 @@ const REGISTRY: Record<string, NotificationRenderer> = {
         description: `Your ${subject} ${verb} been approved and ${isPlural(data) ? 'are' : 'is'} now public.`,
         icon: 'solar:check-circle-bold-duotone',
         color: 'success',
-        to:
-          paths && data.parent_key ? paths.detail(data.parent_key) : undefined,
+        to: paths && data.parent_key ? paths.detail(data.parent_key) : undefined,
       }
     }
 
@@ -210,8 +196,7 @@ const REGISTRY: Record<string, NotificationRenderer> = {
         description: `Your ${subject} ${verb} been approved and ${count > 1 ? 'are' : 'is'} now live. Thanks for helping keep Keebdex accurate!`,
         icon: 'solar:check-circle-bold-duotone',
         color: 'success',
-        to:
-          paths && data.parent_key ? paths.detail(data.parent_key) : undefined,
+        to: paths && data.parent_key ? paths.detail(data.parent_key) : undefined,
       }
     }
 
@@ -284,9 +269,7 @@ const REGISTRY: Record<string, NotificationRenderer> = {
   // data: { collection_id, collection_name, colorway_name, sculpt_name,
   // asking_price, count }
   wishlist_match: ({ data }) => ({
-    title: isPlural(data)
-      ? 'Wishlist Caps for Sale or Trade'
-      : 'Wishlist Cap for Sale or Trade',
+    title: isPlural(data) ? 'Wishlist Caps for Sale or Trade' : 'Wishlist Cap for Sale or Trade',
     description: isPlural(data)
       ? `${tradeSubject(data)} on your wishlist are now listed in "${data.collection_name}".`
       : `${tradeSubject(data)} is now listed in "${data.collection_name}"${data.asking_price ? ` for ${tradePrice(data)}` : ''}.`,
@@ -295,9 +278,7 @@ const REGISTRY: Record<string, NotificationRenderer> = {
     to: tradeListingPath(data.collection_id),
   }),
   sale_match: ({ data }) => ({
-    title: isPlural(data)
-      ? 'Someone Wants Your Caps'
-      : 'Someone Wants Your Cap',
+    title: isPlural(data) ? 'Someone Wants Your Caps' : 'Someone Wants Your Cap',
     description: isPlural(data)
       ? `${tradeSubject(data)} you are selling are on the wishlist "${data.collection_name}".`
       : `${tradeSubject(data)} is on the wishlist "${data.collection_name}"${data.asking_price ? `, with an offer of ${tradePrice(data)}` : ''}.`,
@@ -325,18 +306,13 @@ const fallback: NotificationRenderer = () => ({
   color: 'info',
 })
 
-export const renderNotification = (
-  notification: AppNotification,
-): NotificationView => (REGISTRY[notification.type] || fallback)(notification)
+export const renderNotification = (notification: AppNotification): NotificationView =>
+  (REGISTRY[notification.type] || fallback)(notification)
 
-export type NotificationDateGroup =
-  'Today' | 'Yesterday' | 'Earlier this week' | 'Older'
+export type NotificationDateGroup = 'Today' | 'Yesterday' | 'Earlier this week' | 'Older'
 
 /** Date heading on `/notifications`; weeks start on Monday. */
-export const notificationDateGroup = (
-  date: string,
-  now = new Date(),
-): NotificationDateGroup => {
+export const notificationDateGroup = (date: string, now = new Date()): NotificationDateGroup => {
   const days = daysAgo(date, now)
 
   if (days <= 0) return 'Today'

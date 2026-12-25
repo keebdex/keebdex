@@ -26,20 +26,13 @@
       </div>
     </header>
 
-    <section
-      v-for="section in sections"
-      :key="section.key"
-      class="flex flex-col gap-4"
-    >
+    <section v-for="section in sections" :key="section.key" class="flex flex-col gap-4">
       <h2 class="flex items-center gap-3">
         <span
           class="w-1.5 self-stretch rounded-full"
           :class="section.buying ? 'bg-info' : 'bg-warning'"
         />
-        <span
-          class="font-bold text-highlighted"
-          :class="compact ? 'text-2xl' : 'text-4xl'"
-        >
+        <span class="font-bold text-highlighted" :class="compact ? 'text-2xl' : 'text-4xl'">
           {{ section.title }}
         </span>
         <!-- The seller's terms, beside the caps they apply to, where buyers
@@ -73,9 +66,7 @@
       />
     </section>
 
-    <footer
-      class="flex items-center justify-between gap-4 border-t border-default pt-4 text-muted"
-    >
+    <footer class="flex items-center justify-between gap-4 border-t border-default pt-4 text-muted">
       <span class="font-mono text-sm">{{ formatDate(isoToday()) }}</span>
       <AppWordmark size="sm" />
     </footer>
@@ -149,11 +140,7 @@ const contacts = computed(() => {
 const sheetColumns = computed(() => {
   const columns = (items) => (items.length ? featured.sectionColumns(items) : 0)
 
-  return Math.max(
-    1,
-    columns(buyingItems),
-    trading.value ? columns(sellingItems) : 0,
-  )
+  return Math.max(1, columns(buyingItems), trading.value ? columns(sellingItems) : 0)
 })
 
 const sheetStyle = computed(() => {
@@ -161,8 +148,6 @@ const sheetStyle = computed(() => {
 
   const width = `calc(${wishlistGridWidth(sheetColumns.value)} + 3rem)`
 
-  return editable
-    ? { width: `min(100%, ${width})`, marginInline: 'auto' }
-    : { width }
+  return editable ? { width: `min(100%, ${width})`, marginInline: 'auto' } : { width }
 })
 </script>

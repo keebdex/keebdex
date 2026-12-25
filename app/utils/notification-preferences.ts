@@ -139,10 +139,9 @@ export const NOTIFICATION_PREFERENCE_GROUPS: NotificationPreferenceGroup[] = [
   },
 ]
 
-export const NOTIFICATION_PREFERENCE_KEYS =
-  NOTIFICATION_PREFERENCE_GROUPS.flatMap((group) =>
-    group.items.map((item) => item.key),
-  )
+export const NOTIFICATION_PREFERENCE_KEYS = NOTIFICATION_PREFERENCE_GROUPS.flatMap((group) =>
+  group.items.map((item) => item.key),
+)
 
 export type NotificationPreferences = Record<string, boolean>
 

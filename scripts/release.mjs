@@ -35,8 +35,7 @@ if (existsSync(releasePath)) {
   fail(`content/changelog/v${version}.md already exists.`)
 }
 
-if (!existsSync(draftPath))
-  fail('content/changelog/unreleased.md does not exist.')
+if (!existsSync(draftPath)) fail('content/changelog/unreleased.md does not exist.')
 
 const draft = readFileSync(draftPath, 'utf8')
 const [, draftFrontmatter = '', body = draft] =
@@ -84,10 +83,7 @@ writeFileSync(releasePath, `${frontmatter.join('\n')}\n\n${notes}\n`)
 rmSync(draftPath)
 
 const pkg = readFileSync(packagePath, 'utf8')
-writeFileSync(
-  packagePath,
-  pkg.replace(/("version":\s*")[^"]+(")/, `$1${version}$2`),
-)
+writeFileSync(packagePath, pkg.replace(/("version":\s*")[^"]+(")/, `$1${version}$2`))
 
 console.log(`Wrote content/changelog/v${version}.md (v${version} - ${name}).`)
 console.log('Removed content/changelog/unreleased.md and bumped package.json.')

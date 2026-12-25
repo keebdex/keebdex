@@ -34,13 +34,7 @@ import type { Announcement, AnnouncementColor } from '~/utils/announcements'
 defineProps<{
   announcement: Pick<
     Announcement,
-    | 'title'
-    | 'description'
-    | 'icon'
-    | 'color'
-    | 'cta_label'
-    | 'cta_url'
-    | 'starts_at'
+    'title' | 'description' | 'icon' | 'color' | 'cta_label' | 'cta_url' | 'starts_at'
   >
   unread?: boolean
 }>()

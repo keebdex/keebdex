@@ -1,11 +1,6 @@
 <template>
   <div class="space-y-6">
-    <UStepper
-      v-model="wizard.active.value"
-      :items="items"
-      disabled
-      class="w-full"
-    >
+    <UStepper v-model="wizard.active.value" :items="items" disabled class="w-full">
       <template #profile>
         <div class="space-y-4">
           <UAlert
@@ -24,10 +19,7 @@
             reviewed="keyset"
             hint="Pick the manufacturer profile this keyset belongs to, or propose one Keebdex doesn't list yet."
           >
-            <KeysetModalProfileForm
-              v-model="wizard.owner.draft.value"
-              mode="embedded"
-            />
+            <KeysetModalProfileForm v-model="wizard.owner.draft.value" mode="embedded" />
           </SharedSubmissionEntityStep>
         </div>
       </template>
@@ -45,15 +37,11 @@
 
           <template v-if="wizard.matched">
             <p class="text-sm text-muted">
-              <ULink
-                :to="`/keyset/${candidate.match_key}`"
-                class="text-primary"
-              >
+              <ULink :to="`/keyset/${candidate.match_key}`" class="text-primary">
                 {{ candidate.match_key }}
               </ULink>
-              is already on Keebdex. The form starts from what it has, with the
-              thread's values in its empty fields; any change you make
-              overwrites Keebdex.
+              is already on Keebdex. The form starts from what it has, with the thread's values in
+              its empty fields; any change you make overwrites Keebdex.
             </p>
 
             <UTable
@@ -70,17 +58,11 @@
               </template>
 
               <template #current-cell="{ row }">
-                <IngestFieldValue
-                  :field="row.original.field"
-                  :value="row.original.current"
-                />
+                <IngestFieldValue :field="row.original.field" :value="row.original.current" />
               </template>
 
               <template #forum-cell="{ row }">
-                <IngestFieldValue
-                  :field="row.original.field"
-                  :value="row.original.forum"
-                />
+                <IngestFieldValue :field="row.original.field" :value="row.original.forum" />
               </template>
             </UTable>
           </template>
@@ -113,12 +95,9 @@
       <template #kits>
         <div class="space-y-4">
           <p class="text-sm text-muted">
-            Kits read from the thread: edit them, pick each kit's image from the
-            thread's images, remove the ones it does not sell, or add any the
-            extractor missed.
-            <template v-if="wizard.matched">
-              Keebdex's other kits stay as they are.
-            </template>
+            Kits read from the thread: edit them, pick each kit's image from the thread's images,
+            remove the ones it does not sell, or add any the extractor missed.
+            <template v-if="wizard.matched"> Keebdex's other kits stay as they are. </template>
           </p>
 
           <SharedSubmissionItemList
@@ -140,9 +119,7 @@
                   :model-value="wizard.kitTarget(index)"
                   :items="wizard.listedKitItems.value"
                   class="w-full"
-                  @update:model-value="
-                    (id: number) => wizard.setKitTarget(index, id)
-                  "
+                  @update:model-value="(id: number) => wizard.setKitTarget(index, id)"
                 />
               </UFormField>
 
@@ -164,10 +141,7 @@
                 description="Keebdex lists this kit: approving updates it with these values."
               />
 
-              <KeysetModalKeysetKitForm
-                v-model="wizard.kits.value[index]"
-                mode="embedded"
-              >
+              <KeysetModalKeysetKitForm v-model="wizard.kits.value[index]" mode="embedded">
                 <template #image="{ model }">
                   <UFormField
                     label="Image"
@@ -243,10 +217,7 @@ import type { CandidatePayload, IngestCandidate } from '~/utils/ingest'
 const props = defineProps<{ candidate: IngestCandidate; loading?: boolean }>()
 
 const emit = defineEmits<{
-  approve: [
-    payload: CandidatePayload,
-    ensureProfile: () => Promise<string | null>,
-  ]
+  approve: [payload: CandidatePayload, ensureProfile: () => Promise<string | null>]
   cancel: []
 }>()
 
@@ -255,15 +226,11 @@ const userStore = useUserStore()
 
 // The badge on a kit's picked image: its own name, else its category's.
 const kitLabel = (kit: Record<string, any>) =>
-  kit.name ||
-  kitCategories.value.find((category) => category.slug === kit.kit_id)?.name ||
-  'Kit'
+  kit.name || kitCategories.value.find((category) => category.slug === kit.kit_id)?.name || 'Kit'
 
 const wizard = useIngestApproveWizard(props.candidate)
 
-const lowConfidence = computed(() =>
-  lowConfidenceFields(props.candidate).map(suggestionFieldLabel),
-)
+const lowConfidence = computed(() => lowConfidenceFields(props.candidate).map(suggestionFieldLabel))
 
 // The fields where the thread says something else than Keebdex.
 const differenceColumns = [
@@ -288,8 +255,7 @@ const items = computed(() =>
     ...STEP_ITEMS[slot]!,
     description:
       slot === 'profile'
-        ? wizard.owner.optionLabel.value ||
-          wizard.manufacturers.value[wizard.profileId.value]
+        ? wizard.owner.optionLabel.value || wizard.manufacturers.value[wizard.profileId.value]
         : slot === 'keyset'
           ? wizard.matched
             ? props.candidate.match_key!

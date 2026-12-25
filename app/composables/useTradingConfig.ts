@@ -1,6 +1,4 @@
-const createDefaultTradingConfig = (
-  social: Record<string, string | undefined> = {},
-) => ({
+const createDefaultTradingConfig = (social: Record<string, string | undefined> = {}) => ({
   selling: {
     collection: undefined,
     title: '',
@@ -29,9 +27,7 @@ const createDefaultTradingConfig = (
 export const useTradingConfig = () => {
   const userStore = useUserStore()
 
-  return useState('trading-config', () =>
-    createDefaultTradingConfig(userStore.social),
-  )
+  return useState('trading-config', () => createDefaultTradingConfig(userStore.social))
 }
 
 export { createDefaultTradingConfig }
@@ -41,8 +37,7 @@ export { createDefaultTradingConfig }
  * wide screens; below `lg` `USidebar` starts its slideover closed and restores
  * this value when the window widens, so it stays `true` there.
  */
-export const useWishlistSidebar = () =>
-  useState('wishlist-sidebar-open', () => true)
+export const useWishlistSidebar = () => useState('wishlist-sidebar-open', () => true)
 
 /**
  * Columns the image uses instead of the configured ones, when featured caps
@@ -79,8 +74,7 @@ export const useWishlistPicker = () => {
 
   const collectionItems = (type: string) =>
     collections.value.filter(
-      (c: any) =>
-        c.category === 'artisan' && WISHLIST_INTENTS[type]?.includes(c.intent),
+      (c: any) => c.category === 'artisan' && WISHLIST_INTENTS[type]?.includes(c.intent),
     )
 
   const setType = (type: string) => {
@@ -120,10 +114,7 @@ export const useWishlistFeatured = () => {
 
   // Columns before featured caps balance them (see wishlistSectionColumns)
   const plainColumns = (items: any[]) =>
-    wishlistColumns(
-      wishlistCellCount(displayItems(items), size()),
-      config.value.columns,
-    )
+    wishlistColumns(wishlistCellCount(displayItems(items), size()), config.value.columns)
 
   const sectionColumns = (items: any[]) =>
     wishlistSectionColumns(
@@ -134,12 +125,7 @@ export const useWishlistFeatured = () => {
     )
 
   const placement = (items: any[], columns: number) =>
-    wishlistFeaturedPlacement(
-      displayItems(items),
-      columns,
-      size(),
-      config.value.featured_layout,
-    )
+    wishlistFeaturedPlacement(displayItems(items), columns, size(), config.value.featured_layout)
 
   return { canFeature, displayItems, plainColumns, sectionColumns, placement }
 }

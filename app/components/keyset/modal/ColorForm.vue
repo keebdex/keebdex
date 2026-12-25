@@ -1,10 +1,5 @@
 <template>
-  <UForm
-    :schema="keysetColorSchema"
-    :state="color"
-    class="space-y-4"
-    @submit="onSubmit"
-  >
+  <UForm :schema="keysetColorSchema" :state="color" class="space-y-4" @submit="onSubmit">
     <UFormField label="Matching System" name="system" required>
       <USelect v-model="color.system" :items="colorSystems" class="w-full" />
     </UFormField>
@@ -26,10 +21,7 @@
           class="w-full"
         >
           <template #item="{ item }">
-            <UUser
-              :name="`${item.system} ${item.code}`"
-              :description="item.name"
-            >
+            <UUser :name="`${item.system} ${item.code}`" :description="item.name">
               <template #avatar>
                 <UAvatar :style="{ backgroundColor: item.hex }" />
               </template>
@@ -47,8 +39,7 @@
       </UFieldGroup>
 
       <template v-if="hasDuplicateInSystem" #error>
-        This code already exists in {{ color.system }}. Saving will ignore
-        duplicates.
+        This code already exists in {{ color.system }}. Saving will ignore duplicates.
       </template>
       <template v-else-if="isSystemFetchSupported" #help>
         Look up a code to auto-fill the hex value and name.
@@ -61,11 +52,7 @@
       placeholder="e.g. Leather Red"
       help="Use the color name, not the matching code."
     >
-      <UInput
-        v-model.trim="color.name"
-        icon="solar:text-format-line-duotone"
-        class="w-full"
-      />
+      <UInput v-model.trim="color.name" icon="solar:text-format-line-duotone" class="w-full" />
     </UFormField>
 
     <UFormField
@@ -78,26 +65,12 @@
           : 'Enter a valid hex color starting with # — use 3 or 6 hex digits (0-9, A-F)'
       "
     >
-      <UInput
-        v-model.trim="color.hex"
-        icon="solar:palette-line-duotone"
-        class="w-full"
-      />
+      <UInput v-model.trim="color.hex" icon="solar:palette-line-duotone" class="w-full" />
     </UFormField>
 
-    <UCard
-      v-if="color.hex"
-      class="h-32"
-      :style="{ backgroundColor: color.hex }"
-    />
+    <UCard v-if="color.hex" class="h-32" :style="{ backgroundColor: color.hex }" />
 
-    <UButton
-      v-if="mode === 'standalone'"
-      block
-      color="primary"
-      type="submit"
-      loading-auto
-    >
+    <UButton v-if="mode === 'standalone'" block color="primary" type="submit" loading-auto>
       Save
     </UButton>
   </UForm>
@@ -187,17 +160,14 @@ const LOOKUPS = {
   },
   PANTONE: {
     normalize: (value) => parsePantoneCode(value)?.code || null,
-    invalid:
-      'Please enter a Pantone code with its library suffix, e.g. 185 C or 19-4052 TCX.',
+    invalid: 'Please enter a Pantone code with its library suffix, e.g. 185 C or 19-4052 TCX.',
     title: 'Invalid Pantone Code',
   },
 }
 
 const lookup = computed(() => LOOKUPS[color.value.system?.toUpperCase()])
 const isSystemFetchSupported = computed(() => !!lookup.value)
-const isPantone = computed(
-  () => color.value.system?.toUpperCase() === 'PANTONE',
-)
+const isPantone = computed(() => color.value.system?.toUpperCase() === 'PANTONE')
 
 /**
  * The hex of a flat swatch image: its most common pixel, so a lossy edge or
@@ -285,9 +255,7 @@ const fetchColorFromSystem = async ({ silent = false } = {}) => {
       lastAutoFetchedCode.value = result.code
 
       if (!silent) {
-        toast.add(
-          noticeToast('color_fetched', `${result.system} ${result.code}`),
-        )
+        toast.add(noticeToast('color_fetched', `${result.system} ${result.code}`))
       }
     })
     .catch((error) => {

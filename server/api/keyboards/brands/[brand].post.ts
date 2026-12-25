@@ -10,11 +10,6 @@ export default defineEventHandler(async (event) => {
   const body = await validatedBody(event, brandBodySchema)
 
   return omitSensitive(
-    await saveOwnerSubmission(
-      event,
-      'keyboard',
-      slug,
-      pickTableFields('keyboard_brands', body),
-    ),
+    await saveOwnerSubmission(event, 'keyboard', slug, pickTableFields('keyboard_brands', body)),
   )
 })

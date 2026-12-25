@@ -3,11 +3,7 @@ import { getActorProfile } from '../../utils/admin'
 import { getAssignmentScope } from '../../utils/child-submissions'
 import { suggestionsTable } from '../../utils/edit-suggestions'
 import { candidatesTable } from '../../utils/ingest'
-import {
-  KEYBOARD_QUEUE,
-  KEYSET_QUEUE,
-  countGroupedPending,
-} from '../../utils/submission-queue'
+import { KEYBOARD_QUEUE, KEYSET_QUEUE, countGroupedPending } from '../../utils/submission-queue'
 import { canManageAnyAssignment } from '~/utils/permissions'
 import { KEEB_MODULES } from '~/utils/keeb-modules'
 import type { KeebModule } from '~/utils/keeb-modules'
@@ -91,14 +87,8 @@ export default defineEventHandler(async (event) => {
 
   const [artisan, keyset, keyboard, discovered, ...edits] = await Promise.all([
     orZero('colorways', countColorways()),
-    orZero(
-      'kits',
-      countGroupedPending(client, KEYSET_QUEUE, { userId: user.sub, scope }),
-    ),
-    orZero(
-      'variants',
-      countGroupedPending(client, KEYBOARD_QUEUE, { userId: user.sub, scope }),
-    ),
+    orZero('kits', countGroupedPending(client, KEYSET_QUEUE, { userId: user.sub, scope })),
+    orZero('variants', countGroupedPending(client, KEYBOARD_QUEUE, { userId: user.sub, scope })),
     countDiscovered(),
     ...KEEB_MODULES.map((domain) => orZero(`${domain} edits`, countEdits(domain))),
   ])
@@ -114,8 +104,5 @@ export default defineEventHandler(async (event) => {
         discovered: domain === 'keyset' ? discovered : 0,
       },
     ]),
-  ) as Record<
-    KeebModule,
-    { submissions: number; edits: number; discovered: number }
-  >
+  ) as Record<KeebModule, { submissions: number; edits: number; discovered: number }>
 })

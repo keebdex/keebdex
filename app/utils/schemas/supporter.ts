@@ -27,9 +27,9 @@ export const supporterPaymentBodySchema = z.object({
 export type SupporterPaymentBody = z.infer<typeof supporterPaymentBodySchema>
 
 /** Corrects a payment an admin added by hand, its account included. */
-export const supporterPaymentUpdateBodySchema = supporterPaymentBodySchema.extend(
-  { user_id: z.uuid() },
-)
+export const supporterPaymentUpdateBodySchema = supporterPaymentBodySchema.extend({
+  user_id: z.uuid(),
+})
 
 /** Links an unmatched payment to an account. */
 export const supporterLinkBodySchema = z.object({

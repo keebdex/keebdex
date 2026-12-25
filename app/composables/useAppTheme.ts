@@ -17,13 +17,9 @@ export function useAppTheme() {
   })
 
   // The user's choice, kept even while its Supporter perk is locked
-  const chosenId = useState<string>(
-    'app-theme-id',
-    () => findPreset(cookie.value).id,
-  )
+  const chosenId = useState<string>('app-theme-id', () => findPreset(cookie.value).id)
 
-  const canUseTheme = (preset: ThemePreset) =>
-    !preset.perk || userStore.canUsePerk(preset.perk)
+  const canUseTheme = (preset: ThemePreset) => !preset.perk || userStore.canUsePerk(preset.perk)
 
   // What shows: the choice, or the default once the account is loaded and its
   // perk is off. Until then the cookie is trusted, so a supporter's page does

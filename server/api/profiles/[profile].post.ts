@@ -10,11 +10,6 @@ export default defineEventHandler(async (event) => {
   const body = await validatedBody(event, keysetProfileBodySchema)
 
   return omitSensitive(
-    await saveOwnerSubmission(
-      event,
-      'keyset',
-      profileId,
-      pickTableFields('keyset_profiles', body),
-    ),
+    await saveOwnerSubmission(event, 'keyset', profileId, pickTableFields('keyset_profiles', body)),
   )
 })

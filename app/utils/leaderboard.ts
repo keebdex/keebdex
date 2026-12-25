@@ -10,9 +10,7 @@ export const LEADERBOARD_PERIODS = ['all', 'month'] as const
 
 export type LeaderboardPeriod = (typeof LEADERBOARD_PERIODS)[number]
 
-export const isLeaderboardPeriod = (
-  value: unknown,
-): value is LeaderboardPeriod =>
+export const isLeaderboardPeriod = (value: unknown): value is LeaderboardPeriod =>
   LEADERBOARD_PERIODS.includes(value as LeaderboardPeriod)
 
 export interface LeaderboardEntry {
@@ -48,7 +46,7 @@ export const leaderboardOwnRow = (
 // Gold, silver, and bronze by rank, so tied collectors share a medal
 export const leaderboardMedal = (rank: number) =>
   (
-    ({
+    {
       1: {
         text: 'text-amber-500',
         ring: 'ring-amber-400',
@@ -64,7 +62,7 @@ export const leaderboardMedal = (rank: number) =>
         ring: 'ring-orange-600 dark:ring-orange-400',
         step: 'from-orange-600/25 to-orange-600/5 border-orange-600 dark:border-orange-400',
       },
-    }) as Record<number, { text: string; ring: string; step: string }>
+    } as Record<number, { text: string; ring: string; step: string }>
   )[rank]
 
 // Count columns of the board on wide screens

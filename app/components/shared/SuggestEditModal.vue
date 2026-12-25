@@ -87,11 +87,7 @@
           @click="reviewing = false"
         />
         <span v-else class="text-sm text-muted">
-          {{
-            changeCount
-              ? `${countLabel(changeCount, 'change')}`
-              : 'No changes yet'
-          }}
+          {{ changeCount ? `${countLabel(changeCount, 'change')}` : 'No changes yet' }}
         </span>
 
         <div class="flex flex-wrap gap-2">
@@ -158,9 +154,7 @@ const description = computed(() => {
     return 'A moderator reviews your changes before they go live.'
   }
 
-  const subject = name.value
-    ? `"${name.value}"`
-    : `this ${entity.value.label.toLowerCase()}`
+  const subject = name.value ? `"${name.value}"` : `this ${entity.value.label.toLowerCase()}`
 
   return `${countLabel(changeCount.value, 'change')} to ${subject}. A moderator reviews them before they go live.`
 })
@@ -185,12 +179,9 @@ const load = async () => {
   loading.value = true
 
   try {
-    const existing = await $fetch<Record<string, any> | null>(
-      '/api/suggestions/pending',
-      {
-        query: { entity_type: props.entityType, entity_id: props.record.id },
-      },
-    )
+    const existing = await $fetch<Record<string, any> | null>('/api/suggestions/pending', {
+      query: { entity_type: props.entityType, entity_id: props.record.id },
+    })
 
     pending.value = existing || null
     reason.value = existing?.reason || ''
@@ -223,9 +214,7 @@ const submit = async () => {
         body,
       })
 
-      toast.add(
-        successToast('update', { entity: 'Suggestion', name: name.value }),
-      )
+      toast.add(successToast('update', { entity: 'Suggestion', name: name.value }))
     } else {
       await $fetch('/api/suggestions', {
         method: 'post',
@@ -255,9 +244,7 @@ const withdraw = async () => {
   try {
     await $fetch(`/api/suggestions/${pending.value.id}`, { method: 'delete' })
 
-    toast.add(
-      successToast('delete', { entity: 'Suggestion', name: name.value }),
-    )
+    toast.add(successToast('delete', { entity: 'Suggestion', name: name.value }))
     open.value = false
   } catch (error) {
     toast.add(errorToast(error, { showOriginalMessage: true }))

@@ -40,10 +40,7 @@
       />
 
       <SharedSnapshot ref="snapshot">
-        <ArtisanWishlistSheet
-          :buying-items="buyingItems"
-          :selling-items="sellingItems"
-        />
+        <ArtisanWishlistSheet :buying-items="buyingItems" :selling-items="sellingItems" />
       </SharedSnapshot>
 
       <ArtisanWishlistShareModal
@@ -101,8 +98,7 @@ const signedOutFeatures = [
   {
     icon: 'solar:move-bold-duotone',
     title: 'Drag, Drop, Done',
-    description:
-      'Line up your caps, flag your grails, and mark the ones you already found.',
+    description: 'Line up your caps, flag your grails, and mark the ones you already found.',
   },
   {
     icon: 'solar:gallery-wide-bold-duotone',
@@ -135,8 +131,7 @@ const { data: collections, refresh } = await useAsyncData(
   {
     watch: [user],
     // Sorting first keeps each collection's items in order once grouped
-    transform: (data) =>
-      groupBy(sortBy(data, ['order', 'id']), (item) => item.collection_id),
+    transform: (data) => groupBy(sortBy(data, ['order', 'id']), (item) => item.collection_id),
   },
 )
 
@@ -146,12 +141,8 @@ const sellingItems = ref([])
 // Copies: dragging reorders these in place, while `collections` keeps every
 // item of a collection, removed ones included, in its saved order
 watchEffect(() => {
-  buyingItems.value = [
-    ...(collections.value[tradingCfg.value.buying.collection] || []),
-  ]
-  sellingItems.value = [
-    ...(collections.value[tradingCfg.value.selling.collection] || []),
-  ]
+  buyingItems.value = [...(collections.value[tradingCfg.value.buying.collection] || [])]
+  sellingItems.value = [...(collections.value[tradingCfg.value.selling.collection] || [])]
 })
 
 const hasCollection = computed(() => !!tradingCfg.value.buying.collection)
@@ -175,9 +166,7 @@ const changePriority = (itemId) => {
 
 // Shown large for this image only, up to WISHLIST_FEATURED_MAX per section
 const toggleFeatured = (item) => {
-  const section = [buyingItems.value, sellingItems.value].find((items) =>
-    items.includes(item),
-  )
+  const section = [buyingItems.value, sellingItems.value].find((items) => items.includes(item))
   const count = section?.filter((i) => i.featured).length || 0
 
   if (!featured.canFeature.value) return

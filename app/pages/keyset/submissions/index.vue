@@ -52,9 +52,7 @@
               variant="ghost"
               size="sm"
               :icon="
-                row.getIsExpanded()
-                  ? 'solar:alt-arrow-down-linear'
-                  : 'solar:alt-arrow-right-linear'
+                row.getIsExpanded() ? 'solar:alt-arrow-down-linear' : 'solar:alt-arrow-right-linear'
               "
               :aria-label="row.getIsExpanded() ? 'Collapse' : 'Expand'"
               @click="row.toggleExpanded()"
@@ -95,9 +93,7 @@
             <UBadge
               :label="row.original.keyset?.review_status || 'Published'"
               variant="subtle"
-              :color="
-                statusColorMap[row.original.keyset?.review_status] || 'neutral'
-              "
+              :color="statusColorMap[row.original.keyset?.review_status] || 'neutral'"
             />
           </template>
 
@@ -107,9 +103,7 @@
 
           <template #action-cell="{ row }">
             <SharedSubmissionBulkActions
-              :moderatable="
-                isModerator && pendingLeaves(row.original).length > 0
-              "
+              :moderatable="isModerator && pendingLeaves(row.original).length > 0"
               :deletable="rejectedLeaves(row.original).length > 0"
               :running="bulkActionFor(row.original)"
               :disabled="busy"
@@ -142,9 +136,7 @@
               </template>
 
               <template #dimensions-cell="{ row: kitRow }">
-                <SharedImageDimensions
-                  :src="kitRow.original.img || kitRow.original.keyset?.img"
-                />
+                <SharedImageDimensions :src="kitRow.original.img || kitRow.original.keyset?.img" />
               </template>
 
               <template #kit-cell="{ row: kitRow }">
@@ -298,8 +290,7 @@ const kitColumns = computed(() => [
 
 const kitName = (kit) => kit.name || kit.category?.name || kit.kit_id
 
-const kitLabel = (kit) =>
-  [kit.keyset?.name, kitName(kit)].filter(Boolean).join(' - ')
+const kitLabel = (kit) => [kit.keyset?.name, kitName(kit)].filter(Boolean).join(' - ')
 
 // e.g. "GMK Olivia"; falls back to the composite id when the keyset is missing.
 const groupLabel = (group) =>

@@ -13,9 +13,7 @@
       ]"
     >
       kd
-      <div
-        :class="['w-full rounded-full', sizeMap[props.size].bar, barClass]"
-      />
+      <div :class="['w-full rounded-full', sizeMap[props.size].bar, barClass]" />
     </span>
   </div>
 </template>

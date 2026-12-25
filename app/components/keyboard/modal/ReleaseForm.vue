@@ -23,8 +23,8 @@
     <!-- Specs are set once and inherited: what the release leaves empty,
          each variant sets for itself -->
     <p class="text-sm text-muted">
-      Fill in only what every variant shares. For commissions or special drops
-      where colorways differ, leave the rest empty and set it on each variant.
+      Fill in only what every variant shares. For commissions or special drops where colorways
+      differ, leave the rest empty and set it on each variant.
     </p>
 
     <UFormField label="Base Price" name="msrp_price">
@@ -99,13 +99,7 @@
       <UTextarea v-model.trim="release.description" :rows="5" class="w-full" />
     </UFormField>
 
-    <UButton
-      v-if="mode === 'standalone'"
-      block
-      color="primary"
-      type="submit"
-      loading-auto
-    >
+    <UButton v-if="mode === 'standalone'" block color="primary" type="submit" loading-auto>
       Save
     </UButton>
   </UForm>

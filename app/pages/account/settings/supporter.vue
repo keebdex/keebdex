@@ -105,9 +105,7 @@
 <script setup lang="ts">
 useSeoMeta({ title: 'Supporter Settings' })
 
-const { user, supporter, supporterUntil, isSupporterActive } = storeToRefs(
-  useUserStore(),
-)
+const { user, supporter, supporterUntil, isSupporterActive } = storeToRefs(useUserStore())
 
 const { rate } = useSupporterRate()
 

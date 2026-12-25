@@ -23,12 +23,9 @@ const appearanceSchema = z
 export default defineEventHandler(async (event) => {
   const user = await serverSupabaseUser(event)
   const id = event.context.params?.id
-  if (!user)
-    throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
-  if (!id)
-    throw createError({ statusCode: 400, statusMessage: 'Missing user id' })
-  if (user.sub !== id)
-    throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
+  if (!user) throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
+  if (!id) throw createError({ statusCode: 400, statusMessage: 'Missing user id' })
+  if (user.sub !== id) throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
 
   const patch = await validatedBody(event, appearanceSchema)
 
@@ -39,17 +36,14 @@ export default defineEventHandler(async (event) => {
     .eq('id', id)
     .maybeSingle()
 
-  if (readError)
-    throw createError({ statusCode: 500, statusMessage: readError.message })
+  if (readError) throw createError({ statusCode: 500, statusMessage: readError.message })
   if (!existing) {
     throw createError({ statusCode: 404, statusMessage: 'User not found' })
   }
 
   const saved = existing.appearance
   const mergedAppearance = {
-    ...(saved && typeof saved === 'object' && !Array.isArray(saved)
-      ? saved
-      : {}),
+    ...(saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {}),
     ...patch,
   }
 
@@ -60,8 +54,7 @@ export default defineEventHandler(async (event) => {
     .select('id')
     .maybeSingle()
 
-  if (updateError)
-    throw createError({ statusCode: 500, statusMessage: updateError.message })
+  if (updateError) throw createError({ statusCode: 500, statusMessage: updateError.message })
   if (!updated) {
     throw createError({
       statusCode: 403,

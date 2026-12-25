@@ -70,9 +70,7 @@ export const shareBlob = async (blob: Blob, filename: string) => {
  */
 export const copyBlob = async (blob: Blob | Promise<Blob>, toast: any) => {
   try {
-    await navigator.clipboard.write([
-      new ClipboardItem({ 'image/png': Promise.resolve(blob) }),
-    ])
+    await navigator.clipboard.write([new ClipboardItem({ 'image/png': Promise.resolve(blob) })])
 
     toast.add(noticeToast('image_copied'))
   } catch (error) {

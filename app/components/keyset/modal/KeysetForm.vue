@@ -33,17 +33,9 @@
       />
     </UFormField>
 
-    <div
-      class="grid gap-2"
-      :class="suggest || !isStandalone ? 'grid-cols-1' : 'grid-cols-2'"
-    >
+    <div class="grid gap-2" :class="suggest || !isStandalone ? 'grid-cols-1' : 'grid-cols-2'">
       <!-- The submission wizard picks the profile in its first step -->
-      <UFormField
-        v-if="!suggest && isStandalone"
-        label="Profile"
-        name="profile"
-        required
-      >
+      <UFormField v-if="!suggest && isStandalone" label="Profile" name="profile" required>
         <USelect
           v-model="keyset.profile_id"
           :items="groupedProfileItems(groupedProfiles)"
@@ -73,21 +65,13 @@
     </UFormField>
 
     <UFormField label="URL" name="url">
-      <UInput
-        v-model.trim="keyset.url"
-        icon="solar:earth-line-duotone"
-        class="w-full"
-      />
+      <UInput v-model.trim="keyset.url" icon="solar:earth-line-duotone" class="w-full" />
     </UFormField>
 
     <!-- Discovered keysets replace it with a picker of the thread's images -->
     <slot name="image" :model="keyset">
       <UFormField label="Image" name="img">
-        <UInput
-          v-model.trim="keyset.img"
-          icon="solar:gallery-line-duotone"
-          class="w-full"
-        />
+        <UInput v-model.trim="keyset.img" icon="solar:gallery-line-duotone" class="w-full" />
 
         <SharedImageUpload
           v-model="uploadedFile"
@@ -100,23 +84,12 @@
       </UFormField>
     </slot>
 
-    <div
-      class="grid gap-2"
-      :class="suggest || hideReviewStatus ? 'grid-cols-1' : 'grid-cols-2'"
-    >
+    <div class="grid gap-2" :class="suggest || hideReviewStatus ? 'grid-cols-1' : 'grid-cols-2'">
       <UFormField label="Status" name="status">
-        <USelect
-          v-model="keyset.status"
-          :items="KEYSET_STATUSES"
-          class="w-full"
-        />
+        <USelect v-model="keyset.status" :items="KEYSET_STATUSES" class="w-full" />
       </UFormField>
 
-      <UFormField
-        v-if="!suggest && !hideReviewStatus"
-        label="Review Status"
-        name="review_status"
-      >
+      <UFormField v-if="!suggest && !hideReviewStatus" label="Review Status" name="review_status">
         <USelect
           v-model="keyset.review_status"
           default-value="Pending"
@@ -129,11 +102,7 @@
 
     <UFormField label="IC Date" name="ic_date">
       <UPopover>
-        <UButton
-          icon="solar:calendar-line-duotone"
-          variant="outline"
-          class="w-full"
-        >
+        <UButton icon="solar:calendar-line-duotone" variant="outline" class="w-full">
           {{ keyset.ic_date ? formatDate(keyset.ic_date) : 'Select a date' }}
         </UButton>
 
@@ -145,11 +114,7 @@
 
     <UFormField v-if="showGbDate" label="GB Time" name="gb_date">
       <UPopover>
-        <UButton
-          icon="solar:calendar-range-line-duotone"
-          variant="outline"
-          class="w-full"
-        >
+        <UButton icon="solar:calendar-range-line-duotone" variant="outline" class="w-full">
           <template v-if="range.start">
             <template v-if="range.end">
               {{ formatDateRange(range.start, range.end) }}
@@ -169,11 +134,7 @@
     </UFormField>
 
     <UFormField label="Order Graph" name="order_graph">
-      <UInput
-        v-model.trim="keyset.order_graph"
-        icon="solar:chart-line-duotone"
-        class="w-full"
-      />
+      <UInput v-model.trim="keyset.order_graph" icon="solar:chart-line-duotone" class="w-full" />
     </UFormField>
 
     <UFormField label="Order History" name="order_history">
@@ -210,12 +171,7 @@ import { parseDate } from '@internationalized/date'
 import { Constants } from '~/types/database.types'
 import { createKeysetSchema } from '~/utils/schemas/keyset'
 
-const emit = defineEmits([
-  'onSuccess',
-  'update:modelValue',
-  'update:dateRange',
-  'update:uploading',
-])
+const emit = defineEmits(['onSuccess', 'update:modelValue', 'update:dateRange', 'update:uploading'])
 
 const props = defineProps({
   metadata: {
@@ -258,9 +214,7 @@ const isStandalone = computed(() => props.mode === 'standalone')
 // reviewing an existing submission need to see and adjust them too.
 const showAdminFields = computed(() => isStandalone.value)
 
-const formWrapper = computed(() =>
-  isStandalone.value ? resolveComponent('UForm') : 'div',
-)
+const formWrapper = computed(() => (isStandalone.value ? resolveComponent('UForm') : 'div'))
 const schema = computed(() => createKeysetSchema(manufacturers))
 const formWrapperProps = computed(() =>
   isStandalone.value
@@ -270,13 +224,10 @@ const formWrapperProps = computed(() =>
 
 const designerTerm = ref('')
 
-const { data: designerData, status: designersStatus } = useGuardedSearch(
-  '/api/keysets/designers',
-  {
-    key: 'keyset-designer-search',
-    term: designerTerm,
-  },
-)
+const { data: designerData, status: designersStatus } = useGuardedSearch('/api/keysets/designers', {
+  key: 'keyset-designer-search',
+  term: designerTerm,
+})
 
 const designerOptions = computed(() => designerData.value?.designers || [])
 
@@ -419,18 +370,13 @@ const onSubmit = async () => {
     keyset.value.end_date = toISODate(range.value.end)
   }
 
-  $fetch(
-    `/api/keysets/${route.params.profile}/${route.params.keyset || slug}`,
-    {
-      method: 'post',
-      body: keyset.value,
-    },
-  )
+  $fetch(`/api/keysets/${route.params.profile}/${route.params.keyset || slug}`, {
+    method: 'post',
+    body: keyset.value,
+  })
     .then(() => {
       if (isEdit.value) {
-        toast.add(
-          successToast('update', { entity: 'Keyset', name: keyset.value.name }),
-        )
+        toast.add(successToast('update', { entity: 'Keyset', name: keyset.value.name }))
 
         if (route.params.keyset !== slug) {
           navigateTo(path)

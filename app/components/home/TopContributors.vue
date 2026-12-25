@@ -25,11 +25,7 @@
           body: 'flex h-full items-end justify-center px-4 pt-8 pb-0 sm:px-8 sm:pt-8 sm:pb-0',
         }"
       >
-        <LeaderboardPodium
-          :entries="podium"
-          :me-id="me?.user_id"
-          class="w-full max-w-xl"
-        />
+        <LeaderboardPodium :entries="podium" :me-id="me?.user_id" class="w-full max-w-xl" />
       </UCard>
 
       <div v-if="aside" class="flex flex-col">
@@ -50,18 +46,12 @@
             You're hidden from the leaderboard. You'd be
           </template>
           <template v-else>You're</template>
-          <span class="font-semibold text-highlighted"
-            >#{{ ownRank.rank }}</span
-          >
+          <span class="font-semibold text-highlighted">#{{ ownRank.rank }}</span>
           this month with
           <span class="font-semibold text-highlighted">
             {{ countLabel(ownRank.points, 'point') }}</span
           >.
-          <ULink
-            v-if="leaderboardHidden"
-            to="/account/settings"
-            class="underline"
-          >
+          <ULink v-if="leaderboardHidden" to="/account/settings" class="underline">
             Change it
           </ULink>
         </p>

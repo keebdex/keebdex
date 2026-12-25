@@ -42,19 +42,14 @@ const model = defineModel<AdminUserOption | undefined>()
 const term = ref(props.initialTerm || '')
 const debouncedTerm = refDebounced(term, 300)
 
-const { data, status } = useFetch<{ data: AdminUserOption[] }>(
-  '/api/admin/users',
-  {
-    key: `user-select-${useId()}`,
-    query: { term: debouncedTerm, size: 20 },
-  },
-)
+const { data, status } = useFetch<{ data: AdminUserOption[] }>('/api/admin/users', {
+  key: `user-select-${useId()}`,
+  query: { term: debouncedTerm, size: 20 },
+})
 
 const toItem = (user: AdminUserOption) => ({
   label: user.full_name || user.email,
-  description: [user.email, user.discord, user.supporter_link_code]
-    .filter(Boolean)
-    .join(' · '),
+  description: [user.email, user.discord, user.supporter_link_code].filter(Boolean).join(' · '),
   avatar: userAvatar(user.avatar, user.full_name),
   value: user.id,
   user,

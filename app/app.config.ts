@@ -119,8 +119,7 @@ export default defineAppConfig({
         // the classes repeat the Nuxt UI default (max-w-lg there).
         fullscreen: {
           false: {
-            content:
-              'w-[calc(100vw-2rem)] max-w-xl rounded-lg shadow-lg ring ring-default',
+            content: 'w-[calc(100vw-2rem)] max-w-xl rounded-lg shadow-lg ring ring-default',
           },
         },
       },

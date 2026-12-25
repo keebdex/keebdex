@@ -1,7 +1,4 @@
-type PendingCounts = Record<
-  KeebModule,
-  { submissions: number; edits: number; discovered: number }
->
+type PendingCounts = Record<KeebModule, { submissions: number; edits: number; discovered: number }>
 
 /**
  * What waits for the signed-in staff member's review, per module (Pending
@@ -21,9 +18,7 @@ export const usePendingReviews = () => {
     }
 
     try {
-      counts.value = await $fetch<PendingCounts>(
-        '/api/submissions/pending-counts',
-      )
+      counts.value = await $fetch<PendingCounts>('/api/submissions/pending-counts')
     } catch (error) {
       console.error('fetch pending reviews error', error)
     }

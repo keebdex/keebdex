@@ -32,10 +32,7 @@ export const getReviewQueueContext = async (event: H3Event) => {
   const { client, user, profile } = await getActorProfile(event)
   const isModerator = canManageAnyAssignment(profile)
 
-  const { page, size, status } = await validatedQuery(
-    event,
-    reviewQueueQuerySchema,
-  )
+  const { page, size, status } = await validatedQuery(event, reviewQueueQuerySchema)
 
   return {
     client,
@@ -92,10 +89,7 @@ const groupedChildRequest = async (
     status: ReviewStatus
   },
 ) => {
-  let parentRequest = client
-    .from(parentTable)
-    .select(groupKey)
-    .eq('review_status', status)
+  let parentRequest = client.from(parentTable).select(groupKey).eq('review_status', status)
 
   if (!isModerator) {
     parentRequest = parentRequest.eq('submitted_by', userId)
@@ -125,10 +119,7 @@ const groupedChildRequest = async (
   }
 
   return (columns: string, options?: { count: 'exact'; head?: boolean }) => {
-    const request = client
-      .from(childTable)
-      .select(columns, options)
-      .or(filters.join(','))
+    const request = client.from(childTable).select(columns, options).or(filters.join(','))
 
     return scope ? request.in(scopeColumn, scope) : request
   }
@@ -181,9 +172,7 @@ export const listGroupedSubmissions = async (
   }
 
   const groupIds: string[] = [
-    ...new Set<string>(
-      (keys || []).map((row: Record<string, string>) => row[groupKey]),
-    ),
+    ...new Set<string>((keys || []).map((row: Record<string, string>) => row[groupKey])),
   ]
   const pageIds = groupIds.slice(from, from + size)
 
@@ -200,10 +189,7 @@ export const listGroupedSubmissions = async (
   const groups = new Map(
     pageIds.map((id) => [
       id,
-      { [groupKey]: id, [parentName]: null, [childrenName]: [] } as Record<
-        string,
-        any
-      >,
+      { [groupKey]: id, [parentName]: null, [childrenName]: [] } as Record<string, any>,
     ]),
   )
 

@@ -3,10 +3,7 @@ import { collectionParamsSchema } from '~/utils/schemas/collection'
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
-  const { id, collection } = await validatedParams(
-    event,
-    collectionParamsSchema,
-  )
+  const { id, collection } = await validatedParams(event, collectionParamsSchema)
 
   const { error: itemsError } = await client
     .from('user_collection_items')

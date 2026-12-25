@@ -26,12 +26,7 @@
       </SharedInfoHero>
 
       <!-- How Keebdex got here, release by release -->
-      <UPageSection
-        title="Our Story"
-        :description="story"
-        orientation="horizontal"
-        :ui="sectionUi"
-      >
+      <UPageSection title="Our Story" :description="story" orientation="horizontal" :ui="sectionUi">
         <UTimeline
           :items="milestones"
           :default-value="milestones.length - 1"
@@ -66,8 +61,7 @@ const CONTACT_EMAIL = 'contact@keebdex.org'
 const REPOSITORY_URL = 'https://github.com/keebdex/keebdex'
 
 const title = 'About Keebdex'
-const description =
-  'How Keebdex began, how its catalog is kept, and who makes it.'
+const description = 'How Keebdex began, how its catalog is kept, and who makes it.'
 
 // The sections fill the panel, which sets the width and gutters, and the
 // titles step down from the hero's size, as on /features
@@ -91,15 +85,13 @@ const milestones = [
   {
     date: 'December 2024',
     title: 'A Second Wind',
-    description:
-      'A redesigned site with link previews for every page, pins, search, and themes.',
+    description: 'A redesigned site with link previews for every page, pins, search, and themes.',
     icon: 'solar:refresh-bold-duotone',
   },
   {
     date: 'September 2025',
     title: 'Keebtalogue Becomes Keebdex',
-    description:
-      'A new name, every page made for phones, and keysets with their colors.',
+    description: 'A new name, every page made for phones, and keysets with their colors.',
     icon: 'solar:tag-bold-duotone',
   },
   {

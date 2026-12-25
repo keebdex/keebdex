@@ -1,10 +1,6 @@
 import { createError, defineEventHandler } from 'h3'
 import { z } from 'zod'
-import {
-  requireRevisionStaff,
-  revisionError,
-  revisionsTable,
-} from '../../../utils/revisions'
+import { requireRevisionStaff, revisionError, revisionsTable } from '../../../utils/revisions'
 import { canManageAssignment } from '~/utils/permissions'
 import { numericIdParamSchema } from '~/utils/schemas/common'
 
@@ -45,10 +41,10 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const { data, error: revertError } = await (client as any).rpc(
-    'revert_revision',
-    { p_id: id, p_mode: mode },
-  )
+  const { data, error: revertError } = await (client as any).rpc('revert_revision', {
+    p_id: id,
+    p_mode: mode,
+  })
 
   if (revertError) throw revisionError(revertError)
 

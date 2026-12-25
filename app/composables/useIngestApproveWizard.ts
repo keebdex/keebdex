@@ -19,12 +19,10 @@ export interface InsertPreviewSection {
   img?: string | null
 }
 
-const toCalendarDate = (value?: string | null) =>
-  value ? parseDate(value) : undefined
+const toCalendarDate = (value?: string | null) => (value ? parseDate(value) : undefined)
 
 // A CalendarDate from the form, or the ISO string it started from.
-const asISODate = (value: unknown) =>
-  value ? toISODate(value as CalendarDate) : null
+const asISODate = (value: unknown) => (value ? toISODate(value as CalendarDate) : null)
 
 const nullIfBlank = (value: unknown) => (isBlank(value) ? null : value)
 
@@ -45,8 +43,7 @@ const NEW_KIT = 0
 export const useIngestApproveWizard = (candidate: IngestCandidate) => {
   const toast = useToast()
   const { user } = storeToRefs(useUserStore())
-  const { manufacturers: profileNames, refresh: refreshProfiles } =
-    useKeysetProfiles()
+  const { manufacturers: profileNames, refresh: refreshProfiles } = useKeysetProfiles()
 
   const { kits: kitCategories } = useKeysetKits()
 
@@ -56,9 +53,7 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
   const matched = !!candidate.match_key
   const current = matched ? candidate.current : null
 
-  const steps = matched
-    ? ['keyset', 'kits', 'review']
-    : ['profile', 'keyset', 'kits', 'review']
+  const steps = matched ? ['keyset', 'kits', 'review'] : ['profile', 'keyset', 'kits', 'review']
   const active = ref(0)
   const step = computed(() => steps[active.value])
   const isLast = computed(() => active.value === steps.length - 1)
@@ -67,9 +62,7 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
 
   // What Keebdex has, else what the thread says.
   const start = (field: string) =>
-    current && !isBlank(current.keyset[field])
-      ? current.keyset[field]
-      : extracted[field]
+    current && !isBlank(current.keyset[field]) ? current.keyset[field] : extracted[field]
 
   const profile = ref({
     id: (matched ? current!.keyset.profile_id : extracted.profile_id) || '',
@@ -97,9 +90,7 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
         .filter((option) => option.value)
         .map((option) => [option.value!, option.label!]),
     ),
-    ...(owner.isNew.value && owner.key.value
-      ? { [owner.key.value]: owner.draft.value.name }
-      : {}),
+    ...(owner.isNew.value && owner.key.value ? { [owner.key.value]: owner.draft.value.name } : {}),
   }))
 
   const keyset = ref<Record<string, any>>({
@@ -166,13 +157,11 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
   // older slugs were not all made with `urlSlugify`.
   const keysetChanges = () => {
     const body = keysetBody()
-    const renamed =
-      String(body.name ?? '') !== String(current!.keyset.name ?? '')
+    const renamed = String(body.name ?? '') !== String(current!.keyset.name ?? '')
 
     return KEYSET_INSERT_COLUMNS.filter(
       (column) =>
-        !['profile_keyset_id', 'profile_id'].includes(column) &&
-        (column !== 'slug' || renamed),
+        !['profile_keyset_id', 'profile_id'].includes(column) && (column !== 'slug' || renamed),
     )
       .filter(
         (column) =>
@@ -202,9 +191,7 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
     ...Object.values(listedKits).map((kit) => ({
       label: [
         kit.name || categoryName(kit.kit_id) || kit.kit_id || 'Kit',
-        kit.review_status && kit.review_status !== 'Approved'
-          ? `(${kit.review_status})`
-          : '',
+        kit.review_status && kit.review_status !== 'Approved' ? `(${kit.review_status})` : '',
       ]
         .filter(Boolean)
         .join(' '),
@@ -212,8 +199,7 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
     })),
   ])
 
-  const listedOf = (kit: Record<string, any>) =>
-    kit.id ? listedKits[kit.id] : undefined
+  const listedOf = (kit: Record<string, any>) => (kit.id ? listedKits[kit.id] : undefined)
   const isListed = (kit: Record<string, any>) => !!listedOf(kit)
   const kitImages = (kit: Record<string, any>) => imagesWith(listedOf(kit)?.img)
 
@@ -247,10 +233,7 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
   const merge = (kit: Record<string, any>, listed: Record<string, any> = {}) =>
     Object.fromEntries(
       KIT_INSERT_COLUMNS.filter((column) => column !== 'profile_keyset_id')
-        .map((column) => [
-          column,
-          isBlank(listed[column]) ? kit[column] : listed[column],
-        ])
+        .map((column) => [column, isBlank(listed[column]) ? kit[column] : listed[column]])
         .filter(([, value]) => value !== undefined),
     )
 
@@ -266,9 +249,7 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
   const exact = candidate.payload.kits.map((kit) => {
     const identity = kitIdentity(kit)
     const listed = identity
-      ? Object.values(listedKits).find(
-          (row) => !taken.has(row.id) && kitIdentity(row) === identity,
-        )
+      ? Object.values(listedKits).find((row) => !taken.has(row.id) && kitIdentity(row) === identity)
       : undefined
 
     if (listed) taken.add(listed.id)
@@ -321,13 +302,11 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
         ]),
       )
     const fields = Object.fromEntries(
-      KIT_INSERT_COLUMNS.filter((column) => column !== 'profile_keyset_id').map(
-        (column) => [
-          column,
-          (isBlank(listed?.[column]) ? source[column] : listed![column]) ??
-            (column === 'cancelled' ? false : null),
-        ],
-      ),
+      KIT_INSERT_COLUMNS.filter((column) => column !== 'profile_keyset_id').map((column) => [
+        column,
+        (isBlank(listed?.[column]) ? source[column] : listed![column]) ??
+          (column === 'cancelled' ? false : null),
+      ]),
     )
 
     kits.value[index] = { ...item, ...fields, id: listed ? id : null }
@@ -342,9 +321,7 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
   // refuses to go on while one is left.
   const duplicateMessages = computed(() => {
     const targets = new Set(kits.value.map((kit) => kit.id).filter(Boolean))
-    const kept = Object.values(listedKits).filter(
-      (listed) => !targets.has(listed.id),
-    )
+    const kept = Object.values(listedKits).filter((listed) => !targets.has(listed.id))
     const identities = kits.value.map((kit) => kitIdentity(kit))
 
     return kits.value.map((kit, index) => {
@@ -381,9 +358,7 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
     profile: () => {
       const result = owner.validate()
       if (!result.success) {
-        return fail(
-          result.error.issues[0]?.message || 'Select the profile of this keyset.',
-        )
+        return fail(result.error.issues[0]?.message || 'Select the profile of this keyset.')
       }
 
       if (!owner.key.value) {
@@ -391,9 +366,7 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
       }
 
       if (owner.isNew.value && profileNames.value[owner.key.value]) {
-        return fail(
-          'A profile with this slug already exists. Pick it under Choose Existing.',
-        )
+        return fail('A profile with this slug already exists. Pick it under Choose Existing.')
       }
 
       if (!owner.isNew.value && !manufacturers.value[owner.key.value]) {
@@ -431,9 +404,7 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
       }
 
       if (matched && !kits.value.length && !keysetChanges().length) {
-        return fail(
-          'Nothing changes: edit the keyset or add a kit, or dismiss.',
-        )
+        return fail('Nothing changes: edit the keyset or add a kit, or dismiss.')
       }
 
       return true
@@ -480,10 +451,7 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
                 (column) =>
                   column !== 'profile_keyset_id' &&
                   String(value(column) ?? '') !==
-                    String(
-                      nullIfBlank(listed[column]) ??
-                        (column === 'cancelled' ? false : ''),
-                    ),
+                    String(nullIfBlank(listed[column]) ?? (column === 'cancelled' ? false : '')),
               ).map((column) => ({
                 column,
                 value: value(column),
@@ -536,9 +504,7 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
             ...KEYSET_INSERT_COLUMNS.map((column) => ({
               column,
               value:
-                column === 'profile_keyset_id'
-                  ? pageKey.value
-                  : nullIfBlank(keysetBody()[column]),
+                column === 'profile_keyset_id' ? pageKey.value : nullIfBlank(keysetBody()[column]),
             })),
             ...moderationRows(),
           ],
@@ -555,9 +521,7 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
           { column: 'promoted_kind', value: 'keyset' },
           {
             column: 'promoted_id',
-            display: matched
-              ? `id of ${candidate.match_key}`
-              : 'id of the new keyset',
+            display: matched ? `id of ${candidate.match_key}` : 'id of the new keyset',
           },
           { column: 'reviewed_by', display: reviewer.value },
           { column: 'reviewed_at', display: 'When you approve' },
@@ -569,17 +533,12 @@ export const useIngestApproveWizard = (candidate: IngestCandidate) => {
   // Blank fields are sent as null, as the Review step shows them.
   const nullBlanks = (fields: Record<string, any>) =>
     Object.fromEntries(
-      Object.entries(fields).map(([column, value]) => [
-        column,
-        nullIfBlank(value),
-      ]),
+      Object.entries(fields).map(([column, value]) => [column, nullIfBlank(value)]),
     )
 
   const payload = (): CandidatePayload => ({
     keyset: matched
-      ? Object.fromEntries(
-          keysetChanges().map(({ column, value }) => [column, value]),
-        )
+      ? Object.fromEntries(keysetChanges().map(({ column, value }) => [column, value]))
       : nullBlanks(keysetBody()),
     // The kit form keeps a page key of its own route; the server sets it.
     // `id` is the listed kit a card updates; new kits have none.

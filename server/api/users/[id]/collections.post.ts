@@ -3,8 +3,7 @@ import { collectionCreateBodySchema } from '~/utils/schemas/collection'
 
 export default defineEventHandler(async (event) => {
   const user = await serverSupabaseUser(event)
-  if (!user)
-    throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
+  if (!user) throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
   if (user.sub !== event.context.params?.id)
     throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
 
@@ -16,9 +15,7 @@ export default defineEventHandler(async (event) => {
   )
 
   // A new collection always belongs to the session user
-  const { data, error } = await client
-    .from('user_collections')
-    .insert({ ...body, uid: user.sub })
+  const { data, error } = await client.from('user_collections').insert({ ...body, uid: user.sub })
 
   if (error) {
     throw createError({

@@ -52,9 +52,7 @@
               variant="ghost"
               size="sm"
               :icon="
-                row.getIsExpanded()
-                  ? 'solar:alt-arrow-down-linear'
-                  : 'solar:alt-arrow-right-linear'
+                row.getIsExpanded() ? 'solar:alt-arrow-down-linear' : 'solar:alt-arrow-right-linear'
               "
               :aria-label="row.getIsExpanded() ? 'Collapse' : 'Expand'"
               @click="row.toggleExpanded()"
@@ -91,18 +89,13 @@
             <UBadge
               :label="row.original.keyboard?.review_status || 'Published'"
               variant="subtle"
-              :color="
-                statusColorMap[row.original.keyboard?.review_status] ||
-                'neutral'
-              "
+              :color="statusColorMap[row.original.keyboard?.review_status] || 'neutral'"
             />
           </template>
 
           <template #action-cell="{ row }">
             <SharedSubmissionBulkActions
-              :moderatable="
-                isModerator && pendingLeaves(row.original).length > 0
-              "
+              :moderatable="isModerator && pendingLeaves(row.original).length > 0"
               :deletable="rejectedLeaves(row.original).length > 0"
               :running="bulkActionFor(row.original)"
               :disabled="busy"
@@ -124,17 +117,11 @@
             >
               <template #img-cell="{ row: variantRow }">
                 <NuxtImg
-                  v-if="
-                    variantRow.original.img_front ||
-                    variantRow.original.img_back
-                  "
+                  v-if="variantRow.original.img_front || variantRow.original.img_back"
                   preset="thumb"
                   loading="lazy"
                   decoding="async"
-                  :src="
-                    variantRow.original.img_front ||
-                    variantRow.original.img_back
-                  "
+                  :src="variantRow.original.img_front || variantRow.original.img_back"
                   :alt="variantRow.original.variant_name"
                   class="size-10 rounded object-cover"
                 />
@@ -142,10 +129,7 @@
 
               <template #dimensions-cell="{ row: variantRow }">
                 <SharedImageDimensions
-                  :src="
-                    variantRow.original.img_front ||
-                    variantRow.original.img_back
-                  "
+                  :src="variantRow.original.img_front || variantRow.original.img_back"
                 />
               </template>
 
@@ -165,8 +149,7 @@
                 {{
                   formatPrice(
                     variantRow.original.msrp_price,
-                    variantRow.original.currency ||
-                      variantRow.original.release?.currency,
+                    variantRow.original.currency || variantRow.original.release?.currency,
                   ) || '-'
                 }}
               </template>
@@ -179,9 +162,7 @@
                 <UBadge
                   :label="variantRow.original.status"
                   variant="subtle"
-                  :color="
-                    statusColorMap[variantRow.original.status] || 'neutral'
-                  "
+                  :color="statusColorMap[variantRow.original.status] || 'neutral'"
                 />
               </template>
 
@@ -315,17 +296,13 @@ const variantLabel = (variant) =>
 // missing.
 const groupLabel = (group) =>
   group?.keyboard?.name
-    ? [
-        group.keyboard.brand?.name || group.keyboard.brand_slug,
-        group.keyboard.name,
-      ]
+    ? [group.keyboard.brand?.name || group.keyboard.brand_slug, group.keyboard.name]
         .filter(Boolean)
         .join(' ')
     : group?.brand_keyboard_slug
 
 // Releases that have at least one variant in this group.
-const releaseCount = (group) =>
-  new Set(group.variants.map((variant) => variant.release_id)).size
+const releaseCount = (group) => new Set(group.variants.map((variant) => variant.release_id)).size
 
 // One row per keyboard; each group carries the variants matching the status
 // filter.
@@ -377,8 +354,7 @@ const {
   key: 'keyboard-submissions',
   entity: 'Variant',
   label: variantLabel,
-  leafUrl: (variant) =>
-    `/api/keyboards/${variant.brand_keyboard_slug}/variants`,
+  leafUrl: (variant) => `/api/keyboards/${variant.brand_keyboard_slug}/variants`,
   grouping: {
     idKey: 'brand_keyboard_slug',
     leavesKey: 'variants',

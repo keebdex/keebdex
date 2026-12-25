@@ -4,7 +4,7 @@
 // the page: the page's own title and description (keep them in sync with
 // its `useSeoMeta`) and the site's `Base` OG image with that title. The
 // page's own `useSeoMeta` still sets the tab title once it mounts.
-const SPA_PAGES: Record<string, { title: string, description: string }> = {
+const SPA_PAGES: Record<string, { title: string; description: string }> = {
   '/collection': {
     title: 'My Collection',
     description:
@@ -46,11 +46,7 @@ const SPA_PAGES: Record<string, { title: string, description: string }> = {
 }
 
 const escapeAttr = (value: string) =>
-  value
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
+  value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
 
 type OgImageEvent = Parameters<typeof getOgImageUrl>[0]
 
@@ -84,8 +80,7 @@ export default defineNitroPlugin((nitroApp) => {
     html.head.push(
       `<title>${escapeAttr(title)}</title>`,
       ...meta.map(
-        ([key, value, content]) =>
-          `<meta ${key}="${value}" content="${escapeAttr(content!)}">`,
+        ([key, value, content]) => `<meta ${key}="${value}" content="${escapeAttr(content!)}">`,
       ),
     )
   })

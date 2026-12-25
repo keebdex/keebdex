@@ -1,11 +1,7 @@
 <template>
   <component :is="formWrapper" v-bind="formWrapperProps" @submit="onSubmit">
     <UFormField label="Name" name="name" required>
-      <UInput
-        v-model.trim="keyboard.name"
-        icon="solar:text-format-line-duotone"
-        class="w-full"
-      />
+      <UInput v-model.trim="keyboard.name" icon="solar:text-format-line-duotone" class="w-full" />
     </UFormField>
 
     <UFormField v-if="includeBrand" label="Brand" name="brand_slug" required>
@@ -102,15 +98,7 @@
       <UTextarea v-model.trim="keyboard.description" :rows="5" class="w-full" />
     </UFormField>
 
-    <UButton
-      v-if="isStandalone"
-      block
-      color="primary"
-      type="submit"
-      loading-auto
-    >
-      Save
-    </UButton>
+    <UButton v-if="isStandalone" block color="primary" type="submit" loading-auto> Save </UButton>
   </component>
 </template>
 
@@ -148,21 +136,16 @@ const toast = useToast()
 const isEdit = computed(() => props.isEdit)
 const includeBrand = computed(() => props.includeBrand)
 const isStandalone = computed(() => props.mode === 'standalone')
-const formWrapper = computed(() =>
-  isStandalone.value ? resolveComponent('UForm') : 'div',
-)
-const schema = computed(() =>
-  includeBrand.value ? keyboardSubmissionSchema : keyboardSchema,
-)
+const formWrapper = computed(() => (isStandalone.value ? resolveComponent('UForm') : 'div'))
+const schema = computed(() => (includeBrand.value ? keyboardSubmissionSchema : keyboardSchema))
 const formWrapperProps = computed(() =>
   isStandalone.value
     ? { schema: schema.value, state: keyboard.value, class: 'space-y-4' }
     : { class: 'space-y-4' },
 )
 
-const { data: brands, status: brandsStatus } = await useAsyncData(
-  'keyboard-form-brands',
-  () => $fetch('/api/keyboards/brands'),
+const { data: brands, status: brandsStatus } = await useAsyncData('keyboard-form-brands', () =>
+  $fetch('/api/keyboards/brands'),
 )
 
 const brandOptions = computed(() =>
@@ -224,16 +207,10 @@ const originalKeyboardOptions = computed(() => {
 })
 
 onBeforeMount(() => {
-  Object.assign(
-    keyboard.value,
-    defaultKeyboard(),
-    props.modelValue || props.metadata || {},
-  )
+  Object.assign(keyboard.value, defaultKeyboard(), props.modelValue || props.metadata || {})
 
   if (!Array.isArray(keyboard.value.mount_styles)) {
-    keyboard.value.mount_styles = keyboard.value.mount_styles
-      ? [keyboard.value.mount_styles]
-      : []
+    keyboard.value.mount_styles = keyboard.value.mount_styles ? [keyboard.value.mount_styles] : []
   }
 
   if (keyboard.value.derived_from) {
@@ -248,8 +225,7 @@ onBeforeMount(() => {
         alt: props.metadata?.original?.brand?.name,
         ui: {
           root: 'bg-transparent rounded-none',
-          image:
-            props.metadata?.original?.brand?.invertible_logo && 'dark:invert',
+          image: props.metadata?.original?.brand?.invertible_logo && 'dark:invert',
         },
       },
     }
@@ -300,12 +276,9 @@ const onSubmit = async () => {
       slug,
       brand_slug,
       derived_from: keyboard.value.derived_from || null,
-      top_case_styles: requiresTopCaseStyles.value
-        ? keyboard.value.top_case_styles
-        : null,
+      top_case_styles: requiresTopCaseStyles.value ? keyboard.value.top_case_styles : null,
       mount_styles:
-        Array.isArray(keyboard.value.mount_styles) &&
-        keyboard.value.mount_styles.length
+        Array.isArray(keyboard.value.mount_styles) && keyboard.value.mount_styles.length
           ? keyboard.value.mount_styles
           : null,
     },

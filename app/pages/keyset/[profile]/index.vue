@@ -128,12 +128,7 @@ const editing = ref(false)
 const addingKeyset = ref(false)
 const history = useTemplateRef('history')
 
-const {
-  target: suggestTarget,
-  open: suggestOpen,
-  canSuggest,
-  suggest,
-} = useSuggestEdit(editable)
+const { target: suggestTarget, open: suggestOpen, canSuggest, suggest } = useSuggestEdit(editable)
 
 const { page, size, setPage } = usePagination(36)
 
@@ -163,19 +158,12 @@ const title = computed(() => keysetProfileLabel(data.value?.profile))
 const description = computed(
   () =>
     data.value?.profile?.description ||
-    (title.value
-      ? `Browse every ${title.value} keyset on Keebdex.`
-      : undefined),
+    (title.value ? `Browse every ${title.value} keyset on Keebdex.` : undefined),
 )
 
 // Staff add a keyset in place; everyone else goes to the submission wizard
 const addKeysetTarget = computed(() =>
-  submissionTarget(
-    editable.value,
-    () => (addingKeyset.value = true),
-    'keyset',
-    { profile },
-  ),
+  submissionTarget(editable.value, () => (addingKeyset.value = true), 'keyset', { profile }),
 )
 
 const profileSpecs = computed(() =>

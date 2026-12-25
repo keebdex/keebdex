@@ -1,11 +1,6 @@
 import { z } from 'zod'
 
-export const ANNOUNCEMENT_AUDIENCES = [
-  'all',
-  'guest',
-  'signed_in',
-  'mods',
-] as const
+export const ANNOUNCEMENT_AUDIENCES = ['all', 'guest', 'signed_in', 'mods'] as const
 
 /** Besides the Announcements tab, where every announcement is listed. */
 export const ANNOUNCEMENT_DISPLAYS = ['toast', 'banner', 'none'] as const
@@ -47,19 +42,13 @@ export const announcementFieldsSchema = z.object({
     .trim()
     .min(1, 'Add a key.')
     .max(64, 'The key can be at most 64 characters.')
-    .regex(
-      announcementKeyRegex,
-      'Use lowercase letters, numbers, and hyphens only.',
-    ),
+    .regex(announcementKeyRegex, 'Use lowercase letters, numbers, and hyphens only.'),
   title: z
     .string()
     .trim()
     .min(1, 'Add a title.')
     .max(80, 'The title can be at most 80 characters.'),
-  description: optionalText(
-    280,
-    'The description can be at most 280 characters.',
-  ),
+  description: optionalText(280, 'The description can be at most 280 characters.'),
   icon: optionalText(100),
   color: z.enum(ANNOUNCEMENT_COLORS),
   cta_label: optionalText(30, 'The button label can be at most 30 characters.'),
@@ -68,10 +57,7 @@ export const announcementFieldsSchema = z.object({
     z
       .string()
       .trim()
-      .regex(
-        announcementUrlRegex,
-        'Use an https:// URL or an internal path starting with /.',
-      )
+      .regex(announcementUrlRegex, 'Use an https:// URL or an internal path starting with /.')
       .nullish(),
   ),
   display: z.enum(ANNOUNCEMENT_DISPLAYS),
@@ -84,10 +70,7 @@ export const announcementFieldsSchema = z.object({
 type AnnouncementFields = z.infer<typeof announcementFieldsSchema>
 
 // The same cross-field rules as the table constraints.
-const checkAnnouncement = (
-  value: Partial<AnnouncementFields>,
-  ctx: z.RefinementCtx,
-) => {
+const checkAnnouncement = (value: Partial<AnnouncementFields>, ctx: z.RefinementCtx) => {
   if (!!value.cta_label !== !!value.cta_url) {
     ctx.addIssue({
       code: 'custom',
@@ -96,11 +79,7 @@ const checkAnnouncement = (
     })
   }
 
-  if (
-    value.starts_at &&
-    value.ends_at &&
-    new Date(value.ends_at) <= new Date(value.starts_at)
-  ) {
+  if (value.starts_at && value.ends_at && new Date(value.ends_at) <= new Date(value.starts_at)) {
     ctx.addIssue({
       code: 'custom',
       path: ['ends_at'],
@@ -110,8 +89,7 @@ const checkAnnouncement = (
 }
 
 /** A new announcement. */
-export const announcementSchema =
-  announcementFieldsSchema.superRefine(checkAnnouncement)
+export const announcementSchema = announcementFieldsSchema.superRefine(checkAnnouncement)
 
 /**
  * Changes to an existing announcement: any columns but the key. Cross-field

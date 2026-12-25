@@ -39,12 +39,7 @@
 
     <template #title>
       <span class="min-w-0 truncate">{{ trade.name }}</span>
-      <UBadge
-        v-bind="TRADE_INTENTS[trade.intent]"
-        variant="subtle"
-        size="sm"
-        class="shrink-0"
-      />
+      <UBadge v-bind="TRADE_INTENTS[trade.intent]" variant="subtle" size="sm" class="shrink-0" />
     </template>
 
     <template #description>
@@ -79,12 +74,8 @@ const { trade } = defineProps({
 const CELLS = 6
 
 // Always six cells, so cards line up; fewer caps leave empty cells
-const cells = computed(() =>
-  Array.from({ length: CELLS }, (_, index) => trade.items[index]),
-)
+const cells = computed(() => Array.from({ length: CELLS }, (_, index) => trade.items[index]))
 
 // Caps beyond the cells, counted on the last one, which they cover
-const more = computed(() =>
-  trade.items.length > CELLS ? trade.items.length - CELLS + 1 : 0,
-)
+const more = computed(() => (trade.items.length > CELLS ? trade.items.length - CELLS + 1 : 0))
 </script>

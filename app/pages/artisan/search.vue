@@ -76,9 +76,7 @@
               :key="colorway.id"
               :title="colorway.name"
               :description="
-                grouped
-                  ? colorway.sculpt.name
-                  : `${colorway.maker.name} ${colorway.sculpt.name}`
+                grouped ? colorway.sculpt.name : `${colorway.maker.name} ${colorway.sculpt.name}`
               "
               :img="colorway.img"
               aspect="square"
@@ -170,8 +168,7 @@ const exact = computed({
 
 const grouped = computed({
   get: () => route.query.group === 'maker',
-  set: (value) =>
-    setQuery({ group: value ? 'maker' : undefined }, { resetPage: false }),
+  set: (value) => setQuery({ group: value ? 'maker' : undefined }, { resetPage: false }),
 })
 
 const { data, status } = await useAsyncData(
@@ -247,9 +244,7 @@ const saveTo = (collection, colorway) => {
 }
 
 useSeoMeta({
-  title: () =>
-    term.value ? `"${term.value}" – Search Colorways` : 'Search Colorways',
-  description:
-    'Search every artisan colorway on Keebdex by name, across all makers and sculpts.',
+  title: () => (term.value ? `"${term.value}" – Search Colorways` : 'Search Colorways'),
+  description: 'Search every artisan colorway on Keebdex by name, across all makers and sculpts.',
 })
 </script>

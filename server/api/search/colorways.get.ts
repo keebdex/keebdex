@@ -1,9 +1,6 @@
 import { serverSupabaseClient } from '#supabase/server'
 import { z } from 'zod'
-import {
-  booleanFlag,
-  createPaginationQuerySchema,
-} from '~/utils/schemas/common'
+import { booleanFlag, createPaginationQuerySchema } from '~/utils/schemas/common'
 import { omitSensitive } from '../../utils'
 
 const MAX_PAGE_SIZE = 72

@@ -37,10 +37,7 @@
             description="Pin sculpts to keep them at the top of the list."
           >
             <UTooltip text="Customize Pins">
-              <UButton
-                icon="solar:pin-line-duotone"
-                aria-label="Customize Pins"
-              />
+              <UButton icon="solar:pin-line-duotone" aria-label="Customize Pins" />
             </UTooltip>
 
             <template #body="{ close }">
@@ -48,14 +45,7 @@
                 :items="sculptList.all"
                 value-key="sculpt_id"
                 :selected="sculptList.pinned.map((sculpt) => sculpt.sculpt_id)"
-                :save="
-                  (ids) =>
-                    userStore.savePinnedChildren(
-                      'artisan',
-                      route.params.maker,
-                      ids,
-                    )
-                "
+                :save="(ids) => userStore.savePinnedChildren('artisan', route.params.maker, ids)"
                 @on-success="close"
               />
             </template>
@@ -70,10 +60,7 @@
         :key="group.label"
         :class="['space-y-3', index ? 'pt-8' : 'pt-4']"
       >
-        <SharedPinGroupLabel
-          v-if="sculptList.pinned.length"
-          :pinned="group.pinned"
-        >
+        <SharedPinGroupLabel v-if="sculptList.pinned.length" :pinned="group.pinned">
           {{ group.label }}
         </SharedPinGroupLabel>
 
@@ -164,12 +151,7 @@ const { authenticated, pinnedMakers } = storeToRefs(userStore)
 
 const editable = computed(() => userStore.isEditable(maker.value?.maker_id))
 
-const {
-  target: suggestTarget,
-  open: suggestOpen,
-  canSuggest,
-  suggest,
-} = useSuggestEdit(editable)
+const { target: suggestTarget, open: suggestOpen, canSuggest, suggest } = useSuggestEdit(editable)
 
 const editing = ref(false)
 const addingSculpt = ref(false)
@@ -196,12 +178,9 @@ const sculptList = computed(() => splitPinned(sculpts.value, isPinned))
 
 // Staff add a sculpt in place; everyone else goes to the submission wizard
 const addSculptTarget = computed(() =>
-  submissionTarget(
-    editable.value,
-    () => (addingSculpt.value = true),
-    'artisan',
-    { maker: route.params.maker },
-  ),
+  submissionTarget(editable.value, () => (addingSculpt.value = true), 'artisan', {
+    maker: route.params.maker,
+  }),
 )
 
 // A sculpt links to its page: the newest colorway's photo and its collection
@@ -245,10 +224,7 @@ const makerLinks = computed(() => {
   ) {
     maker.value.document_ids.forEach((docId, idx) => {
       items.push({
-        label:
-          maker.value.document_ids.length > 1
-            ? `Catalogue ${idx + 1}`
-            : 'Catalogue',
+        label: maker.value.document_ids.length > 1 ? `Catalogue ${idx + 1}` : 'Catalogue',
         icon: 'solar:document-line-duotone',
         to: `https://docs.google.com/document/d/${docId}`,
         target: '_blank',
@@ -270,9 +246,7 @@ const breadcrumbs = computed(() => {
 })
 
 const description = computed(
-  () =>
-    maker.value?.bio ||
-    `Artisan keycap sculpts and colorways by ${maker.value?.name}.`,
+  () => maker.value?.bio || `Artisan keycap sculpts and colorways by ${maker.value?.name}.`,
 )
 
 useSeoMeta({

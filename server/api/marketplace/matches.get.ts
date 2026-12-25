@@ -69,9 +69,8 @@ export default defineEventHandler(async (event) => {
       .flatMap(({ data }) => data ?? [])
       .sort(
         (a, b) =>
-          (b.collection.published_at ?? '').localeCompare(
-            a.collection.published_at ?? '',
-          ) || a.id - b.id,
+          (b.collection.published_at ?? '').localeCompare(a.collection.published_at ?? '') ||
+          a.id - b.id,
       )
   }
 

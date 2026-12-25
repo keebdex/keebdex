@@ -32,9 +32,7 @@
       <USwitch v-model="item.priority" :disabled="!item.exchange" />
     </UFormField>
 
-    <UButton block color="primary" type="submit" loading-auto>
-      Save Changes
-    </UButton>
+    <UButton block color="primary" type="submit" loading-auto> Save Changes </UButton>
   </UForm>
 </template>
 
@@ -75,10 +73,7 @@ onBeforeMount(() => {
 })
 
 const schema = z.object({
-  asking_price: z.preprocess(
-    (value) => (value === '' ? null : value),
-    z.number().nullish(),
-  ),
+  asking_price: z.preprocess((value) => (value === '' ? null : value), z.number().nullish()),
 })
 
 const onSubmit = async () => {

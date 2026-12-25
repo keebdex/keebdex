@@ -58,10 +58,7 @@
       <!-- Unified: the removed value, then the added one -->
       <div v-else class="divide-y divide-default">
         <template v-for="side in row.sides" :key="side.label">
-          <div
-            v-if="!side.empty"
-            :class="['flex min-w-0 items-start gap-3 px-4 py-3', side.class]"
-          >
+          <div v-if="!side.empty" :class="['flex min-w-0 items-start gap-3 px-4 py-3', side.class]">
             <span
               :class="[
                 'w-3 shrink-0 font-mono text-sm leading-5 select-none',

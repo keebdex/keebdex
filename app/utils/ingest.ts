@@ -118,15 +118,9 @@ export const lowConfidenceFields = ({ confidence }: IngestCandidate) =>
     .map(([field]) => field)
 
 /** e.g. "GMK Olivia"; the thread title when the name was not read. */
-export const candidateLabel = (
-  candidate: IngestCandidate,
-  profileName?: string,
-) =>
+export const candidateLabel = (candidate: IngestCandidate, profileName?: string) =>
   candidate.payload.keyset.name
-    ? [
-        profileName || candidate.payload.keyset.profile_id,
-        candidate.payload.keyset.name,
-      ]
+    ? [profileName || candidate.payload.keyset.profile_id, candidate.payload.keyset.name]
         .filter(Boolean)
         .join(' ')
     : candidate.thread.title

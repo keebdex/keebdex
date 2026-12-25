@@ -11,12 +11,7 @@ export const useConfirmDelete = (onDeleted: () => unknown) => {
   // Kept apart from `target`, which only holds what the dialog shows
   let afterDelete = onDeleted
 
-  const open = (
-    entity: string,
-    name: string,
-    url: string,
-    then: () => unknown = onDeleted,
-  ) => {
+  const open = (entity: string, name: string, url: string, then: () => unknown = onDeleted) => {
     afterDelete = then
     Object.assign(target, { open: true, entity, name, url })
   }
@@ -27,9 +22,7 @@ export const useConfirmDelete = (onDeleted: () => unknown) => {
     try {
       await $fetch(target.url, { method: 'delete' })
 
-      toast.add(
-        successToast('delete', { entity: target.entity, name: target.name }),
-      )
+      toast.add(successToast('delete', { entity: target.entity, name: target.name }))
 
       target.open = false
       afterDelete()

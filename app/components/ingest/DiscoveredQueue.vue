@@ -6,15 +6,12 @@
       :ui="{ container: 'min-w-0', wrapper: 'min-w-0' }"
     >
       <template #header>
-        Keysets read from geekhack Interest Check and Group Buy threads. Crawled
-        data is never exact: check every field against the thread before
-        approving it, and dismiss what is not catalog material.
+        Keysets read from geekhack Interest Check and Group Buy threads. Crawled data is never
+        exact: check every field against the thread before approving it, and dismiss what is not
+        catalog material.
       </template>
 
-      <SharedSubmissionToolbar
-        v-model:status="stateFilter"
-        :options="CANDIDATE_STATE_OPTIONS"
-      >
+      <SharedSubmissionToolbar v-model:status="stateFilter" :options="CANDIDATE_STATE_OPTIONS">
         <UInput
           v-model="search"
           icon="solar:magnifier-line-duotone"
@@ -96,9 +93,7 @@
             <span class="font-medium">
               {{ THREAD_BOARD_LABELS[row.original.thread.board] || '-' }}
             </span>
-            <span class="text-muted">
-              · {{ row.original.thread.author || 'Unknown' }}
-            </span>
+            <span class="text-muted"> · {{ row.original.thread.author || 'Unknown' }} </span>
             <p v-if="row.original.thread.changed_at" class="text-xs text-muted">
               {{ formatTimeAgo(row.original.thread.changed_at) }}
             </p>
@@ -150,10 +145,7 @@
       :ui="{ content: 'sm:max-w-4xl' }"
     >
       <template #body>
-        <div
-          v-if="approveTarget?.match_key && !approveTarget.current"
-          class="space-y-4"
-        >
+        <div v-if="approveTarget?.match_key && !approveTarget.current" class="space-y-4">
           <UAlert
             color="error"
             variant="subtle"
@@ -169,9 +161,7 @@
             color="warning"
             variant="subtle"
             icon="solar:danger-triangle-line-duotone"
-            :title="
-              underReview === 'Rejected' ? 'Keyset Rejected' : 'Keyset Under Review'
-            "
+            :title="underReview === 'Rejected' ? 'Keyset Rejected' : 'Keyset Under Review'"
             :description="
               underReview === 'Rejected'
                 ? `Keebdex rejected ${approveTarget!.match_key}, so approving this thread would publish kits under a hidden keyset. Dismiss the thread, or set the keyset's Review Status on its page first if it should be published.`
@@ -196,10 +186,7 @@
           :key="approveTarget.id"
           :candidate="approveTarget"
           :loading="approving"
-          @approve="
-            (payload, ensureProfile) =>
-              approve(approveTarget!, payload, ensureProfile)
-          "
+          @approve="(payload, ensureProfile) => approve(approveTarget!, payload, ensureProfile)"
           @cancel="approveOpen = false"
         />
       </template>
@@ -249,8 +236,6 @@ const {
 const underReview = computed(() => {
   const reviewStatus = approveTarget.value?.current?.keyset.review_status
 
-  return reviewStatus && reviewStatus !== 'Approved'
-    ? String(reviewStatus)
-    : null
+  return reviewStatus && reviewStatus !== 'Approved' ? String(reviewStatus) : null
 })
 </script>

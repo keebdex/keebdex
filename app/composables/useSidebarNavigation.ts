@@ -74,9 +74,7 @@ export function useSidebarNavigation(collapsed: Ref<boolean>) {
 
   // Personal notifications plus announcements not read yet, so a new
   // announcement brings users to the Announcements tab.
-  const unread = computed(
-    () => unreadNotifications.value + unreadAnnouncements.value,
-  )
+  const unread = computed(() => unreadNotifications.value + unreadAnnouncements.value)
 
   const isUnder = (path: string) => route.path.startsWith(path)
 

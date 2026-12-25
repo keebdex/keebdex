@@ -16,11 +16,7 @@
           :description="groupDescription(group)"
         />
 
-        <SharedSupporterPerkBadge
-          v-if="group.perk"
-          :perk="group.perk"
-          class="shrink-0 mt-0.5"
-        />
+        <SharedSupporterPerkBadge v-if="group.perk" :perk="group.perk" class="shrink-0 mt-0.5" />
 
         <USwitch
           v-if="group.items.length === 1"
@@ -28,9 +24,7 @@
           :aria-label="`${group.label} ${group.items[0]!.label.toLowerCase()} notifications`"
           :disabled="!preferences || isLocked(group)"
           class="shrink-0 mt-0.5 me-3 sm:me-4"
-          @update:model-value="
-            (enabled) => save({ [group.items[0]!.key]: !!enabled })
-          "
+          @update:model-value="(enabled) => save({ [group.items[0]!.key]: !!enabled })"
         />
       </div>
 
@@ -107,12 +101,9 @@ const groups = computed(() =>
 const { preferences, save } = useNotificationPreferences()
 
 const groupDescription = (group: NotificationPreferenceGroup) =>
-  [group.description, group.perk && perkOpenNote(group.perk)]
-    .filter(Boolean)
-    .join(' ')
+  [group.description, group.perk && perkOpenNote(group.perk)].filter(Boolean).join(' ')
 
 // A locked perk sends nothing, so its switches read off
 const isOn = (group: NotificationPreferenceGroup, key: string) =>
-  !isLocked(group) &&
-  (preferences.value ?? resolveNotificationPreferences())[key]
+  !isLocked(group) && (preferences.value ?? resolveNotificationPreferences())[key]
 </script>

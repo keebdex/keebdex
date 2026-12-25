@@ -39,8 +39,8 @@
 
       <template #body>
         <p class="text-sm text-muted">
-          Every change to the pages you manage, newest first. Select an entry to
-          review what changed and revert it.
+          Every change to the pages you manage, newest first. Select an entry to review what changed
+          and revert it.
         </p>
 
         <div v-if="loading && !revisions.length" class="space-y-3">
@@ -159,13 +159,9 @@ const domain = ref(queryValue('domain', domainItems))
 const source = ref(queryValue('source', sourceItems))
 const revisionId = ref(queryRevision())
 
-const sourceIcon = computed(
-  () => sourceItems.find((item) => item.value === source.value)?.icon,
-)
+const sourceIcon = computed(() => sourceItems.find((item) => item.value === source.value)?.icon)
 
-const filtered = computed(
-  () => domain.value !== 'all' || source.value !== 'all',
-)
+const filtered = computed(() => domain.value !== 'all' || source.value !== 'all')
 
 const showAllActions = [
   {
@@ -195,20 +191,15 @@ const load = async (older = false) => {
   loading.value = true
 
   try {
-    const result = await $fetch<{ data: Revision[]; hasMore: boolean }>(
-      '/api/revisions',
-      {
-        query: {
-          domain: domain.value === 'all' ? undefined : domain.value,
-          source: isRevisionSourceGroup(source.value)
-            ? source.value
-            : undefined,
-          hide_syncs: source.value === 'no-syncs' ? 1 : undefined,
-          groups: 20,
-          before: older ? revisions.value.at(-1)?.id : undefined,
-        },
+    const result = await $fetch<{ data: Revision[]; hasMore: boolean }>('/api/revisions', {
+      query: {
+        domain: domain.value === 'all' ? undefined : domain.value,
+        source: isRevisionSourceGroup(source.value) ? source.value : undefined,
+        hide_syncs: source.value === 'no-syncs' ? 1 : undefined,
+        groups: 20,
+        before: older ? revisions.value.at(-1)?.id : undefined,
       },
-    )
+    })
 
     revisions.value = older ? [...revisions.value, ...result.data] : result.data
     hasMore.value = result.hasMore

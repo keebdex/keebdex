@@ -17,18 +17,15 @@ export default defineEventHandler(async (event) => {
   })
   const body = await validatedBody(event, supporterPaymentUpdateBodySchema)
 
-  const { data, error } = await client.rpc(
-    'admin_update_supporter_payment',
-    {
+  const { data, error } = await client.rpc('admin_update_supporter_payment', {
     p_id: id,
     p_user_id: body.user_id,
     p_provider: body.provider,
     p_amount: body.amount,
     p_currency: body.currency.toUpperCase(),
     p_paid_at: body.paid_at ?? undefined,
-      p_note: body.note ?? undefined,
-    },
-  )
+    p_note: body.note ?? undefined,
+  })
 
   if (error) {
     throw createError(

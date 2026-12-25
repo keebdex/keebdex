@@ -21,16 +21,11 @@
         :ui="{ container: 'min-w-0', wrapper: 'min-w-0' }"
       >
         <template #header>
-          Manage all testimonials and choose which ones are featured on the
-          homepage.
+          Manage all testimonials and choose which ones are featured on the homepage.
         </template>
 
         <div class="flex justify-end px-4 py-3.5 border-b border-accented">
-          <USelect
-            v-model="featuredFilter"
-            :items="featuredFilterOptions"
-            class="w-full sm:w-52"
-          />
+          <USelect v-model="featuredFilter" :items="featuredFilterOptions" class="w-full sm:w-52" />
         </div>
 
         <UTable
@@ -79,9 +74,7 @@
         >
           <p class="text-toned text-sm text-center sm:text-left">
             Showing {{ paginationMeta.from }} to {{ paginationMeta.to }} of
-            <span class="font-semibold text-highlighted">{{
-              paginationMeta.total
-            }}</span>
+            <span class="font-semibold text-highlighted">{{ paginationMeta.total }}</span>
           </p>
 
           <UPagination
@@ -194,9 +187,7 @@ const selectedTestimonial = ref(null)
 
 watch(featuredFilter, resetPage)
 
-const editorTitle = computed(() =>
-  selectedTestimonial.value ? 'Edit Shoutout' : 'Add Shoutout',
-)
+const editorTitle = computed(() => (selectedTestimonial.value ? 'Edit Shoutout' : 'Add Shoutout'))
 
 const paginationMeta = computed(() => {
   const total = data.value?.count || 0

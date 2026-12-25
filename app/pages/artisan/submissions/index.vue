@@ -223,8 +223,7 @@ const {
   key: 'artisan-submissions',
   entity: 'Colorway',
   label: (colorway) => colorway.name,
-  leafUrl: (colorway) =>
-    `/api/makers/${colorway.maker_id}/sculpts/${colorway.sculpt_id}/colorways`,
+  leafUrl: (colorway) => `/api/makers/${colorway.maker_id}/sculpts/${colorway.sculpt_id}/colorways`,
   statusOf: (colorway) => colorway.review_status,
 })
 

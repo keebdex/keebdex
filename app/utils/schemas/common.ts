@@ -32,18 +32,11 @@ const noteSchema = (requiredMessage: string) =>
     .string()
     .trim()
     .min(1, requiredMessage)
-    .max(
-      REVIEW_NOTE_MAX_LENGTH,
-      `The note can be at most ${REVIEW_NOTE_MAX_LENGTH} characters.`,
-    )
+    .max(REVIEW_NOTE_MAX_LENGTH, `The note can be at most ${REVIEW_NOTE_MAX_LENGTH} characters.`)
 
-export const reviewNoteSchema = noteSchema(
-  'Add a note explaining why this submission is rejected.',
-)
+export const reviewNoteSchema = noteSchema('Add a note explaining why this submission is rejected.')
 
-export const deletionNoteSchema = noteSchema(
-  'Add a reason for deleting this submission.',
-)
+export const deletionNoteSchema = noteSchema('Add a reason for deleting this submission.')
 
 /**
  * The optional `{ note }` body of a staff delete; empty means none. `''` is
@@ -53,10 +46,7 @@ export const deletionNoteSchema = noteSchema(
 export const deletionNoteBodySchema = z
   .object({
     note: z
-      .preprocess(
-        (value) => (value === '' ? null : value),
-        deletionNoteSchema.nullish(),
-      )
+      .preprocess((value) => (value === '' ? null : value), deletionNoteSchema.nullish())
       .optional(),
   })
   .nullish()
@@ -72,8 +62,7 @@ export const resolutionNoteSchema = noteSchema(
  */
 export const clampedInt = (fallback: number, min: number, max: number) =>
   z.preprocess(
-    (value) =>
-      Math.min(Math.max(Math.trunc(Number(value)) || fallback, min), max),
+    (value) => Math.min(Math.max(Math.trunc(Number(value)) || fallback, min), max),
     z.number().int(),
   )
 
@@ -102,10 +91,7 @@ export const numericIdParamSchema = z.object({
  * Route params of a child record under a page, e.g. `kits/[id]` under
  * `[profile]/[keyset]`: the two parent segments plus the numeric `id`.
  */
-export const childIdParamSchema = <P extends string, S extends string>(
-  parent: P,
-  page: S,
-) =>
+export const childIdParamSchema = <P extends string, S extends string>(parent: P, page: S) =>
   numericIdParamSchema.extend({
     [parent]: z.string().min(1),
     [page]: z.string().min(1),
@@ -115,8 +101,7 @@ export const childIdParamSchema = <P extends string, S extends string>(
 export const emptyToNull = (value: unknown) => (value === '' ? null : value)
 
 /** `schema`, reading an empty input (`''`) as `null`. */
-export const blankAsNull = <T extends z.ZodType>(schema: T) =>
-  z.preprocess(emptyToNull, schema)
+export const blankAsNull = <T extends z.ZodType>(schema: T) => z.preprocess(emptyToNull, schema)
 
 export const nullableNumber = blankAsNull(z.coerce.number().nullish())
 
@@ -139,10 +124,7 @@ export const orderUpdatesSchema = z.array(
 
 export const optionalSlugSchema = z
   .string()
-  .regex(
-    /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-    'Use lowercase letters, numbers, and hyphens only',
-  )
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers, and hyphens only')
   .nullish()
   .or(z.string().min(0).max(0))
 

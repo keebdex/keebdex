@@ -31,11 +31,7 @@
     <div
       class="relative w-full flex-auto min-h-[170px] overflow-hidden rounded-[2px] border-4 border-[#8f6c26] bg-black shadow-[inset_0_0_8px_#000,0_3px_6px_rgba(0,0,0,0.5)]"
     >
-      <img
-        :src="colorway.img"
-        alt="Card Art"
-        class="h-full w-full object-cover"
-      >
+      <img :src="colorway.img" alt="Card Art" class="h-full w-full object-cover" />
     </div>
 
     <!-- DESCRIPTION & STATS TEXT BOX (Strictly Max 5-6 Lines) -->
@@ -50,9 +46,7 @@
         </div>
 
         <!-- Description Text with line clamping -->
-        <p
-          class="font-serif line-clamp-5 text-[0.8rem] leading-[1.3] break-words text-[#111827]"
-        >
+        <p class="font-serif line-clamp-5 text-[0.8rem] leading-[1.3] break-words text-[#111827]">
           {{ colorway.description }}
         </p>
       </div>
@@ -63,11 +57,7 @@
       >
         <span>
           R. Price /
-          {{
-            colorway.price
-              ? `${colorway.currency || 'USD'}${colorway.price}`
-              : '???'
-          }}
+          {{ colorway.price ? `${colorway.currency || 'USD'}${colorway.price}` : '???' }}
         </span>
         <span>Qty / {{ colorway.qty || '???' }}</span>
       </div>

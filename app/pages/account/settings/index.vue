@@ -1,27 +1,17 @@
 <template>
   <div class="space-y-8">
-    <UPageHeader
-      title="Profile"
-      description="Manage your profile information"
-    />
+    <UPageHeader title="Profile" description="Manage your profile information" />
 
     <UForm :state="user" class="space-y-4" @submit="onSubmit">
       <UFormField label="Name" name="name">
-        <UInput
-          v-model="user.name"
-          icon="solar:user-circle-line-duotone"
-          disabled
-          class="w-full"
-        />
+        <UInput v-model="user.name" icon="solar:user-circle-line-duotone" disabled class="w-full" />
       </UFormField>
 
       <UFormField label="Email" name="email">
         <UInput
           v-model="user.email"
           icon="solar:letter-line-duotone"
-          :trailing-icon="
-            user.email_verified && 'solar:verified-check-line-duotone'
-          "
+          :trailing-icon="user.email_verified && 'solar:verified-check-line-duotone'"
           disabled
           class="w-full"
           :ui="{
@@ -34,9 +24,7 @@
         <UInput
           v-model="social.discord"
           icon="simple-icons:discord"
-          :trailing-icon="
-            discordVerified && 'solar:verified-check-line-duotone'
-          "
+          :trailing-icon="discordVerified && 'solar:verified-check-line-duotone'"
           class="w-full"
           :ui="{
             trailingIcon: 'text-primary',
@@ -45,11 +33,7 @@
       </UFormField>
 
       <UFormField label="Reddit" name="reddit">
-        <UInput
-          v-model="social.reddit"
-          icon="simple-icons:reddit"
-          class="w-full"
-        />
+        <UInput v-model="social.reddit" icon="simple-icons:reddit" class="w-full" />
       </UFormField>
 
       <UFormField label="QQ" name="qq">

@@ -1,16 +1,10 @@
 <template>
   <template v-if="variant === 'help'">
-    <p
-      v-if="info && lowResolution"
-      class="mt-2 flex items-start gap-1 text-xs text-warning"
-    >
-      <UIcon
-        name="solar:danger-triangle-line-duotone"
-        class="size-4 shrink-0"
-      />
+    <p v-if="info && lowResolution" class="mt-2 flex items-start gap-1 text-xs text-warning">
+      <UIcon name="solar:danger-triangle-line-duotone" class="size-4 shrink-0" />
       <span>
-        This image is only {{ size }} px. Use one at least
-        {{ LOW_RESOLUTION_IMAGE_SIZE }} px on its longer side so it stays sharp.
+        This image is only {{ size }} px. Use one at least {{ LOW_RESOLUTION_IMAGE_SIZE }} px on its
+        longer side so it stays sharp.
       </span>
     </p>
     <p v-else-if="info" class="mt-2 text-xs text-muted">
@@ -43,13 +37,9 @@ const props = withDefaults(
 
 const info = ref<ImageInfo | null>(null)
 
-const lowResolution = computed(
-  () => !!info.value && isLowResolution(info.value),
-)
+const lowResolution = computed(() => !!info.value && isLowResolution(info.value))
 
-const size = computed(() =>
-  info.value ? `${info.value.width} × ${info.value.height}` : '',
-)
+const size = computed(() => (info.value ? `${info.value.width} × ${info.value.height}` : ''))
 
 const details = computed(() => {
   if (!info.value) return ''

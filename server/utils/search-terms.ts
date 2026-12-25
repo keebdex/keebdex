@@ -42,5 +42,4 @@ export const ilikeStartsWith = (term: string) =>
  * The same pattern as a value inside `.or('col.ilike.<value>,...')`: quoted, so
  * commas and parentheses in the term cannot add filters to the `or`.
  */
-export const ilikeOrValue = (term: string) =>
-  `"${ilikeContains(term).replace(/["\\]/g, '\\$&')}"`
+export const ilikeOrValue = (term: string) => `"${ilikeContains(term).replace(/["\\]/g, '\\$&')}"`

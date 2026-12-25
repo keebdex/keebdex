@@ -105,8 +105,7 @@ const signInOpen = ref(false)
 
 const { data, status, error, refresh } = await useAsyncData(
   () => `marketplace-matches-${authenticated.value ? user.value.uid : 'guest'}`,
-  async () =>
-    authenticated.value ? await $fetch('/api/marketplace/matches') : null,
+  async () => (authenticated.value ? await $fetch('/api/marketplace/matches') : null),
 )
 
 const sections = computed(() =>

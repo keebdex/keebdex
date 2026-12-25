@@ -8,10 +8,7 @@
       <p class="flex items-center gap-2 text-sm">
         <span v-if="unread" class="size-2 shrink-0 rounded-full bg-primary" />
         <span class="sr-only">{{ unread ? 'Unread:' : 'Read:' }}</span>
-        <span
-          class="truncate text-highlighted"
-          :class="unread ? 'font-semibold' : 'font-medium'"
-        >
+        <span class="truncate text-highlighted" :class="unread ? 'font-semibold' : 'font-medium'">
           {{ title }}
         </span>
 

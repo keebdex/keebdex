@@ -51,8 +51,7 @@ const OWNERS = {
   keyboard: {
     label: 'Brand',
     list: '/api/keyboards/brands',
-    options: (rows: any[]): Option[] =>
-      rows.map((row) => ({ label: row.name, value: row.slug })),
+    options: (rows: any[]): Option[] => rows.map((row) => ({ label: row.name, value: row.slug })),
     detail: async (key: string) => $fetch<any>(`/api/keyboards/brands/${key}`),
     save: (key: string) => `/api/keyboards/brands/${key}`,
     keyField: 'slug',
@@ -95,9 +94,7 @@ export const useSubmissionOwner = (
   )
   // Review: the slug was changed in the form (only possible while under
   // review; a published owner keeps its slug).
-  const renaming = computed(
-    () => !!reviewStatus.value && draftKey.value !== selected.value.id,
-  )
+  const renaming = computed(() => !!reviewStatus.value && draftKey.value !== selected.value.id)
 
   const { data, status, refresh } = useAsyncData<any>(
     `submission-owners-${domain}`,
@@ -109,8 +106,7 @@ export const useSubmissionOwner = (
   const label = computed(() =>
     isNew.value
       ? draft.value.name
-      : options.value.find((option) => option.value === selected.value.id)
-          ?.label,
+      : options.value.find((option) => option.value === selected.value.id)?.label,
   )
 
   if (onNew) {

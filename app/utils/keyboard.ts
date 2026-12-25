@@ -36,8 +36,7 @@ export const joinSpecList = (value: unknown) =>
   Array.isArray(value) ? value.join(', ') || null : (value as string) || null
 
 /** A list spec as an array: older rows may store a single value. */
-export const toArray = (value: unknown) =>
-  Array.isArray(value) ? value : value ? [value] : []
+export const toArray = (value: unknown) => (Array.isArray(value) ? value : value ? [value] : [])
 
 /** Whether two list specs hold the same values, in any order. */
 const sameList = (a: unknown, b: unknown) =>
@@ -49,12 +48,7 @@ export const hasTopCaseStyles = (keyboard: Specs) =>
 
 /** Sale types outside the release's regular sale (its raffle, FCFS, or
  * fulfillment), which never take the release's price. */
-export const SPECIAL_SALE_FORMATS = [
-  'Giveaway',
-  'Commission',
-  'Auction',
-  'Friends & Family',
-]
+export const SPECIAL_SALE_FORMATS = ['Giveaway', 'Commission', 'Auction', 'Friends & Family']
 
 /** Whether a variant takes its release's price when it has none of its own. */
 export const inheritsReleasePrice = (variant: Specs) =>
@@ -77,9 +71,9 @@ export const resolveVariantSpecs = (variant: Specs, release: Specs) => {
   return {
     year: (pick('release_year') as number | null) ?? null,
     price: formatPrice(
-      (own('msrp_price') || inheritsReleasePrice(variant)
-        ? pick('msrp_price')
-        : null) as number | null,
+      (own('msrp_price') || inheritsReleasePrice(variant) ? pick('msrp_price') : null) as
+        | number
+        | null,
       (own('msrp_price') && variant.currency) || release.currency,
       { stripZeros: true },
     ),
@@ -102,9 +96,7 @@ const materialItems = (materials: Specs) =>
 /** The layouts a release came in: its own when it narrows its keyboard's,
  * else every layout of the keyboard (left empty, a release inherits them). */
 export const releaseTopCaseStyles = (release: Specs, keyboard: Specs) =>
-  isBlank(release.top_case_styles)
-    ? keyboard.top_case_styles
-    : release.top_case_styles
+  isBlank(release.top_case_styles) ? keyboard.top_case_styles : release.top_case_styles
 
 /** A release's specs as spec list items, leaving out unset ones. Its layouts
  * are its own or, left empty, its keyboard's, for form factors that have
@@ -158,11 +150,7 @@ export const keyboardSpecItems = (keyboard: Specs) =>
  * sold. Each is resolved through its release. Unset ones stay, shown as a
  * dash like the keyboard's own, so every variant lists the same specs; Top
  * Case appears only for form factors that have layouts. */
-export const variantSpecItems = (
-  keyboard: Specs,
-  release: Specs,
-  variant: Specs,
-) => {
+export const variantSpecItems = (keyboard: Specs, release: Specs, variant: Specs) => {
   const resolved = resolveVariantSpecs(variant, release)
   const [caseMaterials, ...insides] = materialItems(resolved.materials)
 
@@ -216,12 +204,8 @@ export const variantTitle = (keyboard: Specs, release: Specs, variant: Specs) =>
 /** The photos for a view of a variant: `front` or `back` (each falling back
  * to the other, then to the placeholder), or `side` for both. */
 export const variantPhotos = (variant: Specs, view: string) => {
-  const front = (variant.img_front ||
-    variant.img_back ||
-    '/keyboard.png') as string
-  const back = (variant.img_back ||
-    variant.img_front ||
-    '/keyboard.png') as string
+  const front = (variant.img_front || variant.img_back || '/keyboard.png') as string
+  const back = (variant.img_back || variant.img_front || '/keyboard.png') as string
 
   if (view === 'side') {
     return [
@@ -230,9 +214,5 @@ export const variantPhotos = (variant: Specs, view: string) => {
     ]
   }
 
-  return [
-    view === 'back'
-      ? { label: 'Back', src: back }
-      : { label: 'Front', src: front },
-  ]
+  return [view === 'back' ? { label: 'Back', src: back } : { label: 'Front', src: front }]
 }

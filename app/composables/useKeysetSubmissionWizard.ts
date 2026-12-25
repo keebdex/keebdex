@@ -2,8 +2,7 @@ import { parseDate, type CalendarDate } from '@internationalized/date'
 import { createKeysetSchema, keysetKitSchema } from '~/utils/schemas/keyset'
 import { entitySelectionSchema, validateEach } from '~/utils/schemas/common'
 
-const toCalendarDate = (value?: string | null) =>
-  value ? parseDate(value) : undefined
+const toCalendarDate = (value?: string | null) => (value ? parseDate(value) : undefined)
 
 // Drives the public "submit a keyset" wizard: pick a profile, pick/create a keyset,
 // then create the kit. Reuses existing single-entity APIs; creating a new keyset
@@ -24,8 +23,7 @@ export const useKeysetSubmissionWizard = ({
 }: SubmissionWizardOptions = {}) => {
   const route = useRoute()
   const toast = useToast()
-  const { isReview, reviewStatus, canSave, canDelete } =
-    useSubmissionReview(mode)
+  const { isReview, reviewStatus, canSave, canDelete } = useSubmissionReview(mode)
 
   const queryKeyset = String(route.query.keyset || '')
   // Fall back to the profile embedded in `profile_keyset_id` (e.g.
@@ -51,9 +49,7 @@ export const useKeysetSubmissionWizard = ({
         .filter((option) => option.value)
         .map((option) => [option.value, option.label]),
     ),
-    ...(owner.isNew.value && owner.key.value
-      ? { [owner.key.value]: owner.draft.value.name }
-      : {}),
+    ...(owner.isNew.value && owner.key.value ? { [owner.key.value]: owner.draft.value.name } : {}),
   }))
 
   const keyset = ref({
@@ -120,8 +116,7 @@ export const useKeysetSubmissionWizard = ({
   const submissionKey: string = submission?.profile_keyset_id || ''
   // `profile_keyset_id` is "<profile>/<keyset>"; split it so each segment fills
   // its own route param and $fetch resolves the right typed route.
-  const [submissionProfile = '', submissionKeyset = ''] =
-    submissionKey.split('/')
+  const [submissionProfile = '', submissionKeyset = ''] = submissionKey.split('/')
 
   const keysetUnderReview = computed(
     () => !!keysetReviewStatus.value && keysetReviewStatus.value !== 'Approved',
@@ -130,10 +125,7 @@ export const useKeysetSubmissionWizard = ({
   const load = async () => {
     if (!isReview || !submission) return
 
-    await owner.load(
-      submissionProfile,
-      submission.keyset?.profile?.review_status,
-    )
+    await owner.load(submissionProfile, submission.keyset?.profile?.review_status)
     await nextTick()
     keysetMode.value = 'existing'
     existingKeyset.value = { id: submissionKey }
@@ -152,9 +144,7 @@ export const useKeysetSubmissionWizard = ({
     kits.value = [createKit(kitFields)]
 
     if (keysetUnderReview.value) {
-      const data: any = await $fetch(
-        `/api/keysets/${submissionProfile}/${submissionKeyset}`,
-      )
+      const data: any = await $fetch(`/api/keysets/${submissionProfile}/${submissionKeyset}`)
 
       keysetMode.value = 'new'
 
@@ -218,12 +208,9 @@ export const useKeysetSubmissionWizard = ({
   }
 
   const remove = () =>
-    $fetch(
-      `/api/keysets/${submissionProfile}/${submissionKeyset}/kits/${submission?.id}`,
-      {
-        method: 'delete',
-      },
-    )
+    $fetch(`/api/keysets/${submissionProfile}/${submissionKeyset}/kits/${submission?.id}`, {
+      method: 'delete',
+    })
 
   const uploading = ref(false)
 
@@ -232,14 +219,11 @@ export const useKeysetSubmissionWizard = ({
   // page, so every keyset of the profile stays reachable.
   const keysetTerm = ref('')
 
-  const { data: keysetsData, status: keysetsStatus } = useGuardedSearch(
-    '/api/search',
-    {
-      key: 'keyset-submission-keyset-search',
-      term: keysetTerm,
-      module: 'keyset',
-    },
-  )
+  const { data: keysetsData, status: keysetsStatus } = useGuardedSearch('/api/search', {
+    key: 'keyset-submission-keyset-search',
+    term: keysetTerm,
+    module: 'keyset',
+  })
 
   // Label of the picked keyset, kept apart from the search results so it still
   // shows after the term changes or when it came from a direct link.
@@ -310,9 +294,7 @@ export const useKeysetSubmissionWizard = ({
 
   const canAdvance = computed(() => [
     owner.canAdvance.value,
-    keysetMode.value === 'existing'
-      ? !!existingKeyset.value.id
-      : !!keyset.value.name?.trim(),
+    keysetMode.value === 'existing' ? !!existingKeyset.value.id : !!keyset.value.name?.trim(),
     true,
   ])
 
@@ -364,9 +346,7 @@ export const useKeysetSubmissionWizard = ({
         })
       }
 
-      toast.add(
-        successToast('add', { entity: countLabel(kits.value.length, 'kit') }),
-      )
+      toast.add(successToast('add', { entity: countLabel(kits.value.length, 'kit') }))
     } catch (error: any) {
       toast.add(errorToast(error, { showOriginalMessage: true }))
 

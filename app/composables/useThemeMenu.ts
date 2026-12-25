@@ -32,9 +32,7 @@ export function useThemeMenu() {
     onSelect: () => setTheme(preset.id),
   })
 
-  const paletteItems = computed(() =>
-    presets.filter((preset) => !preset.perk).map(toItem),
-  )
+  const paletteItems = computed(() => presets.filter((preset) => !preset.perk).map(toItem))
 
   const supporterPaletteItems = computed(() =>
     presets

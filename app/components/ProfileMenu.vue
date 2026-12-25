@@ -18,10 +18,7 @@
       <template v-if="supporter" #avatar="{ ui }">
         <span class="relative inline-flex shrink-0">
           <span class="supporter-glow" />
-          <UAvatar
-            v-bind="avatar"
-            :class="ui.avatar({ class: 'supporter-ring' })"
-          />
+          <UAvatar v-bind="avatar" :class="ui.avatar({ class: 'supporter-ring' })" />
           <span
             class="absolute -bottom-1 -right-1 flex size-4 items-center justify-center rounded-full bg-supporter ring-2 ring-(--ui-bg)"
           >
@@ -61,8 +58,7 @@ const { collapsed } = defineProps({
 })
 
 const userStore = useUserStore()
-const { authenticated, user, role, supporter, isAdmin, isModerator } =
-  storeToRefs(userStore)
+const { authenticated, user, role, supporter, isAdmin, isModerator } = storeToRefs(userStore)
 
 const avatar = computed(() => userAvatar(user.value.picture, user.value.name))
 const roleLabel = computed(() => userRoleLabel(role.value, supporter.value))
@@ -150,9 +146,7 @@ const items = computed(() => {
 
   // Staff tools: the revisions of the pages they manage, and for admins the
   // management pages
-  const staff = [isModerator.value && RECENT_CHANGES_LINK, management].filter(
-    Boolean,
-  )
+  const staff = [isModerator.value && RECENT_CHANGES_LINK, management].filter(Boolean)
 
   // Rarely needed, so folded into one submenu (Feedback sits in the sidebar)
   const about = {
@@ -236,8 +230,7 @@ const logout = async () => {
   position: absolute;
   inset: 0;
   border-radius: 9999px;
-  box-shadow: 0 0 10px 4px
-    color-mix(in oklab, var(--color-supporter) 55%, transparent);
+  box-shadow: 0 0 10px 4px color-mix(in oklab, var(--color-supporter) 55%, transparent);
   opacity: 0;
   animation: supporter-glow 2.4s ease-in-out infinite;
   pointer-events: none;

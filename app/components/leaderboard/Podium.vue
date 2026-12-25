@@ -19,9 +19,7 @@
           :class="[
             'ring-4 ring-offset-2 ring-offset-(--ui-bg)',
             place.medal?.ring,
-            place.first
-              ? 'size-20 sm:size-28 text-4xl'
-              : 'size-14 sm:size-20 text-2xl',
+            place.first ? 'size-20 sm:size-28 text-4xl' : 'size-14 sm:size-20 text-2xl',
           ]"
         />
         <span
@@ -34,30 +32,17 @@
         </span>
       </div>
 
-      <p
-        class="mt-4 w-full truncate font-semibold"
-        :class="place.first && 'sm:text-lg'"
-      >
+      <p class="mt-4 w-full truncate font-semibold" :class="place.first && 'sm:text-lg'">
         {{ place.entry.name }}
-        <UBadge
-          v-if="place.entry.user_id === meId"
-          label="You"
-          size="sm"
-          class="align-middle"
-        />
+        <UBadge v-if="place.entry.user_id === meId" label="You" size="sm" class="align-middle" />
       </p>
-      <p class="text-sm text-muted tabular-nums">
-        {{ formatNumber(place.entry.points) }} points
-      </p>
+      <p class="text-sm text-muted tabular-nums">{{ formatNumber(place.entry.points) }} points</p>
 
       <div
         class="mt-3 w-full rounded-t-lg border-t-4 bg-linear-to-b flex justify-center pt-2 sm:pt-3"
         :class="[place.medal?.step, place.height]"
       >
-        <span
-          class="text-2xl sm:text-4xl font-bold tabular-nums"
-          :class="place.medal?.text"
-        >
+        <span class="text-2xl sm:text-4xl font-bold tabular-nums" :class="place.medal?.text">
           {{ place.entry.rank }}
         </span>
       </div>

@@ -17,10 +17,10 @@ export default defineEventHandler(async (event) => {
   })
   const { user_id } = await validatedBody(event, supporterLinkBodySchema)
 
-  const { data, error } = await client.rpc(
-    'admin_link_supporter_event',
-    { p_event_id: id, p_user_id: user_id },
-  )
+  const { data, error } = await client.rpc('admin_link_supporter_event', {
+    p_event_id: id,
+    p_user_id: user_id,
+  })
 
   if (error) {
     throw createError(

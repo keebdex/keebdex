@@ -15,8 +15,7 @@ export const omitSensitive = (obj: any) => omit(obj, ['fts'])
  * review (`null`: synced from a maker's doc or site, or added by staff).
  * Pending and Rejected submissions stay in the review queue.
  */
-export const PUBLISHED_FILTER =
-  'review_status.is.null,review_status.eq.Approved'
+export const PUBLISHED_FILTER = 'review_status.is.null,review_status.eq.Approved'
 
 /**
  * Narrows a keysets query to live group buys: Confirmed sets whose
@@ -33,11 +32,7 @@ export const liveGroupBuys = <
 >(
   query: Q,
   today = isoToday(),
-) =>
-  query
-    .lte('start_date', today)
-    .gte('end_date', today)
-    .eq('status', 'Confirmed')
+) => query.lte('start_date', today).gte('end_date', today).eq('status', 'Confirmed')
 
 /**
  * `PUBLISHED_FILTER` plus the caller's own rows under review when `own` is
@@ -50,9 +45,7 @@ export const publishedOrOwnFilter = async (event: H3Event, own: unknown) => {
 
   const user = await serverSupabaseUser(event)
 
-  return user
-    ? `${PUBLISHED_FILTER},submitted_by.eq.${user.sub}`
-    : PUBLISHED_FILTER
+  return user ? `${PUBLISHED_FILTER},submitted_by.eq.${user.sub}` : PUBLISHED_FILTER
 }
 
 /**

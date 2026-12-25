@@ -1,12 +1,6 @@
 <template>
   <div class="space-y-6">
-    <UStepper
-      ref="stepper"
-      v-model="wizard.active"
-      :items="items"
-      disabled
-      class="w-full"
-    >
+    <UStepper ref="stepper" v-model="wizard.active" :items="items" disabled class="w-full">
       <template #maker>
         <SharedSubmissionEntityStep
           v-bind="ownerStep"
@@ -35,11 +29,7 @@
           :name="selectedSculptLabel"
           :to="`/artisan/maker/${maker.id}/${existingSculpt.id}`"
         >
-          <ArtisanModalSculptForm
-            v-model="sculpt"
-            :sculpts="sculpts"
-            mode="embedded"
-          />
+          <ArtisanModalSculptForm v-model="sculpt" :sculpts="sculpts" mode="embedded" />
         </SharedSubmissionEntityStep>
       </template>
 
@@ -70,10 +60,7 @@
       </template>
     </UStepper>
 
-    <SharedSubmissionWizardFooter
-      :wizard="wizard"
-      submit-label="Submit Colorways"
-    />
+    <SharedSubmissionWizardFooter :wizard="wizard" submit-label="Submit Colorways" />
   </div>
 </template>
 
@@ -129,16 +116,14 @@ const wizard = useSubmissionWizardActions({
   label: () => colorways.value[0]?.name,
   stepCount: 3,
   // A maker or sculpt proposed with the colorway is reviewed first.
-  reviewStep: () =>
-    ownerReviewStatus.value ? 0 : sculptReviewStatus.value ? 1 : 2,
+  reviewStep: () => (ownerReviewStatus.value ? 0 : sculptReviewStatus.value ? 1 : 2),
   createStep: () => (maker.value.id && existingSculpt.value.id ? 2 : 0),
   wizard: submissionWizard,
   emit,
 })
 
 const selectedSculptLabel = computed(
-  () =>
-    sculptOptions.value.find((o) => o.value === existingSculpt.value.id)?.label,
+  () => sculptOptions.value.find((o) => o.value === existingSculpt.value.id)?.label,
 )
 
 const items = computed(() => [
@@ -152,10 +137,7 @@ const items = computed(() => [
     slot: 'sculpt',
     title: 'Sculpt',
     icon: 'solar:widget-line-duotone',
-    description:
-      sculptMode.value === 'new'
-        ? sculpt.value.name
-        : selectedSculptLabel.value,
+    description: sculptMode.value === 'new' ? sculpt.value.name : selectedSculptLabel.value,
   },
   {
     slot: 'colorway',

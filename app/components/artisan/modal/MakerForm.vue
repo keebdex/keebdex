@@ -1,10 +1,5 @@
 <template>
-  <UForm
-    :schema="makerSchema"
-    :state="maker"
-    class="space-y-4"
-    @submit="onSubmit"
-  >
+  <UForm :schema="makerSchema" :state="maker" class="space-y-4" @submit="onSubmit">
     <UFormField label="Name" name="name" required>
       <UInput
         v-model.trim="maker.name"
@@ -43,10 +38,7 @@
         help: 'text-info',
       }"
     >
-      <UCheckbox
-        v-model="maker.disable_google_sync"
-        label="Disable Google Sync"
-      />
+      <UCheckbox v-model="maker.disable_google_sync" label="Disable Google Sync" />
     </UFormField>
 
     <UFormField label="Country" name="country_origin">
@@ -109,27 +101,15 @@
     </UFormField>
 
     <UFormField label="Website" name="website">
-      <UInput
-        v-model="maker.website"
-        icon="solar:earth-line-duotone"
-        class="w-full"
-      />
+      <UInput v-model="maker.website" icon="solar:earth-line-duotone" class="w-full" />
     </UFormField>
 
     <UFormField label="Instagram" name="instagram">
-      <UInput
-        v-model.trim="maker.instagram"
-        icon="simple-icons:instagram"
-        class="w-full"
-      />
+      <UInput v-model.trim="maker.instagram" icon="simple-icons:instagram" class="w-full" />
     </UFormField>
 
     <UFormField label="Discord" name="discord">
-      <UInput
-        v-model.trim="maker.discord"
-        icon="simple-icons:discord"
-        class="w-full"
-      />
+      <UInput v-model.trim="maker.discord" icon="simple-icons:discord" class="w-full" />
     </UFormField>
 
     <UFormField label="ArtisanCollector" name="artisancollector">
@@ -148,13 +128,7 @@
       <UTextarea v-model.trim="maker.bio" :rows="5" class="w-full" />
     </UFormField>
 
-    <UButton
-      v-if="mode === 'standalone'"
-      block
-      color="primary"
-      type="submit"
-      loading-auto
-    >
+    <UButton v-if="mode === 'standalone'" block color="primary" type="submit" loading-auto>
       Save
     </UButton>
   </UForm>
@@ -227,9 +201,7 @@ const addDocId = () => {
 }
 
 const removeDocId = (docIdx) => {
-  maker.value.document_ids = maker.value.document_ids.filter(
-    (d) => d !== docIdx,
-  )
+  maker.value.document_ids = maker.value.document_ids.filter((d) => d !== docIdx)
 }
 
 const onSubmit = async () => {
@@ -239,9 +211,7 @@ const onSubmit = async () => {
   const normalizedMakerId = String(rest.maker_id || '').trim()
 
   // A new maker's slug is normalized; an existing one keeps its key.
-  const makerId = isEdit
-    ? normalizedMakerId
-    : urlSlugify(normalizedMakerId || maker.value.name)
+  const makerId = isEdit ? normalizedMakerId : urlSlugify(normalizedMakerId || maker.value.name)
 
   await $fetch(`/api/makers/${makerId}`, {
     method: 'post',

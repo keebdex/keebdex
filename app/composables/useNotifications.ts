@@ -40,10 +40,7 @@ export const useNotifications = () => {
 
   type Page = { data: AppNotification[]; hasMore: boolean; unread: number }
 
-  const fetchPage = (
-    filter: NotificationFilter,
-    query: Record<string, string> = {},
-  ) =>
+  const fetchPage = (filter: NotificationFilter, query: Record<string, string> = {}) =>
     $fetch<Page>('/api/notifications', {
       query: filter === 'unread' ? { ...query, unread: '1' } : query,
     })
@@ -56,8 +53,7 @@ export const useNotifications = () => {
     for (const item of incoming) byId.set(item.id, item)
 
     items.value = [...byId.values()].sort(
-      (a, b) =>
-        b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id),
+      (a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id),
     )
   }
 
@@ -120,16 +116,13 @@ export const useNotifications = () => {
 
     return items.value.filter(
       (item) =>
-        (filter === 'all' || !item.read_at) &&
-        (!hasMore || !oldest || item.created_at >= oldest),
+        (filter === 'all' || !item.read_at) && (!hasMore || !oldest || item.created_at >= oldest),
     )
   }
 
   const refreshUnread = async () => {
     try {
-      const result = await $fetch<{ unread: number }>(
-        '/api/notifications/unread-count',
-      )
+      const result = await $fetch<{ unread: number }>('/api/notifications/unread-count')
 
       unread.value = result.unread
     } catch (error) {
@@ -162,11 +155,9 @@ export const useNotifications = () => {
     }
   }
 
-  const markRead = (notification: AppNotification) =>
-    setRead(notification, true)
+  const markRead = (notification: AppNotification) => setRead(notification, true)
 
-  const markUnread = (notification: AppNotification) =>
-    setRead(notification, false)
+  const markUnread = (notification: AppNotification) => setRead(notification, false)
 
   const markAllRead = async () => {
     const changed = items.value.filter((item) => !item.read_at)
@@ -198,10 +189,9 @@ export const useNotifications = () => {
     if (!item!.read_at) unread.value = Math.max(unread.value - 1, 0)
 
     try {
-      const result = await $fetch<{ unread: number }>(
-        `/api/notifications/${item!.id}`,
-        { method: 'delete' },
-      )
+      const result = await $fetch<{ unread: number }>(`/api/notifications/${item!.id}`, {
+        method: 'delete',
+      })
 
       unread.value = result.unread
     } catch (error) {
@@ -220,9 +210,7 @@ export const useNotifications = () => {
 
     const view = renderNotification(notification)
 
-    toast.add(
-      notificationToast({ ...view, onView: () => markRead(notification) }),
-    )
+    toast.add(notificationToast({ ...view, onView: () => markRead(notification) }))
   }
 
   // A notification changed elsewhere (realtime): read in another tab, or a

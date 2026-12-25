@@ -1,7 +1,5 @@
 <template>
-  <div
-    class="group h-[var(--card-height)] w-[var(--card-width)] select-none [perspective:1000px]"
-  >
+  <div class="group h-[var(--card-height)] w-[var(--card-width)] select-none [perspective:1000px]">
     <div
       :class="[
         'relative h-full w-full overflow-hidden rounded-2xl bg-cover bg-center p-2 shadow-[0_20px_35px_rgba(0,0,0,0.6),0_0_15px_rgba(0,0,0,0.4)] transition-[transform,box-shadow] duration-150 ease-out [transform-style:preserve-3d]',

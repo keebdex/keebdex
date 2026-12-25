@@ -3,10 +3,7 @@
        collection page and in the Wishlist Image: a Found or Sold stamp once
        it is no longer listed, Top Priority (wishlists only), and the offer or
        asking price. The parent is the `relative` photo frame. -->
-  <span
-    v-if="!item.exchange"
-    class="absolute inset-0 flex items-center justify-center"
-  >
+  <span v-if="!item.exchange" class="absolute inset-0 flex items-center justify-center">
     <span
       class="-rotate-12 rounded-md border-2 bg-default/80 font-mono font-bold uppercase tracking-widest"
       :class="[
@@ -41,10 +38,7 @@
     >
       {{ buying ? 'Offer' : 'Ask' }}
     </span>
-    <span
-      class="font-bold text-highlighted"
-      :class="compact ? 'text-xs' : 'text-base'"
-    >
+    <span class="font-bold text-highlighted" :class="compact ? 'text-xs' : 'text-base'">
       {{ item.asking_price }}
     </span>
   </span>

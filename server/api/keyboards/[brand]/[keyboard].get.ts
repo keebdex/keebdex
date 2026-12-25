@@ -51,11 +51,7 @@ export default defineEventHandler(async (event) => {
 
     if (data?.length) {
       derivations = data.map((item: any) => {
-        const {
-          brand: derivedBrand,
-          releases: derivedReleases,
-          ...derivedKeyboard
-        } = item
+        const { brand: derivedBrand, releases: derivedReleases, ...derivedKeyboard } = item
 
         const allVariants = derivedReleases.flatMap((r: any) => r.variants)
 

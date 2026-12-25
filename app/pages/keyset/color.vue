@@ -178,11 +178,7 @@ const pending = computed(() => status.value === 'pending')
 watch(debouncedTerm, resetPage)
 
 // The open color is in the URL too (`?color=<id>`), so a swatch can be linked
-const {
-  id: selectedId,
-  open: drawerOpen,
-  select: selectColor,
-} = useQuerySelection('color')
+const { id: selectedId, open: drawerOpen, select: selectColor } = useQuerySelection('color')
 
 const formOpen = ref(false)
 const editing = ref({})
@@ -210,11 +206,7 @@ const {
 })
 
 const removeColor = (color) => {
-  openDelete(
-    'Color',
-    `${color.system} ${color.code}`,
-    `/api/colors/${color.id}`,
-  )
+  openDelete('Color', `${color.system} ${color.code}`, `/api/colors/${color.id}`)
 }
 
 useSeoMeta({

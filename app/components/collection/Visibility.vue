@@ -25,12 +25,7 @@
 
         <template v-if="published">
           <UFieldGroup class="w-full">
-            <UInput
-              :model-value="url"
-              readonly
-              aria-label="Public link"
-              class="flex-1"
-            />
+            <UInput :model-value="url" readonly aria-label="Public link" class="flex-1" />
             <UButton
               label="Copy Link"
               icon="solar:link-line-duotone"
@@ -79,16 +74,12 @@ watch(
   },
 )
 
-const url = computed(
-  () => `${config.public.site.homepage}/collection/artisan/${collection.id}`,
-)
+const url = computed(() => `${config.public.site.homepage}/collection/artisan/${collection.id}`)
 
 // Published wishlists and sale lists are in the Trading Hub, as long as they
 // have a cap that is still looked for or available
 const listable = computed(() => ['want', 'sell'].includes(collection.intent))
-const hasListed = computed(() =>
-  collection.items?.some((item: any) => item.exchange),
-)
+const hasListed = computed(() => collection.items?.some((item: any) => item.exchange))
 
 const description = computed(() => {
   if (!listable.value) {

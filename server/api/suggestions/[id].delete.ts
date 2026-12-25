@@ -1,11 +1,7 @@
 import { createError, defineEventHandler } from 'h3'
 import { numericIdParamSchema } from '~/utils/schemas/common'
 import { getActorProfile } from '../../utils/admin'
-import {
-  getSuggestion,
-  suggestionError,
-  suggestionsTable,
-} from '../../utils/edit-suggestions'
+import { getSuggestion, suggestionError, suggestionsTable } from '../../utils/edit-suggestions'
 
 /**
  * Withdraws a suggestion (its submitter, while Pending) or deletes it (staff

@@ -5,8 +5,7 @@
     :description="$config.public.site.description"
     :ui="{
       // The page already sets the width and gutters
-      container:
-        'px-0 sm:px-0 lg:px-0 py-4 sm:py-10 lg:py-16 gap-10 sm:gap-y-10 lg:gap-16',
+      container: 'px-0 sm:px-0 lg:px-0 py-4 sm:py-10 lg:py-16 gap-10 sm:gap-y-10 lg:gap-16',
       // Each part rises in after the one above it (home-rise, main.css); the
       // title, the largest paint, goes first with the headline
       headline: ['mb-4 text-primary home-rise', eyebrowClass],
@@ -59,9 +58,7 @@
           class="flex flex-col-reverse gap-1 border-s border-default ps-4"
         >
           <dt class="text-sm text-muted">{{ stat.label }}</dt>
-          <dd
-            class="font-mono text-2xl font-semibold tabular-nums text-highlighted"
-          >
+          <dd class="font-mono text-2xl font-semibold tabular-nums text-highlighted">
             {{ stat.value }}
           </dd>
         </div>

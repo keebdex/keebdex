@@ -11,8 +11,7 @@ const PREVIEW_SIZE = 4
  */
 export default defineEventHandler(async (event) => {
   const user = await serverSupabaseUser(event)
-  if (!user)
-    throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
+  if (!user) throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
   if (user.sub !== event.context.params?.id)
     throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
 
@@ -36,10 +35,7 @@ export default defineEventHandler(async (event) => {
   return (data as any[]).map(({ preview, ...collection }) => ({
     ...collection,
     images: preview
-      .map(
-        (item: any) =>
-          item.artisan?.img || item.keyset?.img || item.keyboard?.img_front,
-      )
+      .map((item: any) => item.artisan?.img || item.keyset?.img || item.keyboard?.img_front)
       .filter(Boolean),
   }))
 })

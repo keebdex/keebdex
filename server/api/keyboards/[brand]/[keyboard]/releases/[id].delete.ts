@@ -27,11 +27,7 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const { data, error } = await client
-    .from('keyboard_releases')
-    .delete()
-    .eq('id', id)
-    .select('id')
+  const { data, error } = await client.from('keyboard_releases').delete().eq('id', id).select('id')
 
   if (error) {
     throw createError({

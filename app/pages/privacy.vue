@@ -72,8 +72,7 @@ const sections = [
       {
         icon: 'solar:palette-bold-duotone',
         title: 'Your preferences',
-        description:
-          'The theme and color mode you pick, so they follow you to every device.',
+        description: 'The theme and color mode you pick, so they follow you to every device.',
       },
       {
         icon: 'solar:chat-round-dots-bold-duotone',
@@ -165,8 +164,7 @@ const sections = [
       {
         icon: 'solar:pen-new-square-bold-duotone',
         title: 'Change your profile',
-        description:
-          'Edit your social names and leave the leaderboard from your account settings.',
+        description: 'Edit your social names and leave the leaderboard from your account settings.',
       },
       {
         icon: 'solar:eye-off-bold-duotone',
@@ -206,8 +204,7 @@ const sections = [
 ]
 
 const title = 'Privacy Policy'
-const description =
-  'What Keebdex keeps about you, who can see it, and how to change or remove it.'
+const description = 'What Keebdex keeps about you, who can see it, and how to change or remove it.'
 
 useSeoMeta({ title, description })
 </script>

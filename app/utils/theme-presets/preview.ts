@@ -27,11 +27,7 @@ const COLOR_REF = /^var\(--ui-color-([a-z]+)-(\d+)\)$/
  * Resolves a `--ui-*` token for a preset without relying on the active
  * theme's CSS variables, so a preview card shows that preset's real colors.
  */
-export function resolvePresetToken(
-  preset: ThemePreset,
-  mode: Mode,
-  token: string,
-): string {
+export function resolvePresetToken(preset: ThemePreset, mode: Mode, token: string): string {
   const status = token.match(/^--ui-(secondary|success|info|warning|error)$/)
   const value =
     preset.css[mode]?.[token] ??

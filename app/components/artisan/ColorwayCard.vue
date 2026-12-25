@@ -24,20 +24,11 @@
     <template #footer>
       <!-- The select takes what is left, so the card sets the popup's width -->
       <div class="flex items-center gap-2 w-full">
-        <USelect
-          v-model="cardType"
-          :items="cardTypeOptions"
-          class="flex-1 w-0 min-w-0"
-        />
+        <USelect v-model="cardType" :items="cardTypeOptions" class="flex-1 w-0 min-w-0" />
 
-        <UButton icon="solar:copy-line-duotone" @click="copyImage">
-          Copy
-        </UButton>
+        <UButton icon="solar:copy-line-duotone" @click="copyImage"> Copy </UButton>
 
-        <UButton
-          icon="solar:gallery-download-line-duotone"
-          @click="downloadImage"
-        >
+        <UButton icon="solar:gallery-download-line-duotone" @click="downloadImage">
           Download
         </UButton>
       </div>

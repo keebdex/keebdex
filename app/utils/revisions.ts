@@ -1,7 +1,4 @@
-import {
-  colorwayGdocManagedFields,
-  sculptGdocManagedFields,
-} from '~/utils/schemas/artisan'
+import { colorwayGdocManagedFields, sculptGdocManagedFields } from '~/utils/schemas/artisan'
 import {
   PAGE_ENTITY_TYPES,
   SUGGESTION_ENTITIES,
@@ -41,11 +38,7 @@ export type RevisionSource = RevisionAppSource | RevisionSyncSource
 export type RevisionAction = 'insert' | 'update' | 'delete'
 
 /** Filters of who made a change, for Recent Changes and its API. */
-export const REVISION_SOURCE_GROUPS = [
-  'editors',
-  'suggestions',
-  'syncs',
-] as const
+export const REVISION_SOURCE_GROUPS = ['editors', 'suggestions', 'syncs'] as const
 
 export type RevisionSourceGroup = (typeof REVISION_SOURCE_GROUPS)[number]
 
@@ -55,11 +48,8 @@ export const APP_REVISION_SOURCES = {
   suggestions: ['suggestion'],
 } satisfies Record<Exclude<RevisionSourceGroup, 'syncs'>, RevisionAppSource[]>
 
-export const isRevisionSourceGroup = (
-  value: unknown,
-): value is RevisionSourceGroup =>
-  typeof value === 'string' &&
-  (REVISION_SOURCE_GROUPS as readonly string[]).includes(value)
+export const isRevisionSourceGroup = (value: unknown): value is RevisionSourceGroup =>
+  typeof value === 'string' && (REVISION_SOURCE_GROUPS as readonly string[]).includes(value)
 
 export interface Revision {
   id: number
@@ -100,9 +90,8 @@ export interface RevisionColor {
 }
 
 /** A color as keysets list it (`GMK N9`), or its id until it is loaded. */
-export const keysetColorLabel = (
-  color: Partial<RevisionColor> & { id: number },
-) => (color.system ? `${color.system} ${color.code}` : `Color ${color.id}`)
+export const keysetColorLabel = (color: Partial<RevisionColor> & { id: number }) =>
+  color.system ? `${color.system} ${color.code}` : `Color ${color.id}`
 
 export interface RevisionDetail extends Revision {
   snapshot: Record<string, unknown>
@@ -159,10 +148,7 @@ const syncJobOf = (source: RevisionSource) => {
 }
 
 const titleCase = (slug: string) =>
-  slug.replace(
-    /(^|-)([a-z0-9])/g,
-    (_, dash, char) => `${dash ? ' ' : ''}${char.toUpperCase()}`,
-  )
+  slug.replace(/(^|-)([a-z0-9])/g, (_, dash, char) => `${dash ? ' ' : ''}${char.toUpperCase()}`)
 
 const sourceLabel = (source: RevisionSource) => {
   const sync = syncJobOf(source)
@@ -178,9 +164,7 @@ const sourceLabel = (source: RevisionSource) => {
 const sourceIcon = (source: RevisionSource) => {
   const sync = syncJobOf(source)
 
-  return sync
-    ? SYNC_ORIGIN_ICONS[sync.origin] || SYNC_JOBS[sync.job]?.icon
-    : SOURCE_ICONS[source]
+  return sync ? SYNC_ORIGIN_ICONS[sync.origin] || SYNC_JOBS[sync.job]?.icon : SOURCE_ICONS[source]
 }
 
 const ACTION_ICONS: Record<RevisionAction, string> = {
@@ -215,9 +199,7 @@ const person = (
 ): RevisionAuthor => ({
   key: `user:${id}`,
   name: name || fallback,
-  avatar: avatar
-    ? userAvatar(avatar, name)
-    : { icon: 'solar:user-line-duotone' },
+  avatar: avatar ? userAvatar(avatar, name) : { icon: 'solar:user-line-duotone' },
   bot: false,
 })
 
@@ -231,12 +213,7 @@ export const revisionAuthorsOf = (revision: Revision): RevisionAuthor[] => {
     const submitter = revision.suggested_by
 
     return [
-      person(
-        submitter?.id ?? null,
-        submitter?.name ?? null,
-        submitter?.avatar,
-        'A member',
-      ),
+      person(submitter?.id ?? null, submitter?.name ?? null, submitter?.avatar, 'A member'),
       ...(revision.actor
         ? [person(revision.actor, revision.actor_name, revision.actor_avatar)]
         : []),
@@ -254,14 +231,10 @@ export const revisionAuthorsOf = (revision: Revision): RevisionAuthor[] => {
   return [
     {
       key: sync ? `bot:${sync.job}` : `source:${revision.source}`,
-      name: sync
-        ? SYNC_JOBS[sync.job]?.label || titleCase(sync.job)
-        : sourceLabel(revision.source),
+      name: sync ? SYNC_JOBS[sync.job]?.label || titleCase(sync.job) : sourceLabel(revision.source),
       avatar: { icon: revisionIcon(revision) },
       bot: !!sync,
-      title: sync
-        ? `${sourceLabel(revision.source)} (${revision.source})`
-        : undefined,
+      title: sync ? `${sourceLabel(revision.source)} (${revision.source})` : undefined,
     },
   ]
 }
@@ -285,9 +258,7 @@ export const revisionAuthor = (revision: Revision) =>
 
 /** What a revision did, after its authors: `edited`, `reverted`. */
 export const revisionVerb = (revision: Revision) =>
-  revision.source === 'revert'
-    ? 'reverted'
-    : REVISION_ACTION_LABELS[revision.action].toLowerCase()
+  revision.source === 'revert' ? 'reverted' : REVISION_ACTION_LABELS[revision.action].toLowerCase()
 
 /** Whether the revision is of a page itself (maker, sculpt, keyset, ...). */
 export const isPageRevision = (revision: Pick<Revision, 'entity_type'>) =>
@@ -308,10 +279,7 @@ export const revisionRecordName = (revision: Revision) => {
   const label = revision.label || ''
   const separator = label.lastIndexOf(' - ')
 
-  return (
-    (separator >= 0 ? label.slice(separator + 3) : label) ||
-    revisionEntityLabel(revision)
-  )
+  return (separator >= 0 ? label.slice(separator + 3) : label) || revisionEntityLabel(revision)
 }
 
 /**
@@ -349,10 +317,7 @@ export type RevisionGrouping = 'page' | 'revision'
 export const revisionGroupKey = (
   revision: Pick<Revision, 'id' | 'domain' | 'parent_key'>,
   grouping: RevisionGrouping,
-) =>
-  grouping === 'page'
-    ? `page:${revision.domain}:${revision.parent_key}`
-    : `rev:${revision.id}`
+) => (grouping === 'page' ? `page:${revision.domain}:${revision.parent_key}` : `rev:${revision.id}`)
 
 export interface RevisionFieldDiff {
   key: string
@@ -366,17 +331,13 @@ const HIDDEN_FIELDS = ['fts', 'updated_at']
 const differs = (a: unknown, b: unknown) => !sameSuggestionValue(a, b)
 
 /** What the revision itself changed: every field for an insert or delete. */
-export const revisionChangeDiff = (
-  revision: RevisionDetail,
-): RevisionFieldDiff[] => {
+export const revisionChangeDiff = (revision: RevisionDetail): RevisionFieldDiff[] => {
   if (revision.action === 'update') {
-    return Object.entries(revision.changes || {}).map(
-      ([key, [before, after]]) => ({
-        key,
-        before,
-        after,
-      }),
-    )
+    return Object.entries(revision.changes || {}).map(([key, [before, after]]) => ({
+      key,
+      before,
+      after,
+    }))
   }
 
   const row = revision.snapshot
@@ -391,9 +352,7 @@ export const revisionChangeDiff = (
 }
 
 /** Fields where the record now differs from the revision's snapshot. */
-export const revisionCurrentDiff = (
-  revision: RevisionDetail,
-): RevisionFieldDiff[] => {
+export const revisionCurrentDiff = (revision: RevisionDetail): RevisionFieldDiff[] => {
   const current = revision.current
 
   if (!current) return []
@@ -417,19 +376,11 @@ export const revisionCurrentDiff = (
  * parent links, order, sync or moderation columns (the columns a suggestion
  * cannot change either).
  */
-export const revertableFields = (
-  revision: RevisionDetail,
-  diffs: RevisionFieldDiff[],
-) =>
-  diffs.filter(
-    (diff) => !isProtectedSuggestionField(revision.entity_type, diff.key),
-  )
+export const revertableFields = (revision: RevisionDetail, diffs: RevisionFieldDiff[]) =>
+  diffs.filter((diff) => !isProtectedSuggestionField(revision.entity_type, diff.key))
 
 /** Fields of an undo (`revertableFields` of the change) changed again since. */
-export const undoConflicts = (
-  revision: RevisionDetail,
-  undoFields: RevisionFieldDiff[],
-) =>
+export const undoConflicts = (revision: RevisionDetail, undoFields: RevisionFieldDiff[]) =>
   undoFields
     .filter((diff) => differs(revision.current?.[diff.key], diff.after))
     .map((diff) => diff.key)
@@ -471,9 +422,7 @@ export const syncLockedFields = (revision: RevisionDetail, keys: string[]) => {
  * its own key, a sculpt, keyset, or keyboard by its page key, under the same
  * routes.
  */
-export const revisionPagePath = (
-  revision: Pick<Revision, 'domain' | 'parent_key'>,
-) => {
+export const revisionPagePath = (revision: Pick<Revision, 'domain' | 'parent_key'>) => {
   if (!revision.parent_key) return null
 
   switch (revision.domain) {
@@ -500,9 +449,7 @@ export interface RecentChangesEntry {
  * Recent Changes: consecutive changes to the same page (sculpt, keyset or
  * keyboard with its children) as one entry, the groups the API pages by.
  */
-export const groupRecentChanges = (
-  revisions: Revision[],
-): RecentChangesEntry[] => {
+export const groupRecentChanges = (revisions: Revision[]): RecentChangesEntry[] => {
   const entries: (RecentChangesEntry & { groupKey: string })[] = []
 
   for (const revision of revisions) {
@@ -518,11 +465,7 @@ export const groupRecentChanges = (
         groupKey,
         domain: revision.domain,
         parentKey: revision.parent_key,
-        name:
-          revision.parent_name ||
-          revision.label ||
-          revision.parent_key ||
-          'Unknown page',
+        name: revision.parent_name || revision.label || revision.parent_key || 'Unknown page',
         revisions: [revision],
       })
     }
@@ -545,9 +488,7 @@ const revisionDayHeading = (date: string) => {
  * Entries (newest first) by the day of their `date`, for the revision
  * timelines and Recent Changes.
  */
-export const groupRevisionsByDay = <T extends { date: string }>(
-  entries: T[],
-) => {
+export const groupRevisionsByDay = <T extends { date: string }>(entries: T[]) => {
   const days: { value: string; title: string; entries: T[] }[] = []
 
   for (const entry of entries) {

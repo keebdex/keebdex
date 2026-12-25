@@ -1,10 +1,5 @@
 <template>
-  <UForm
-    :schema="keysetKitSchema"
-    :state="kit"
-    class="space-y-4"
-    @submit="onSubmit"
-  >
+  <UForm :schema="keysetKitSchema" :state="kit" class="space-y-4" @submit="onSubmit">
     <UFormField label="Kit" name="kit_id" required>
       <UInputMenu
         :key="status"
@@ -19,21 +14,13 @@
     </UFormField>
 
     <UFormField label="Name" name="name" help="Leave empty for standard kits">
-      <UInput
-        v-model.trim="kit.name"
-        icon="solar:text-format-line-duotone"
-        class="w-full"
-      />
+      <UInput v-model.trim="kit.name" icon="solar:text-format-line-duotone" class="w-full" />
     </UFormField>
 
     <!-- Discovered keysets replace it with a picker of the thread's images -->
     <slot name="image" :model="kit">
       <UFormField label="Image" name="img">
-        <UInput
-          v-model.trim="kit.img"
-          icon="solar:gallery-line-duotone"
-          class="w-full"
-        />
+        <UInput v-model.trim="kit.img" icon="solar:gallery-line-duotone" class="w-full" />
 
         <SharedImageUpload
           v-model="uploadedFile"
@@ -48,19 +35,11 @@
 
     <div class="grid grid-cols-2 gap-2">
       <UFormField label="Price" name="price">
-        <UInput
-          v-model.number="kit.price"
-          icon="solar:tag-price-line-duotone"
-          class="w-full"
-        />
+        <UInput v-model.number="kit.price" icon="solar:tag-price-line-duotone" class="w-full" />
       </UFormField>
 
       <UFormField label="Quantity" name="quantity">
-        <UInput
-          v-model.number="kit.qty"
-          icon="solar:hashtag-square-line-duotone"
-          class="w-full"
-        />
+        <UInput v-model.number="kit.qty" icon="solar:hashtag-square-line-duotone" class="w-full" />
       </UFormField>
     </div>
 
@@ -165,8 +144,7 @@ watch(uploadedFile, async (file) => {
     kit.value.img = await uploadImageToCloudflare({
       file,
       assignment:
-        kit.value.profile_keyset_id ||
-        `${route.params.profile || 'pending'}/pending-${Date.now()}`,
+        kit.value.profile_keyset_id || `${route.params.profile || 'pending'}/pending-${Date.now()}`,
       category: 'keyset',
     })
   } catch (error) {
@@ -179,11 +157,7 @@ watch(uploadedFile, async (file) => {
 })
 
 const onSubmit = async () => {
-  if (
-    mode !== 'standalone' ||
-    uploadingImage.value ||
-    imageUploadFailed.value
-  ) {
+  if (mode !== 'standalone' || uploadingImage.value || imageUploadFailed.value) {
     return
   }
 

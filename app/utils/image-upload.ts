@@ -28,11 +28,7 @@ const ALLOWED_IMAGE_TYPES = [
   'image/heif',
 ]
 
-export const IMAGE_UPLOAD_ACCEPT = [
-  ...ALLOWED_IMAGE_TYPES,
-  '.heic',
-  '.heif',
-].join(',')
+export const IMAGE_UPLOAD_ACCEPT = [...ALLOWED_IMAGE_TYPES, '.heic', '.heif'].join(',')
 
 export const IMAGE_UPLOAD_FORMATS_LABEL = 'JPEG, PNG, GIF, WebP, or HEIC'
 

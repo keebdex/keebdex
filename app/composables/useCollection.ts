@@ -1,8 +1,5 @@
 // `item` names what the collection holds (`keyset`), for its description
-export const useCollection = (
-  collectionId: MaybeRefOrGetter<string>,
-  item: string,
-) => {
+export const useCollection = (collectionId: MaybeRefOrGetter<string>, item: string) => {
   const userStore = useUserStore()
   const { collections } = storeToRefs(userStore)
   const router = useRouter()
@@ -12,9 +9,8 @@ export const useCollection = (
   // would call the API as a guest and get a 404).
   const requestFetch = useRequestFetch()
 
-  const { data, status, refresh } = useAsyncData(
-    `collection-${toValue(collectionId)}`,
-    () => requestFetch(`/api/collections/${toValue(collectionId)}`),
+  const { data, status, refresh } = useAsyncData(`collection-${toValue(collectionId)}`, () =>
+    requestFetch(`/api/collections/${toValue(collectionId)}`),
   )
 
   watch(
@@ -25,9 +21,7 @@ export const useCollection = (
   // After `CollectionHeaderActions` deletes it: drop it from the user's
   // collections and leave its page
   const onDeleted = () => {
-    collections.value = collections.value.filter(
-      (c: any) => c.id !== data.value?.id,
-    )
+    collections.value = collections.value.filter((c: any) => c.id !== data.value?.id)
     userStore.$patch({ collections: collections.value })
     router.go(-1)
   }
@@ -38,8 +32,7 @@ export const useCollection = (
 
   // Read through getters: the collection loads after setup, also on the server
   useSeoMeta({
-    title: () =>
-      data.value?.name ? `${data.value.name} • Collection` : 'Collection',
+    title: () => (data.value?.name ? `${data.value.name} • Collection` : 'Collection'),
     description: () => {
       if (!data.value) return undefined
 

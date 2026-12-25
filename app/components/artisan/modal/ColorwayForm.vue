@@ -1,11 +1,7 @@
 <template>
   <component :is="formWrapper" v-bind="formWrapperProps" @submit="onSubmit">
     <UFormField label="Name" name="name">
-      <UInput
-        v-model.trim="colorway.name"
-        icon="solar:text-format-line-duotone"
-        class="w-full"
-      />
+      <UInput v-model.trim="colorway.name" icon="solar:text-format-line-duotone" class="w-full" />
     </UFormField>
 
     <UFormField label="Release" name="release">
@@ -87,11 +83,7 @@
       help="Please ensure the image is square (e.g., 1:1 aspect ratio) and focused
         closely on the keycap for the best display."
     >
-      <UInput
-        v-model.trim="colorway.img"
-        icon="solar:gallery-line-duotone"
-        class="w-full"
-      />
+      <UInput v-model.trim="colorway.img" icon="solar:gallery-line-duotone" class="w-full" />
 
       <SharedImageUpload
         v-model="uploadedFile"
@@ -178,9 +170,7 @@ const saleFormats = [
     type: 'label',
     label: 'Standard',
   },
-  ...artisanSaleFormats.filter(
-    (format) => !artisanSpecialSaleFormats.includes(format),
-  ),
+  ...artisanSaleFormats.filter((format) => !artisanSpecialSaleFormats.includes(format)),
   {
     type: 'separator',
   },
@@ -188,17 +178,13 @@ const saleFormats = [
     type: 'label',
     label: 'Special',
   },
-  ...artisanSaleFormats.filter((format) =>
-    artisanSpecialSaleFormats.includes(format),
-  ),
+  ...artisanSaleFormats.filter((format) => artisanSpecialSaleFormats.includes(format)),
 ]
 
 const moderator = computed(() => userStore.isModerator)
 const showOrder = computed(() => moderator.value && !props.suggest)
 const isStandalone = computed(() => props.mode === 'standalone')
-const formWrapper = computed(() =>
-  isStandalone.value ? resolveComponent('UForm') : 'div',
-)
+const formWrapper = computed(() => (isStandalone.value ? resolveComponent('UForm') : 'div'))
 const formWrapperProps = computed(() =>
   isStandalone.value
     ? { schema: colorwaySchema, state: colorway.value, class: 'space-y-4' }
@@ -227,9 +213,7 @@ const stems = computed({
 })
 
 // Values already saved outside the list stay visible so they can be removed
-const stemItems = computed(() => [
-  ...new Set([...artisanStems, ...stems.value]),
-])
+const stemItems = computed(() => [...new Set([...artisanStems, ...stems.value])])
 
 const maxUploadSizeMb = getMaxUploadSizeMb('artisan')
 const uploading = ref(false)
@@ -240,11 +224,7 @@ const uploadedFile = ref(null)
 const originalColorway = ref({})
 
 onBeforeMount(() => {
-  Object.assign(
-    colorway.value,
-    defaultColorway(),
-    props.modelValue || props.metadata,
-  )
+  Object.assign(colorway.value, defaultColorway(), props.modelValue || props.metadata)
   originalColorway.value = { ...props.metadata }
 })
 
@@ -314,12 +294,7 @@ const onSubmit = async () => {
       )
 
       payload.overridden_fields = dirtyFields.length
-        ? [
-            ...new Set([
-              ...(originalColorway.value.overridden_fields || []),
-              ...dirtyFields,
-            ]),
-          ]
+        ? [...new Set([...(originalColorway.value.overridden_fields || []), ...dirtyFields])]
         : originalColorway.value.overridden_fields || []
     }
 

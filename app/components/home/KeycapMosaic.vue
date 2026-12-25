@@ -1,8 +1,6 @@
 <template>
   <div class="relative">
-    <div
-      class="pointer-events-none absolute inset-6 rounded-full bg-primary/15 blur-3xl"
-    />
+    <div class="pointer-events-none absolute inset-6 rounded-full bg-primary/15 blur-3xl" />
 
     <!-- Quarter-unit columns, so rows stagger like a keyboard's: the second
     row starts a quarter key in, the third three quarters (Tab, Caps Lock) -->

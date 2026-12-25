@@ -26,20 +26,14 @@
       </UPageHeader>
 
       <template v-if="groupedCollections.length">
-        <section
-          v-for="group in groupedCollections"
-          :key="group.value"
-          class="space-y-4 pt-4"
-        >
+        <section v-for="group in groupedCollections" :key="group.value" class="space-y-4 pt-4">
           <UPageHeader
             :title="`${group.label} Collections`"
             :as="detailSectionHeaderAs"
             :ui="detailSectionHeaderUi"
           />
 
-          <UPageGrid
-            class="gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4"
-          >
+          <UPageGrid class="gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             <UPageCard
               v-for="collection in group.items"
               :key="collection.id"
@@ -70,21 +64,14 @@
                     loading="lazy"
                     decoding="async"
                     class="h-full w-full object-cover"
-                    :class="
-                      collection.images.length === 3 &&
-                      index === 0 &&
-                      'row-span-2'
-                    "
+                    :class="collection.images.length === 3 && index === 0 && 'row-span-2'"
                   />
                 </div>
                 <div
                   v-else
                   class="flex h-full flex-col items-center justify-center gap-2 text-dimmed"
                 >
-                  <UIcon
-                    :name="KEEB_MODULE_ICONS[collection.category]"
-                    class="size-10"
-                  />
+                  <UIcon :name="KEEB_MODULE_ICONS[collection.category]" class="size-10" />
                   <span class="text-sm">Nothing here yet</span>
                 </div>
               </div>
@@ -95,9 +82,7 @@
                 <div class="flex items-center gap-2 text-sm font-medium">
                   <span
                     class="inline-flex items-center gap-1.5"
-                    :class="
-                      collection.published ? 'text-primary' : 'text-muted'
-                    "
+                    :class="collection.published ? 'text-primary' : 'text-muted'"
                   >
                     <UIcon
                       :name="
@@ -111,10 +96,7 @@
                   </span>
 
                   <UBadge
-                    v-if="
-                      collection.category === 'artisan' &&
-                      INTENTS[collection.intent]
-                    "
+                    v-if="collection.category === 'artisan' && INTENTS[collection.intent]"
                     v-bind="INTENTS[collection.intent]"
                     variant="subtle"
                     class="ms-auto"
@@ -160,8 +142,7 @@ const signedOutFeatures = [
   {
     icon: 'solar:library-bold-duotone',
     title: 'Shelves for Everything',
-    description:
-      'Sort your artisans, keysets, and keyboards into as many collections as you like.',
+    description: 'Sort your artisans, keysets, and keyboards into as many collections as you like.',
   },
   {
     icon: 'solar:target-bold-duotone',
@@ -201,11 +182,7 @@ const INTENTS = {
 // One photo fills the cover, two sit side by side, three put the first
 // beside the other two, four make a 2x2 grid
 const mosaicClass = (count) =>
-  count === 1
-    ? 'grid-cols-1'
-    : count === 2
-      ? 'grid-cols-2'
-      : 'grid-cols-2 grid-rows-2'
+  count === 1 ? 'grid-cols-1' : count === 2 ? 'grid-cols-2' : 'grid-cols-2 grid-rows-2'
 
 const groupedCollections = computed(() =>
   modules

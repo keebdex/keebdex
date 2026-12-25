@@ -27,28 +27,25 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const groupedProfiles = (data || []).reduce<
-    Record<string, Record<string, string>>
-  >((acc, row) => {
-    const group =
-      row.profile && groups.has(row.profile) ? row.profile : 'Others'
-
-    if (!acc[group]) {
-      acc[group] = {}
-    }
-
-    acc[group][row.profile_id] = row.name
-
-    return acc
-  }, {})
-
-  const manufacturers = (data || []).reduce<Record<string, string>>(
+  const groupedProfiles = (data || []).reduce<Record<string, Record<string, string>>>(
     (acc, row) => {
-      acc[row.profile_id] = row.name
+      const group = row.profile && groups.has(row.profile) ? row.profile : 'Others'
+
+      if (!acc[group]) {
+        acc[group] = {}
+      }
+
+      acc[group][row.profile_id] = row.name
+
       return acc
     },
     {},
   )
+
+  const manufacturers = (data || []).reduce<Record<string, string>>((acc, row) => {
+    acc[row.profile_id] = row.name
+    return acc
+  }, {})
 
   return {
     profiles: data?.map(omitSensitive),
