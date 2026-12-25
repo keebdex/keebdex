@@ -29,7 +29,7 @@
       <section class="space-y-6 pt-4">
         <UInput
           v-model="term"
-          icon="solar:magnifer-line-duotone"
+          icon="solar:magnifier-line-duotone"
           :placeholder="`Search ${systemLabel} by code or name`"
           aria-label="Search colors"
           :loading="pending"

@@ -25,7 +25,7 @@ const KEYBOARD_MATERIAL_SPECS = [
   {
     term: 'Weight',
     field: 'weight_materials',
-    icon: 'solar:weigher-line-duotone',
+    icon: 'solar:scale-line-duotone',
   },
 ] as const
 

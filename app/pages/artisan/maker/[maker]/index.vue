@@ -17,7 +17,7 @@
         <template v-if="authenticated" #actions>
           <UButton
             color="primary"
-            icon="solar:widget-add-line-duotone"
+            icon="solar:widget-plus-line-duotone"
             label="Add Sculpt"
             v-bind="addSculptTarget"
           />
@@ -88,7 +88,7 @@
 
       <section v-if="!sculpts.length" class="pt-4">
         <UEmpty
-          icon="solar:widget-add-bold-duotone"
+          icon="solar:widget-plus-bold-duotone"
           title="No Sculpts Yet"
           description="Know one of their sculpts? Submit it and our staff will review it before it goes public."
           :actions="

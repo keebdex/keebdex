@@ -25,7 +25,7 @@
           <!-- The page's actions sit with the sculpt they act on -->
           <template v-if="authenticated" #links>
             <UButton
-              icon="solar:widget-add-line-duotone"
+              icon="solar:widget-plus-line-duotone"
               color="primary"
               label="Add Colorway"
               v-bind="addColorwayTarget"

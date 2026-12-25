@@ -29,7 +29,7 @@
       <UAlert
         v-if="hasOutdated"
         description="Outdated items found during database sync. Please remove and re-add from the maker page if needed before deletion."
-        icon="solar:user-block-line-duotone"
+        icon="solar:danger-triangle-line-duotone"
         color="warning"
       />
 

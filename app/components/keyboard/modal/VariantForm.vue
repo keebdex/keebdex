@@ -175,7 +175,7 @@
     <UFormField label="Photo Credit" name="photo_credit">
       <UInput
         v-model.trim="variant.photo_credit"
-        icon="solar:camera-add-line-duotone"
+        icon="solar:camera-line-duotone"
         class="w-full"
       />
     </UFormField>

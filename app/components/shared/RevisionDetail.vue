@@ -30,7 +30,7 @@
       />
       <UButton
         label="Restore Revision"
-        icon="solar:undo-left-round-line-duotone"
+        icon="solar:history-line-duotone"
         color="primary"
         variant="solid"
         :disabled="!restoreFields.length"

@@ -16,7 +16,7 @@
       <template #item="{ element: release, index }">
         <li class="flex items-center gap-3 px-3 py-2 bg-default">
           <UIcon
-            name="solar:reorder-linear"
+            name="solar:grip-vertical-linear"
             class="release-sort-handle size-5 shrink-0 cursor-grab text-muted active:cursor-grabbing"
           />
           <span class="w-5 shrink-0 text-xs tabular-nums text-muted">

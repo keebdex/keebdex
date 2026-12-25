@@ -47,7 +47,7 @@
           :icon="
             unreadOnly
               ? 'solar:check-circle-bold-duotone'
-              : 'solar:bell-bing-bold-duotone'
+              : 'solar:megaphone-bold-duotone'
           "
           :title="unreadOnly ? 'All Caught Up' : 'No Announcements Right Now'"
           :description="
@@ -287,7 +287,7 @@ const links = computed(() => [
   },
   {
     label: 'Announcements',
-    icon: 'solar:bell-bing-line-duotone',
+    icon: 'solar:megaphone-line-duotone',
     to: { path: '/notifications', query: tabQuery('announcements') },
     active: tab.value === 'announcements',
     badge: unreadAnnouncements.value

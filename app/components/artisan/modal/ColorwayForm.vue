@@ -110,7 +110,7 @@
     >
       <UInput
         v-model.trim="colorway.photo_credit"
-        icon="solar:camera-add-line-duotone"
+        icon="solar:camera-line-duotone"
         placeholder="e.g. @username"
         class="w-full"
       />

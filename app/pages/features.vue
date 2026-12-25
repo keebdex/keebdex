@@ -220,13 +220,13 @@ const groups = [
           'Keyboards, keysets, and artisans live together in one managed database, moving beyond the artisan-only Google Docs into detailed pages you can browse, search, and collect.',
       },
       {
-        icon: 'solar:magnifer-bold-duotone',
+        icon: 'solar:magnifier-bold-duotone',
         title: 'Search Everything',
         description:
           'Find any keyboard, keyset, maker, sculpt, or colorway from one search box that updates as you type, with results grouped by category so you can jump straight to its page.',
       },
       {
-        icon: 'solar:pallete-2-bold-duotone',
+        icon: 'solar:palette-2-bold-duotone',
         title: 'Every Keycap Color',
         description:
           "Browse every keycap color as a wall of swatches, filter it by matching system or search by code or name, and see each color's hex and RGB values and the keysets that use it.",

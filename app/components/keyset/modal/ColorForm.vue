@@ -39,7 +39,7 @@
 
         <UButton
           v-if="isSystemFetchSupported"
-          icon="solar:magnifer-zoom-in-line-duotone"
+          icon="solar:cloud-download-line-duotone"
           variant="outline"
           :loading="isFetchingFromSource"
           @click="fetchColorFromSystem"

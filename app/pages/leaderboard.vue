@@ -149,7 +149,7 @@ const periodItems = [
 
 const moduleItems = [
   // Icons only on phones, so both tab groups fit the toolbar
-  { label: 'All', icon: 'solar:infinity-line-duotone', value: 'all' },
+  { label: 'All', icon: 'solar:infinite-line-duotone', value: 'all' },
   ...KEEB_MODULES.map((value) => ({
     label: KEEB_MODULE_LABELS[value],
     icon: KEEB_MODULE_ICONS[value],

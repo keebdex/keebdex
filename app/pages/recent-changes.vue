@@ -49,7 +49,7 @@
 
         <UEmpty
           v-else-if="!revisions.length"
-          icon="solar:clock-circle-bold-duotone"
+          icon="solar:history-bold-duotone"
           title="No Changes Yet"
           description="Changes to the pages you manage will be listed here as they happen."
           :actions="filtered ? showAllActions : undefined"
@@ -128,19 +128,19 @@ const sourceItems = [
   {
     label: 'Without Syncs',
     value: 'no-syncs',
-    icon: 'solar:user-speak-line-duotone',
+    icon: 'solar:bot-off-line-duotone',
   },
   {
     label: 'Editors',
     value: 'editors',
-    icon: 'solar:user-speak-line-duotone',
+    icon: 'solar:user-pen-line-duotone',
   },
   {
     label: 'Suggestions',
     value: 'suggestions',
     icon: 'solar:pen-2-line-duotone',
   },
-  { label: 'Syncs', value: 'syncs', icon: 'simple-icons:googledocs' },
+  { label: 'Syncs', value: 'syncs', icon: 'solar:bot-line-duotone' },
 ]
 
 const queryValue = (key: string, items: { value: string }[]) => {

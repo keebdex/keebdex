@@ -30,7 +30,7 @@
     <template #actions>
       <UTooltip text="Recent Changes">
         <UButton
-          icon="solar:clock-circle-line-duotone"
+          icon="solar:history-line-duotone"
           variant="ghost"
           aria-label="Recent Changes"
           to="/recent-changes"
@@ -75,7 +75,7 @@
 
         <UEmpty
           v-else-if="!revisions.length"
-          icon="solar:clock-circle-bold-duotone"
+          icon="solar:history-bold-duotone"
           title="No Changes Yet"
           :description="
             record

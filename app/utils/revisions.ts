@@ -184,9 +184,9 @@ const sourceIcon = (source: RevisionSource) => {
 }
 
 const ACTION_ICONS: Record<RevisionAction, string> = {
-  insert: 'solar:file-add-line-duotone',
+  insert: 'solar:file-plus-line-duotone',
   update: 'solar:file-pen-line-duotone',
-  delete: 'solar:file-remove-line-duotone',
+  delete: 'solar:file-x-line-duotone',
 }
 
 export const REVISION_ACTION_LABELS: Record<RevisionAction, string> = {
@@ -323,7 +323,7 @@ const ENTITY_ICONS: Record<SuggestionEntityType, string> = {
   artisan_maker: 'solar:users-group-rounded-line-duotone',
   artisan_sculpt: KEEB_MODULE_ICONS.artisan,
   artisan_colorway: 'solar:palette-line-duotone',
-  keyset_profile: 'solar:add-square-line-duotone',
+  keyset_profile: 'solar:three-squares-line-duotone',
   keyset: KEEB_MODULE_ICONS.keyset,
   keyset_kit: 'solar:box-line-duotone',
   keyboard_brand: 'solar:users-group-rounded-line-duotone',

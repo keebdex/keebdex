@@ -17,7 +17,7 @@
             </div>
             <UEmpty
               v-else-if="imageError"
-              icon="solar:gallery-remove-bold-duotone"
+              icon="solar:gallery-x-bold-duotone"
               title="Image Not Created"
               :description="imageError"
               :actions="[{ label: 'Try Again', onClick: renderImage }]"
@@ -129,7 +129,7 @@ const tabs = [
   },
   {
     label: 'Text',
-    icon: 'solar:text-line-duotone',
+    icon: 'solar:text-format-line-duotone',
     slot: 'text',
     value: 'text',
   },

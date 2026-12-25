@@ -144,7 +144,7 @@ const cardUi = {
 
 const addPhotoButton = {
   label: 'Add Photo',
-  icon: 'solar:gallery-add-line-duotone',
+  icon: 'solar:gallery-plus-line-duotone',
   size: 'sm',
   ui: { label: 'block' },
 } as const

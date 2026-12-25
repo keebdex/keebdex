@@ -121,7 +121,7 @@ const sections = [
         description: 'Keeps you signed in between visits.',
       },
       {
-        icon: 'solar:pallete-2-bold-duotone',
+        icon: 'solar:palette-2-bold-duotone',
         title: 'Appearance',
         description:
           'Remembers your theme, color mode, and sidebar size, even when you are signed out.',
@@ -169,13 +169,13 @@ const sections = [
           'Edit your social names and leave the leaderboard from your account settings.',
       },
       {
-        icon: 'solar:eye-closed-bold-duotone',
+        icon: 'solar:eye-off-bold-duotone',
         title: 'Control your collections',
         description:
           'Make a shared collection private again, or delete a collection and everything in it.',
       },
       {
-        icon: 'solar:user-cross-bold-duotone',
+        icon: 'solar:user-x-bold-duotone',
         title: 'Delete your account',
         description:
           'Send us a message through Feedback or by email and we will remove your account and the information tied to it.',

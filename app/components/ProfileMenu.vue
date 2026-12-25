@@ -43,9 +43,7 @@
       v-else
       :label="collapsed ? undefined : 'Sign In'"
       icon="solar:login-2-line-duotone"
-      :trailing-icon="
-        collapsed ? undefined : 'solar:sort-vertical-line-duotone'
-      "
+      :trailing-icon="collapsed ? undefined : 'solar:chevrons-up-down-linear'"
       variant="ghost"
       block
       :ui="{ label: 'block' }"
@@ -105,7 +103,7 @@ const items = computed(() => {
           },
           {
             label: 'Announcements',
-            icon: 'solar:bell-bing-line-duotone',
+            icon: 'solar:megaphone-line-duotone',
             to: '/admin/announcements',
           },
           {

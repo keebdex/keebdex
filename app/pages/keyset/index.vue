@@ -90,7 +90,7 @@
 
       <UEmpty
         v-else-if="status !== 'pending'"
-        icon="solar:add-square-bold-duotone"
+        icon="solar:three-squares-bold-duotone"
         title="No Profiles Yet"
         description="Submit a keyset to add the first profile to the dex."
         :actions="[

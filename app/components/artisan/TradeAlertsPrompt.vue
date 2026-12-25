@@ -1,7 +1,7 @@
 <template>
   <UAlert
     v-if="visible"
-    icon="solar:bell-bing-line-duotone"
+    icon="solar:bell-ring-line-duotone"
     color="primary"
     variant="subtle"
     :description="`${prompt.description} ${perkOpenNote('trade_alerts')}`"

@@ -142,7 +142,7 @@ const status = computed(() => {
     return {
       title: 'Supporter Perks Ended',
       description: `Your perks ended on ${supporterUntilLabel(supporterUntil.value)}. Support again to turn them back on; nothing you saved was lost.`,
-      icon: 'solar:heart-broken-line-duotone',
+      icon: 'solar:heart-crack-line-duotone',
     }
   }
 

@@ -93,7 +93,7 @@ const ROLE_NOTICES: Record<
   },
   editor: {
     article: 'an Editor',
-    icon: 'solar:user-speak-bold-duotone',
+    icon: 'solar:user-pen-bold-duotone',
     description: 'You can now review submissions and edit pages on Keebdex.',
   },
   maker: {
@@ -104,7 +104,7 @@ const ROLE_NOTICES: Record<
   },
   designer: {
     article: 'a Designer',
-    icon: 'solar:user-rounded-bold-duotone',
+    icon: 'solar:pen-tool-bold-duotone',
     description:
       'You can now manage the keysets assigned to you, with their kits and colors.',
   },

@@ -30,7 +30,7 @@ export const useSubmissionViews = () => {
   const links = computed(() => [
     {
       label: 'New',
-      icon: 'solar:file-add-line-duotone',
+      icon: 'solar:file-plus-line-duotone',
       to: { path: route.path },
       active: view.value === 'new',
       badge: pendingBadge(pending.value?.submissions || 0),

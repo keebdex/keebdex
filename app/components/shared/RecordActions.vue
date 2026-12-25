@@ -79,7 +79,7 @@ const actions = computed(() => {
       ? [
           {
             tooltip: 'History',
-            icon: 'solar:clock-circle-line-duotone',
+            icon: 'solar:history-line-duotone',
             variant,
             'aria-label': label ? `${label} History` : 'History',
             onClick: onHistory,
@@ -90,7 +90,7 @@ const actions = computed(() => {
       ? [
           {
             tooltip: 'Delete',
-            icon: 'solar:file-remove-line-duotone',
+            icon: 'solar:file-x-line-duotone',
             color: 'error' as const,
             variant,
             'aria-label': ariaLabel('Delete'),

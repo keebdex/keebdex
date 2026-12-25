@@ -16,7 +16,7 @@
         <template v-if="authenticated" #actions>
           <UButton
             color="primary"
-            icon="solar:keyboard-line-duotone"
+            icon="solar:widget-plus-line-duotone"
             label="Add Keyset"
             v-bind="addKeysetTarget"
           />
@@ -42,7 +42,7 @@
         >
           <template #empty>
             <UEmpty
-              icon="solar:keyboard-bold-duotone"
+              icon="solar:widget-bold-duotone"
               title="No Keysets Yet"
               description="Know a set in this profile? Submit it and our staff will review it before it goes public."
               :actions="
@@ -51,7 +51,7 @@
                   : [
                       {
                         label: 'Add Keyset',
-                        icon: 'solar:add-square-line-duotone',
+                        icon: 'solar:widget-plus-line-duotone',
                         ui: { label: 'block' },
                         ...addKeysetTarget,
                       },
@@ -182,7 +182,7 @@ const profileSpecs = computed(() =>
   [
     {
       term: 'Profile',
-      icon: 'solar:layers-line-duotone',
+      icon: 'solar:three-squares-line-duotone',
       description: data.value?.profile?.profile,
     },
     {
@@ -196,7 +196,7 @@ const profileSpecs = computed(() =>
 const breadcrumbs = computed(() => [
   {
     label: 'Profiles',
-    icon: 'solar:add-square-line-duotone',
+    icon: 'solar:three-squares-line-duotone',
     to: '/keyset',
   },
 ])

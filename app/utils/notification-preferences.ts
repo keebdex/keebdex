@@ -44,7 +44,7 @@ export const NOTIFICATION_PREFERENCE_GROUPS: NotificationPreferenceGroup[] = [
     label: 'Announcements',
     description:
       'News about Keebdex as toasts when you open the site. Banners at the top of the page stay on, and the Announcements tab always lists everything.',
-    icon: 'solar:bell-bing-line-duotone',
+    icon: 'solar:megaphone-line-duotone',
     items: [{ key: 'announcement_toasts', label: 'Toasts' }],
   },
   {

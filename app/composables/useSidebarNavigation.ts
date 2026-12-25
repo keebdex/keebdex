@@ -6,7 +6,7 @@ import type { Ref } from 'vue'
 // this composable.
 export const RECENT_CHANGES_LINK = {
   label: 'Recent Changes',
-  icon: 'solar:clock-circle-line-duotone',
+  icon: 'solar:history-line-duotone',
   to: '/recent-changes',
 }
 
@@ -140,8 +140,8 @@ export function useSidebarNavigation(collapsed: Ref<boolean>) {
       },
       {
         label: 'Wishlist Image',
-        icon: 'solar:magic-stick-3-line-duotone',
-        activeIcon: 'solar:magic-stick-3-bold-duotone',
+        icon: 'solar:magic-wand-3-line-duotone',
+        activeIcon: 'solar:magic-wand-3-bold-duotone',
         to: '/artisan/wishlist',
         active: route.path === '/artisan/wishlist',
       },
@@ -159,8 +159,8 @@ export function useSidebarNavigation(collapsed: Ref<boolean>) {
     section('keyset', 'Keysets', [
       {
         label: 'Profiles',
-        icon: 'solar:add-square-line-duotone',
-        activeIcon: 'solar:add-square-bold-duotone',
+        icon: 'solar:three-squares-line-duotone',
+        activeIcon: 'solar:three-squares-bold-duotone',
         to: '/keyset',
         exact: true,
         // Every keyset page except the other entries of the section.

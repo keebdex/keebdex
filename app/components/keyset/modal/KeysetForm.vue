@@ -27,7 +27,7 @@
         :content="{ hideWhenEmpty: true }"
         mode="autocomplete"
         ignore-filter
-        icon="solar:user-rounded-line-duotone"
+        icon="solar:pen-tool-line-duotone"
         placeholder="Start typing to search designers..."
         class="w-full"
       />
@@ -55,7 +55,7 @@
         <UInputMenu
           v-model.trim="keyset.sculpt"
           :items="sculpts"
-          icon="solar:widget-line-duotone"
+          icon="solar:align-vertical-center-line-duotone"
           class="w-full"
         />
       </UFormField>
@@ -146,7 +146,7 @@
     <UFormField v-if="showGbDate" label="GB Time" name="gb_date">
       <UPopover>
         <UButton
-          icon="solar:calendar-line-duotone"
+          icon="solar:calendar-range-line-duotone"
           variant="outline"
           class="w-full"
         >
@@ -171,7 +171,7 @@
     <UFormField label="Order Graph" name="order_graph">
       <UInput
         v-model.trim="keyset.order_graph"
-        icon="solar:chart-2-line-duotone"
+        icon="solar:chart-line-duotone"
         class="w-full"
       />
     </UFormField>

@@ -144,7 +144,7 @@ export const roleMap: Record<
   },
   editor: {
     label: 'Editor',
-    icon: 'solar:user-speak-line-duotone',
+    icon: 'solar:user-pen-line-duotone',
     class: 'text-warning',
     color: 'warning',
   },
@@ -156,7 +156,7 @@ export const roleMap: Record<
   },
   designer: {
     label: 'Designer',
-    icon: 'solar:user-rounded-line-duotone',
+    icon: 'solar:pen-tool-line-duotone',
     class: 'text-info',
     color: 'info',
   },

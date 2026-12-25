@@ -68,7 +68,7 @@
           },
           {
             label: 'Browse Makers',
-            icon: 'solar:magnifer-line-duotone',
+            icon: 'solar:magnifier-line-duotone',
             color: 'neutral',
             to: '/artisan/maker',
             ui: { label: 'block' },
@@ -81,7 +81,7 @@
   </UDashboardPanel>
   <SharedProtectedPage
     v-else
-    icon="solar:magic-stick-3-bold-duotone"
+    icon="solar:magic-wand-3-bold-duotone"
     title="Flex Your Wishlist"
     nav-title="Wishlist Image"
     description="Turn your artisan collections into a slick WTB, WTS, or trade image in seconds, ready to drop in Discord, Reddit, or the group chat."

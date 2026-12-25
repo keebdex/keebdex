@@ -19,7 +19,7 @@
           <UModal title="Add Keyset">
             <UButton
               color="primary"
-              icon="solar:keyboard-line-duotone"
+              icon="solar:widget-plus-line-duotone"
               label="Add Keyset"
             />
 

@@ -47,7 +47,7 @@
             <!-- No cover to show: invite the community to add one -->
             <UTooltip v-if="canAddCover" text="Add Cover">
               <UButton
-                icon="solar:gallery-add-line-duotone"
+                icon="solar:gallery-plus-line-duotone"
                 aria-label="Add Cover"
                 @click="suggest('keyset', data)"
               />
@@ -80,7 +80,7 @@
           <template v-if="authenticated" #links>
             <UTooltip text="Add Kit">
               <UButton
-                icon="solar:widget-add-line-duotone"
+                icon="solar:widget-plus-line-duotone"
                 variant="ghost"
                 aria-label="Add Kit"
                 v-bind="addKitTarget"
@@ -164,7 +164,7 @@
           <template v-if="editable" #links>
             <UTooltip text="Add Colors">
               <UButton
-                icon="solar:widget-add-line-duotone"
+                icon="solar:widget-plus-line-duotone"
                 variant="ghost"
                 aria-label="Add Colors"
                 @click="colorFormOpen = true"
@@ -371,7 +371,7 @@ const breadcrumbs = computed(() => {
   return [
     {
       label: 'Profiles',
-      icon: 'solar:add-square-line-duotone',
+      icon: 'solar:three-squares-line-duotone',
       to: '/keyset',
     },
     {
@@ -460,7 +460,7 @@ const specs = computed(() => {
     {
       term: 'Designer',
       description: data.value.designer,
-      icon: 'solar:user-speak-line-duotone',
+      icon: 'solar:pen-tool-line-duotone',
     },
     {
       term: 'Row Sculpt',
@@ -475,7 +475,7 @@ const specs = computed(() => {
     {
       term: 'Timeline',
       description: formatDateRange(data.value.start_date, data.value.end_date),
-      icon: 'solar:calendar-line-duotone',
+      icon: 'solar:calendar-range-line-duotone',
     },
   ].filter((item) => item.description)
 

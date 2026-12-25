@@ -93,7 +93,7 @@
           <UButton
             color="error"
             variant="link"
-            icon="solar:file-remove-line-duotone"
+            icon="solar:file-x-line-duotone"
             @click="removeDocId(docId)"
           />
         </template>
@@ -101,7 +101,7 @@
 
       <UButton
         label="Add Document Id"
-        icon="solar:file-add-line-duotone"
+        icon="solar:file-plus-line-duotone"
         variant="outline"
         class="w-full"
         @click="addDocId"

@@ -17,7 +17,7 @@
       >
         <UInput
           v-model="search"
-          icon="solar:magnifer-line-duotone"
+          icon="solar:magnifier-line-duotone"
           placeholder="Search keysets..."
           class="w-full sm:w-64"
         />

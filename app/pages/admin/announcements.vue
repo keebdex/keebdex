@@ -153,7 +153,7 @@
 
           <template #empty>
             <UEmpty
-              icon="solar:bell-bing-bold-duotone"
+              icon="solar:megaphone-bold-duotone"
               title="No Announcements Yet"
               description="Publish news for everyone, guests, signed-in users, or staff."
             />

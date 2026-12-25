@@ -169,12 +169,12 @@ const items = computed(() => [
     slot: 'profile',
     title: 'Profile',
     description: profileLabel.value,
-    icon: 'solar:widget-line-duotone',
+    icon: 'solar:three-squares-line-duotone',
   },
   {
     slot: 'keyset',
     title: 'Keyset',
-    icon: 'solar:keyboard-line-duotone',
+    icon: 'solar:widget-line-duotone',
     description:
       props.mode === 'review' || keysetMode.value === 'new'
         ? keyset.value.name

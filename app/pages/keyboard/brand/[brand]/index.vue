@@ -16,7 +16,7 @@
         <template v-if="authenticated" #actions>
           <UButton
             color="primary"
-            icon="solar:widget-add-line-duotone"
+            icon="solar:widget-plus-line-duotone"
             label="Add Keyboard"
             v-bind="addKeyboardTarget"
           />

@@ -40,7 +40,7 @@
 
         <UTooltip text="Enlarge">
           <UButton
-            icon="solar:magnifer-zoom-in-line-duotone"
+            icon="solar:magnifier-zoom-in-line-duotone"
             size="xs"
             variant="solid"
             aria-label="Enlarge"

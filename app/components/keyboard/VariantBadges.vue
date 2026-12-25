@@ -11,7 +11,7 @@
     <UBadge
       v-if="variant.photo_credit"
       :label="variant.photo_credit"
-      icon="solar:camera-add-line-duotone"
+      icon="solar:camera-line-duotone"
       color="info"
     />
   </div>
@@ -26,8 +26,8 @@ const { variant } = defineProps({
 })
 
 const SALE_BADGES = {
-  Auction: { icon: 'solar:hand-heart-line-duotone', color: 'warning' },
-  Giveaway: { icon: 'solar:heart-pulse-line-duotone', color: 'success' },
+  Auction: { icon: 'solar:gavel-line-duotone', color: 'warning' },
+  Giveaway: { icon: 'solar:gift-line-duotone', color: 'success' },
   Commission: { icon: 'solar:wallet-money-line-duotone', color: 'info' },
 }
 

@@ -273,8 +273,8 @@ const differenceColumns = [
 ]
 
 const STEP_ITEMS: Record<string, { title: string; icon: string }> = {
-  profile: { title: 'Profile', icon: 'solar:widget-line-duotone' },
-  keyset: { title: 'Keyset', icon: 'solar:keyboard-line-duotone' },
+  profile: { title: 'Profile', icon: 'solar:three-squares-line-duotone' },
+  keyset: { title: 'Keyset', icon: 'solar:widget-line-duotone' },
   kits: { title: 'Kits', icon: 'solar:box-line-duotone' },
   review: {
     title: 'Review',

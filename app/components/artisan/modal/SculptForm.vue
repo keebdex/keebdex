@@ -67,7 +67,7 @@
         :items="collectionOptions"
         mode="autocomplete"
         clear
-        icon="solar:widget-line-duotone"
+        icon="solar:library-line-duotone"
         placeholder="Collection name"
         class="w-full"
       />

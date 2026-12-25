@@ -70,7 +70,7 @@ const modules = computed(() => [
       {
         label: 'Search',
         to: '/artisan/search',
-        icon: 'solar:magnifer-line-duotone',
+        icon: 'solar:magnifier-line-duotone',
       },
       {
         label: 'Trading Hub',
@@ -108,7 +108,7 @@ const modules = computed(() => [
       {
         label: 'Profiles',
         to: '/keyset',
-        icon: 'solar:add-square-line-duotone',
+        icon: 'solar:three-squares-line-duotone',
       },
       {
         label: 'Group Buys',
