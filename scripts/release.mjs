@@ -68,10 +68,13 @@ const date = [
   String(now.getDate()).padStart(2, '0'),
 ].join('-')
 
+// Single-quoted YAML, where a quote inside the value is doubled.
+const quote = (value) => `'${value.replaceAll("'", "''")}'`
+
 const frontmatter = [
   '---',
-  `version: ${JSON.stringify(version)}`,
-  `title: ${JSON.stringify(name)}`,
+  `version: ${quote(version)}`,
+  `title: ${quote(name)}`,
   `date: ${date}`,
   ...(prerelease ? ['prerelease: true'] : []),
   ...authors,

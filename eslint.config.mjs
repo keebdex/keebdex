@@ -1,5 +1,4 @@
 import withNuxt from '@nuxt/eslint-config'
-import eslintConfigPrettier from 'eslint-config-prettier/flat'
 
 // Project conventions a tool can check, so the agent instructions only have to
 // give the reason. A later block replaces a rule's options instead of adding to
@@ -28,8 +27,6 @@ const dateFormatting = [
 export default withNuxt(
   // The first argument is Nuxt's options, not a config
   {},
-  // oxfmt formats the code, so the style rules it would fight are off
-  eslintConfigPrettier,
   {
     languageOptions: {
       globals: {
@@ -46,6 +43,8 @@ export default withNuxt(
   {
     files: ['**/*.vue'],
     rules: {
+      // oxfmt writes <img />, which this rule would undo
+      'vue/html-self-closing': 'off',
       'vue/block-order': ['error', { order: ['template', 'script', 'style'] }],
       'vue/no-restricted-syntax': ['error', ...dateFormatting],
       'vue/no-restricted-static-attribute': [
