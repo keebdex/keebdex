@@ -1,10 +1,5 @@
 <template>
-  <ArtisanTradeSlideover
-    v-if="trade"
-    v-model:open="open"
-    :trade="trade"
-    @closed="emit('closed')"
-  />
+  <ArtisanTradeSlideover v-if="trade" v-model:open="open" :trade="trade" @closed="emit('closed')" />
 
   <!-- Taken down or sold since the link was made -->
   <USlideover

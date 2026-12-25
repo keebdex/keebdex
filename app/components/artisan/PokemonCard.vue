@@ -24,11 +24,7 @@
     <div
       class="relative min-h-[165px] w-full flex-auto overflow-hidden border-[3px] border-[#9ca3af] bg-black shadow-[inset_0_0_6px_rgba(0,0,0,0.5),0_2px_4px_rgba(0,0,0,0.3)] [border-image:linear-gradient(to_bottom,#e5e7eb,#6b7280)_1]"
     >
-      <img
-        :src="colorway.img"
-        :alt="colorway.name"
-        class="h-full w-full object-cover"
-      >
+      <img :src="colorway.img" :alt="colorway.name" class="h-full w-full object-cover" />
     </div>
 
     <!-- POKEMON POKEDEX BAR -->
@@ -52,16 +48,11 @@
           >
             {{ colorway.sale_type }}
           </span>
-          <span
-            v-if="colorway.release"
-            class="text-xs font-black text-[#991b1b]"
-          >
+          <span v-if="colorway.release" class="text-xs font-black text-[#991b1b]">
             {{ colorway.release }}
           </span>
         </div>
-        <p
-          class="line-clamp-5 text-[12px] leading-snug font-medium break-words text-slate-900"
-        >
+        <p class="line-clamp-5 text-[12px] leading-snug font-medium break-words text-slate-900">
           {{ colorway.description }}
         </p>
         <!-- <div

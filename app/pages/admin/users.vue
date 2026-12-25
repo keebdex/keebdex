@@ -22,16 +22,11 @@
             class="min-w-0 w-full sm:flex-1"
           />
 
-          <USelect
-            v-model="role"
-            :items="filterOptions"
-            class="w-full sm:w-44"
-          />
+          <USelect v-model="role" :items="filterOptions" class="w-full sm:w-44" />
         </div>
 
         <template #header>
-          Manage roles, assignments, Supporter badges, and Supporter perks for
-          platform users.
+          Manage roles, assignments, Supporter badges, and Supporter perks for platform users.
         </template>
 
         <UTable
@@ -80,9 +75,7 @@
                 <UBadge
                   :label="supporterUntilLabel(row.original.supporter_until)"
                   variant="outline"
-                  :color="
-                    isSupporterActive(row.original) ? 'supporter' : undefined
-                  "
+                  :color="isSupporterActive(row.original) ? 'supporter' : undefined"
                   icon="solar:calendar-line-duotone"
                 />
               </UTooltip>
@@ -92,9 +85,7 @@
           <template #assignments-cell="{ row }">
             <div class="flex flex-wrap items-center gap-1 max-w-72">
               <UBadge
-                v-for="assignment in getVisibleAssignments(
-                  row.original.assignments,
-                )"
+                v-for="assignment in getVisibleAssignments(row.original.assignments)"
                 :key="assignment"
                 :label="assignment"
                 :avatar="{
@@ -130,9 +121,7 @@
         >
           <p class="text-toned text-sm text-center sm:text-left">
             Showing {{ paginationMeta.from }} to {{ paginationMeta.to }} of
-            <span class="font-semibold text-highlighted">{{
-              paginationMeta.total
-            }}</span>
+            <span class="font-semibold text-highlighted">{{ paginationMeta.total }}</span>
           </p>
 
           <UPagination
@@ -152,11 +141,7 @@
         <template #body>
           <UForm :state="form" class="space-y-4" @submit="onSubmit">
             <UFormField label="Email">
-              <UInput
-                :model-value="selectedUser?.email"
-                disabled
-                class="w-full"
-              />
+              <UInput :model-value="selectedUser?.email" disabled class="w-full" />
             </UFormField>
 
             <UFormField label="Role" name="role">
@@ -191,39 +176,24 @@
               />
             </UFormField>
 
-            <UFormField
-              label="Supporter Perks"
-              name="supporter_until"
-              :help="perksHelp"
-            >
+            <UFormField label="Supporter Perks" name="supporter_until" :help="perksHelp">
               <UFieldGroup class="w-full">
                 <UPopover>
-                  <UButton
-                    icon="solar:calendar-line-duotone"
-                    variant="outline"
-                    class="flex-1"
-                  >
+                  <UButton icon="solar:calendar-line-duotone" variant="outline" class="flex-1">
                     {{
-                      form.supporterUntil
-                        ? supporterUntilLabel(form.supporterUntil)
-                        : 'No perks'
+                      form.supporterUntil ? supporterUntilLabel(form.supporterUntil) : 'No perks'
                     }}
                   </UButton>
 
                   <template #content>
-                    <UCalendar
-                      :model-value="perksDay"
-                      @update:model-value="onPerksDay"
-                    />
+                    <UCalendar :model-value="perksDay" @update:model-value="onPerksDay" />
                   </template>
                 </UPopover>
 
                 <UButton
                   label="Lifetime"
                   variant="outline"
-                  :color="
-                    form.supporterUntil === 'infinity' ? 'supporter' : undefined
-                  "
+                  :color="form.supporterUntil === 'infinity' ? 'supporter' : undefined"
                   :ui="{ label: 'block' }"
                   @click="form.supporterUntil = 'infinity'"
                 />
@@ -272,13 +242,7 @@
                 @click="paymentVisible = true"
               />
 
-              <UButton
-                type="submit"
-                block
-                color="primary"
-                :loading="saving"
-                class="sm:flex-1"
-              >
+              <UButton type="submit" block color="primary" :loading="saving" class="sm:flex-1">
                 Save
               </UButton>
             </div>
@@ -300,11 +264,7 @@
 </template>
 
 <script setup>
-import {
-  fromDate,
-  getLocalTimeZone,
-  toCalendarDate,
-} from '@internationalized/date'
+import { fromDate, getLocalTimeZone, toCalendarDate } from '@internationalized/date'
 
 const userStore = useUserStore()
 const { isAdmin } = storeToRefs(userStore)
@@ -455,18 +415,13 @@ const perksDay = computed(() => {
   const until = form.value.supporterUntil
   if (!until || until === 'infinity') return undefined
 
-  return toCalendarDate(
-    fromDate(new Date(new Date(until).getTime() - 1), timeZone),
-  )
+  return toCalendarDate(fromDate(new Date(new Date(until).getTime() - 1), timeZone))
 })
 
 const onPerksDay = (day) => {
   if (!day) return
 
-  form.value.supporterUntil = toCalendarDate(day)
-    .add({ days: 1 })
-    .toDate(timeZone)
-    .toISOString()
+  form.value.supporterUntil = toCalendarDate(day).add({ days: 1 }).toDate(timeZone).toISOString()
 }
 
 const addPerkMonths = (months) => {
@@ -476,10 +431,7 @@ const addPerkMonths = (months) => {
   const now = Date.now()
   const base = until && new Date(until).getTime() > now ? new Date(until) : new Date(now)
 
-  form.value.supporterUntil = fromDate(base, timeZone)
-    .add({ months })
-    .toDate()
-    .toISOString()
+  form.value.supporterUntil = fromDate(base, timeZone).add({ months }).toDate().toISOString()
 }
 
 // Back to the saved value, e.g. after adding months by mistake
@@ -519,9 +471,7 @@ const openEditor = (user) => {
   form.value.role = user.role || null
   form.value.supporter = !!user.supporter
   form.value.supporterUntil = user.supporter_until || null
-  form.value.assignments = Array.isArray(user.assignments)
-    ? [...user.assignments]
-    : []
+  form.value.assignments = Array.isArray(user.assignments) ? [...user.assignments] : []
   editVisible.value = true
 }
 
@@ -539,8 +489,7 @@ const onSubmit = async () => {
   // Access (role, assignments) and the Supporter badge each get their own toast
   const accessChanged =
     role !== (user.role || null) ||
-    JSON.stringify(assignments) !==
-      JSON.stringify(normalizeAssignments(user.assignments))
+    JSON.stringify(assignments) !== JSON.stringify(normalizeAssignments(user.assignments))
   const supporterChanged = supporter !== !!user.supporter
   const supporterUntil = form.value.supporterUntil
   const perksChanged = !sameInstant(supporterUntil, user.supporter_until)
@@ -569,9 +518,7 @@ const onSubmit = async () => {
       )
     }
     if (perksChanged) {
-      toast.add(
-        successToast('update', { entity: 'Supporter perks', plural: true }),
-      )
+      toast.add(successToast('update', { entity: 'Supporter perks', plural: true }))
     }
 
     editVisible.value = false

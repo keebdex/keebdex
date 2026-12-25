@@ -79,10 +79,7 @@ export const ANNOUNCEMENT_DISPLAY_OPTIONS: {
   },
 ]
 
-export const ANNOUNCEMENT_AUDIENCE_LABELS: Record<
-  AnnouncementAudience,
-  string
-> = {
+export const ANNOUNCEMENT_AUDIENCE_LABELS: Record<AnnouncementAudience, string> = {
   all: 'Everyone',
   guest: 'Guests',
   signed_in: 'Signed-in users',
@@ -91,9 +88,7 @@ export const ANNOUNCEMENT_AUDIENCE_LABELS: Record<
 
 /** Highest priority first, then the newest. */
 export const sortAnnouncements = (items: Announcement[]) =>
-  [...items].sort(
-    (a, b) => b.priority - a.priority || b.starts_at.localeCompare(a.starts_at),
-  )
+  [...items].sort((a, b) => b.priority - a.priority || b.starts_at.localeCompare(a.starts_at))
 
 export type AnnouncementStatus = 'scheduled' | 'live' | 'ended'
 
@@ -114,8 +109,7 @@ export const announcementStatus = (
  * as the start of the next day (`ends_at` is exclusive), so a midnight end
  * belongs to the day before.
  */
-export const announcementLastDay = (endsAt: string) =>
-  new Date(new Date(endsAt).getTime() - 1)
+export const announcementLastDay = (endsAt: string) => new Date(new Date(endsAt).getTime() - 1)
 
 export const isExternalUrl = (url: string) => url.startsWith('https://')
 
@@ -171,10 +165,7 @@ export const announcementToast = (
  * dismissals live in `announcement_dismissals`, not in UBanner's localStorage.
  */
 export const announcementBanner = (
-  announcement: Pick<
-    Announcement,
-    'title' | 'icon' | 'color' | 'cta_label' | 'cta_url'
-  >,
+  announcement: Pick<Announcement, 'title' | 'icon' | 'color' | 'cta_label' | 'cta_url'>,
   onDismiss: () => void,
 ) => ({
   title: announcement.title,

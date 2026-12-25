@@ -15,10 +15,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
   }
 
-  const { id, collection, item } = await validatedParams(
-    event,
-    collectionItemParamsSchema,
-  )
+  const { id, collection, item } = await validatedParams(event, collectionItemParamsSchema)
   if (user.sub !== id) {
     throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
   }

@@ -5,16 +5,11 @@
       :key="suggestion.id"
       class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted"
     >
-      <UIcon
-        name="solar:users-group-rounded-line-duotone"
-        class="size-4 shrink-0"
-      />
+      <UIcon name="solar:users-group-rounded-line-duotone" class="size-4 shrink-0" />
       <span>Also suggested by</span>
       <UUser
         :name="suggestion.submitter?.name || 'Someone'"
-        :avatar="
-          userAvatar(suggestion.submitter?.avatar, suggestion.submitter?.name)
-        "
+        :avatar="userAvatar(suggestion.submitter?.avatar, suggestion.submitter?.name)"
         size="3xs"
         :ui="{ name: 'text-xs font-medium text-toned' }"
       />
@@ -28,10 +23,7 @@
         {{ formatSuggestionValue(field, suggestion.changes[field], values) }}
       </span>
       <span>·</span>
-      <time
-        :datetime="suggestion.created_at"
-        :title="formatDateTime(suggestion.created_at)"
-      >
+      <time :datetime="suggestion.created_at" :title="formatDateTime(suggestion.created_at)">
         {{ formatTimeAgo(suggestion.created_at) }}
       </time>
       <UButton

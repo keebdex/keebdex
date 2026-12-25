@@ -6,15 +6,12 @@
  * the rate is `SUPPORTER_DEFAULT_RATE`.
  */
 export const useSupporterRate = ({ immediate = true } = {}) => {
-  const { data, execute, status } = useFetch<SupporterRate>(
-    '/api/supporters/settings',
-    {
-      key: 'supporter-settings',
-      server: false,
-      lazy: true,
-      immediate,
-    },
-  )
+  const { data, execute, status } = useFetch<SupporterRate>('/api/supporters/settings', {
+    key: 'supporter-settings',
+    server: false,
+    lazy: true,
+    immediate,
+  })
 
   const rate = computed(() => data.value || SUPPORTER_DEFAULT_RATE)
 

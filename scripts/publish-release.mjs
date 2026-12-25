@@ -29,24 +29,16 @@ const match = source.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/)
 if (!match) fail(`content/changelog/v${version}.md has no frontmatter.`)
 
 const [, frontmatter, body] = match
-// Reads a plain or quoted YAML scalar; Prettier writes single quotes unless
-// the value contains one.
+// Reads a plain or single-quoted YAML scalar, the only quotes the files use.
 const field = (key) => {
-  const value = frontmatter
-    .match(new RegExp(`^${key}:\\s*(.+)$`, 'm'))?.[1]
-    ?.trim()
-  if (value?.startsWith('"')) return JSON.parse(value)
-  if (value?.startsWith("'")) return value.slice(1, -1).replaceAll("''", "'")
-  return value
+  const value = frontmatter.match(new RegExp(`^${key}:\\s*(.+)$`, 'm'))?.[1]?.trim()
+  return value?.startsWith("'") ? value.slice(1, -1).replaceAll("''", "'") : value
 }
 
 const title = `v${version} - ${field('title')}`
 const prerelease = field('prerelease') === 'true'
 
-const notesPath = join(
-  mkdtempSync(join(tmpdir(), 'keebdex-release-')),
-  'notes.md',
-)
+const notesPath = join(mkdtempSync(join(tmpdir(), 'keebdex-release-')), 'notes.md')
 writeFileSync(notesPath, `${body.trim()}\n`)
 
 const gh = (args) => execFileSync('gh', args, { stdio: 'inherit' })
@@ -72,9 +64,7 @@ if (exists) {
   console.log(`Updated GitHub release ${version}.`)
 } else {
   const commit = execFileSync('git', ['rev-parse', 'HEAD']).toString().trim()
-  const pushed = execFileSync('git', ['branch', '-r', '--contains', commit])
-    .toString()
-    .trim()
+  const pushed = execFileSync('git', ['branch', '-r', '--contains', commit]).toString().trim()
   if (!pushed) fail(`Push ${commit.slice(0, 8)} before publishing the release.`)
 
   gh([

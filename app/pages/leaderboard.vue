@@ -43,19 +43,12 @@
               class="flex flex-col items-center gap-3"
             >
               <USkeleton class="size-14 sm:size-20 rounded-full" />
-              <USkeleton
-                class="w-full rounded-t-lg rounded-b-none"
-                :class="height"
-              />
+              <USkeleton class="w-full rounded-t-lg rounded-b-none" :class="height" />
             </div>
           </div>
 
           <UPageList divide class="mt-8">
-            <div
-              v-for="index in 6"
-              :key="index"
-              class="flex items-center gap-4 py-3"
-            >
+            <div v-for="index in 6" :key="index" class="flex items-center gap-4 py-3">
               <USkeleton class="size-8 rounded-full" />
               <USkeleton class="size-10 rounded-full" />
               <div class="flex-1 space-y-2">
@@ -87,11 +80,7 @@
         />
 
         <template v-else>
-          <LeaderboardPodium
-            :entries="entries.slice(0, 3)"
-            :me-id="me?.user_id"
-            class="mt-4"
-          />
+          <LeaderboardPodium :entries="entries.slice(0, 3)" :me-id="me?.user_id" class="mt-4" />
 
           <div v-if="rows.length" class="mt-8">
             <LeaderboardHeader />
@@ -111,11 +100,8 @@
                     v-if="userStore.leaderboardHidden"
                     class="pb-3 pl-11 sm:pl-12 text-sm text-muted"
                   >
-                    You are hidden from the leaderboard, so only you see this
-                    rank.
-                    <ULink to="/account/settings" class="underline">
-                      Change it
-                    </ULink>
+                    You are hidden from the leaderboard, so only you see this rank.
+                    <ULink to="/account/settings" class="underline"> Change it </ULink>
                   </p>
                 </div>
 
@@ -134,8 +120,7 @@ import type { LeaderboardPeriod } from '~/utils/leaderboard'
 
 useSeoMeta({
   title: 'Leaderboard',
-  description:
-    'The collectors who add the most keyboards, keysets, and artisans to Keebdex.',
+  description: 'The collectors who add the most keyboards, keysets, and artisans to Keebdex.',
 })
 
 const route = useRoute()
@@ -165,8 +150,7 @@ const queryValue = (key: string, value: string, fallback: string) =>
   })
 
 const period = computed<LeaderboardPeriod>({
-  get: () =>
-    isLeaderboardPeriod(route.query.period) ? route.query.period : 'all',
+  get: () => (isLeaderboardPeriod(route.query.period) ? route.query.period : 'all'),
   set: (value) => queryValue('period', value, 'all'),
 })
 
@@ -192,11 +176,7 @@ const me = useLeaderboardMe(query)
 // ranks are skipped to reach it.
 const own = computed(() => leaderboardOwnRow(entries.value, me.value))
 const rows = computed(() =>
-  [...entries.value.slice(3), ...(own.value ? [own.value] : [])].sort(
-    (a, b) => a.rank - b.rank,
-  ),
+  [...entries.value.slice(3), ...(own.value ? [own.value] : [])].sort((a, b) => a.rank - b.rank),
 )
-const gap = computed(
-  () => !!own.value && own.value.rank > (entries.value.at(-1)?.rank ?? 0) + 1,
-)
+const gap = computed(() => !!own.value && own.value.rank > (entries.value.at(-1)?.rank ?? 0) + 1)
 </script>

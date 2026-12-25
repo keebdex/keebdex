@@ -1,16 +1,7 @@
 <template>
-  <UForm
-    :schema="brandSchema"
-    :state="brand"
-    class="space-y-4"
-    @submit="onSubmit"
-  >
+  <UForm :schema="brandSchema" :state="brand" class="space-y-4" @submit="onSubmit">
     <UFormField label="Name" name="name" required>
-      <UInput
-        v-model.trim="brand.name"
-        icon="solar:text-format-line-duotone"
-        class="w-full"
-      />
+      <UInput v-model.trim="brand.name" icon="solar:text-format-line-duotone" class="w-full" />
     </UFormField>
 
     <UFormField
@@ -44,27 +35,15 @@
     </UFormField>
 
     <UFormField label="Website" name="website">
-      <UInput
-        v-model.trim="brand.website"
-        icon="solar:earth-line-duotone"
-        class="w-full"
-      />
+      <UInput v-model.trim="brand.website" icon="solar:earth-line-duotone" class="w-full" />
     </UFormField>
 
     <UFormField label="Instagram" name="instagram">
-      <UInput
-        v-model.trim="brand.instagram"
-        icon="simple-icons:instagram"
-        class="w-full"
-      />
+      <UInput v-model.trim="brand.instagram" icon="simple-icons:instagram" class="w-full" />
     </UFormField>
 
     <UFormField label="Discord" name="discord">
-      <UInput
-        v-model.trim="brand.discord"
-        icon="simple-icons:discord"
-        class="w-full"
-      />
+      <UInput v-model.trim="brand.discord" icon="simple-icons:discord" class="w-full" />
     </UFormField>
 
     <UFormField
@@ -75,13 +54,7 @@
       <UTextarea v-model.trim="brand.bio" :rows="5" class="w-full" />
     </UFormField>
 
-    <UButton
-      v-if="mode === 'standalone'"
-      block
-      color="primary"
-      type="submit"
-      loading-auto
-    >
+    <UButton v-if="mode === 'standalone'" block color="primary" type="submit" loading-auto>
       Save
     </UButton>
   </UForm>

@@ -7,8 +7,7 @@ export const useArtisanSubmissionWizard = ({
 }: SubmissionWizardOptions = {}) => {
   const route = useRoute()
   const toast = useToast()
-  const { isReview, reviewStatus, canSave, canDelete } =
-    useSubmissionReview(mode)
+  const { isReview, reviewStatus, canSave, canDelete } = useSubmissionReview(mode)
 
   const maker = ref({ id: String(route.query.maker || '') })
   const sculptMode = ref('existing')
@@ -48,9 +47,7 @@ export const useArtisanSubmissionWizard = ({
   )
 
   // /api/makers/[maker] returns `sculpts` keyed by sculpt_id, not an array.
-  const sculpts = computed(() =>
-    Object.values(makerDetail.value?.sculpts || {}),
-  )
+  const sculpts = computed(() => Object.values(makerDetail.value?.sculpts || {}))
 
   const sculptOptions = computed(() =>
     sculpts.value.map((sculpt: any) => ({
@@ -81,14 +78,10 @@ export const useArtisanSubmissionWizard = ({
 
   const rawOrderOverride = route.params.order ?? route.query.order
   const orderOverride =
-    rawOrderOverride !== undefined && rawOrderOverride !== ''
-      ? Number(rawOrderOverride)
-      : NaN
+    rawOrderOverride !== undefined && rawOrderOverride !== '' ? Number(rawOrderOverride) : NaN
 
   const selectedSculptDetail = computed(() =>
-    sculpts.value.find(
-      (item: any) => item.sculpt_id === existingSculpt.value.id,
-    ),
+    sculpts.value.find((item: any) => item.sculpt_id === existingSculpt.value.id),
   )
 
   // Where new colorways start counting from: an explicit override, or the
@@ -129,10 +122,8 @@ export const useArtisanSubmissionWizard = ({
 
   const sculptReviewStatus = ref<string | null>(null)
 
-  const colorwaysUrl = (
-    sculptId = existingSculpt.value.id,
-    makerId = maker.value.id,
-  ) => `/api/makers/${makerId}/sculpts/${sculptId}/colorways`
+  const colorwaysUrl = (sculptId = existingSculpt.value.id, makerId = maker.value.id) =>
+    `/api/makers/${makerId}/sculpts/${sculptId}/colorways`
 
   const load = async () => {
     if (!isReview || !submission) return
@@ -174,17 +165,14 @@ export const useArtisanSubmissionWizard = ({
     await owner.save()
 
     if (sculptReviewStatus.value) {
-      await $fetch(
-        `/api/makers/${maker.value.id}/sculpts/${existingSculpt.value.id}`,
-        {
-          method: 'post',
-          body: {
-            ...sculpt.value,
-            maker_id: maker.value.id,
-            sculpt_id: existingSculpt.value.id,
-          },
+      await $fetch(`/api/makers/${maker.value.id}/sculpts/${existingSculpt.value.id}`, {
+        method: 'post',
+        body: {
+          ...sculpt.value,
+          maker_id: maker.value.id,
+          sculpt_id: existingSculpt.value.id,
         },
-      )
+      })
     }
 
     await $fetch(colorwaysUrl(), {
@@ -215,9 +203,7 @@ export const useArtisanSubmissionWizard = ({
   // past a step whose entity hasn't been picked yet.
   const canAdvance = computed(() => [
     owner.canAdvance.value,
-    sculptMode.value === 'existing'
-      ? !!existingSculpt.value.id
-      : !!sculpt.value.name?.trim(),
+    sculptMode.value === 'existing' ? !!existingSculpt.value.id : !!sculpt.value.name?.trim(),
     true,
   ])
 
@@ -278,11 +264,7 @@ export const useArtisanSubmissionWizard = ({
         createdColorways.push(created)
       }
 
-      if (
-        createdColorways.some(
-          (colorway) => colorway?.review_status === 'Pending',
-        )
-      ) {
+      if (createdColorways.some((colorway) => colorway?.review_status === 'Pending')) {
         toast.add(noticeToast('submission_pending'))
       } else {
         toast.add(

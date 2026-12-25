@@ -67,11 +67,7 @@ const viewAllRow = ({ id, label, items, total, viewAllTo }) => {
 
 const fetchedGroups = computed(() => {
   const raw = data.value
-  const groups = Array.isArray(raw)
-    ? raw
-    : Array.isArray(raw?.data)
-      ? raw.data
-      : []
+  const groups = Array.isArray(raw) ? raw : Array.isArray(raw?.data) ? raw.data : []
 
   return groups.map(({ total, viewAllTo, ...group }) => {
     const items = (group.items || []).map(addAvatarUi)

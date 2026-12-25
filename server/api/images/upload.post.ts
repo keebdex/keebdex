@@ -12,34 +12,20 @@ interface CloudflareImageUploadResponse {
   }
 }
 
-function resolveUploadLimit(
-  config: ReturnType<typeof useRuntimeConfig>,
-  category?: KeebModule,
-) {
+function resolveUploadLimit(config: ReturnType<typeof useRuntimeConfig>, category?: KeebModule) {
   if (!category) {
     return 5
   }
 
   const maxSizeMap =
-    (config.public.upload?.max_image_size as Partial<
-      Record<KeebModule, number>
-    >) || {}
+    (config.public.upload?.max_image_size as Partial<Record<KeebModule, number>>) || {}
 
   return Number(maxSizeMap[category]) || 10
 }
 
 // HEVC-coded HEIF brands. The generic mif1/msf1 are left out: they only say
 // "HEIF container", and AVIF files use them too
-const HEIC_BRANDS = [
-  'heic',
-  'heix',
-  'heim',
-  'heis',
-  'hevc',
-  'hevx',
-  'hevm',
-  'hevs',
-]
+const HEIC_BRANDS = ['heic', 'heix', 'heim', 'heis', 'hevc', 'hevx', 'hevm', 'hevs']
 
 const ascii = (bytes: Uint8Array, start: number, end: number) =>
   String.fromCharCode(...bytes.subarray(start, end))
@@ -126,9 +112,7 @@ export default defineEventHandler(async (event) => {
   })
 
   const file = formData.get('file')
-  const assignment = String(
-    formData.get('assignment') || formData.get('maker_id') || '',
-  ).trim()
+  const assignment = String(formData.get('assignment') || formData.get('maker_id') || '').trim()
   const category = String(formData.get('category') || '')
     .trim()
     .toLowerCase() as KeebModule
@@ -191,11 +175,7 @@ export default defineEventHandler(async (event) => {
 
   const body = new FormData()
   // Send the detected type and a server-chosen name, never the client's
-  body.append(
-    'file',
-    new Blob([file], { type: imageType.mime }),
-    `upload.${imageType.ext}`,
-  )
+  body.append('file', new Blob([file], { type: imageType.mime }), `upload.${imageType.ext}`)
 
   const response = await $fetch<CloudflareImageUploadResponse>(
     `https://api.cloudflare.com/client/v4/accounts/${accountId}/images/v1`,
@@ -211,16 +191,13 @@ export default defineEventHandler(async (event) => {
   if (!response.success || !response.result?.id) {
     throw createError({
       statusCode: 502,
-      statusMessage:
-        response.errors?.[0]?.message || 'Cloudflare image upload failed',
+      statusMessage: response.errors?.[0]?.message || 'Cloudflare image upload failed',
     })
   }
 
   // Cloudflare lists the image's named variants with the account's own
   // delivery URL, so uploads never depend on a configured hash
-  const imageUrl = response.result.variants?.find((url) =>
-    url.endsWith('/public'),
-  )
+  const imageUrl = response.result.variants?.find((url) => url.endsWith('/public'))
 
   if (!imageUrl) {
     throw createError({

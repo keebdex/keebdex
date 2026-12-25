@@ -1,0 +1,5 @@
+# Formatting-only commits, skipped by git blame (GitHub reads this file too).
+# Locally: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: format the codebase with oxfmt
+42481f87a5a9101a76c1b0c8baca2d2230db4992

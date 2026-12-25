@@ -16,12 +16,7 @@ export default defineEventHandler(async (event) => {
   )
   const body = await validatedBody(event, colorwayBodySchema)
   // Staff reviewing a colorway can approve/reject it while saving.
-  const moderation = getModerationOverride(
-    body?.action,
-    user.sub,
-    isStaff,
-    body?.note,
-  )
+  const moderation = getModerationOverride(body?.action, user.sub, isStaff, body?.note)
   const colorway: TablesInsert<'artisan_colorways'> = {
     ...pickTableFields('artisan_colorways', body, MODERATION_FIELDS),
     maker_id: maker!,
@@ -35,9 +30,7 @@ export default defineEventHandler(async (event) => {
     (!colorway.colorway_id || selfMakers.includes(String(maker)))
   ) {
     const slug = slugify(String(colorway.name), { lower: true })
-    colorway.colorway_id = crc32(
-      `${maker}-${sculpt}-${slug}-${colorway.order}`,
-    ).toString(16)
+    colorway.colorway_id = crc32(`${maker}-${sculpt}-${slug}-${colorway.order}`).toString(16)
   }
 
   let result

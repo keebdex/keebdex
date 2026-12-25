@@ -5,17 +5,9 @@
     </template>
 
     <template #body>
-      <UPageHeader
-        :title="data?.name"
-        :description="data?.message"
-        :ui="detailPageHeaderUi(false)"
-      >
+      <UPageHeader :title="data?.name" :description="data?.message" :ui="detailPageHeaderUi(false)">
         <template v-if="isOwner" #links>
-          <CollectionHeaderActions
-            :collection="data"
-            @updated="refresh"
-            @deleted="onDeleted"
-          />
+          <CollectionHeaderActions :collection="data" @updated="refresh" @deleted="onDeleted" />
         </template>
       </UPageHeader>
 
@@ -40,11 +32,7 @@
           </template>
 
           <template v-if="isOwner" #footer-end>
-            <CollectionItemNote
-              :item="item"
-              :name="keyset.name"
-              @saved="refresh"
-            />
+            <CollectionItemNote :item="item" :name="keyset.name" @saved="refresh" />
 
             <UTooltip text="Remove">
               <UButton

@@ -30,9 +30,7 @@ export default defineEventHandler(async (event) => {
   let request = client
     .from('supporter_events')
     .select(
-      view === 'all'
-        ? `${SUPPORTER_EVENT_COLUMNS}, ${USER_COLUMN}`
-        : SUPPORTER_EVENT_COLUMNS,
+      view === 'all' ? `${SUPPORTER_EVENT_COLUMNS}, ${USER_COLUMN}` : SUPPORTER_EVENT_COLUMNS,
       { count: 'exact' },
     )
     .order('created_at', { ascending: false })

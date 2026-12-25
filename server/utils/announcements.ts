@@ -7,10 +7,7 @@ export const ANNOUNCEMENT_FIELDS =
 export const ANNOUNCEMENT_TOASTS_PREFERENCE = 'announcement_toasts'
 
 /** Maps a failed announcement write to an API error. */
-export const announcementWriteError = (error: {
-  code?: string
-  message: string
-}) => {
+export const announcementWriteError = (error: { code?: string; message: string }) => {
   // unique_violation: the key is taken.
   if (error.code === '23505') {
     return createError({

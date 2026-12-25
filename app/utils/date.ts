@@ -19,8 +19,7 @@ type DateInput = string | Date
 // render different text and break hydration.
 const plainSpaces = (text: string) => text.replace(/[\u2009\u202f]/g, ' ')
 
-const asDate = (date: DateInput) =>
-  date instanceof Date ? date : new Date(date)
+const asDate = (date: DateInput) => (date instanceof Date ? date : new Date(date))
 
 export const toISODate = (date: CalendarDate) => date.toString()
 
@@ -37,9 +36,7 @@ export const formatDateRange = (
   fromDate: DateInput | null | undefined,
   toDate: DateInput | null | undefined,
 ) =>
-  fromDate && toDate
-    ? plainSpaces(dateFormatter.formatRange(asDate(fromDate), asDate(toDate)))
-    : ''
+  fromDate && toDate ? plainSpaces(dateFormatter.formatRange(asDate(fromDate), asDate(toDate))) : ''
 
 const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ['year', 60 * 60 * 24 * 365],
@@ -79,6 +76,4 @@ export const startOfDay = (date: DateInput) => {
 
 /** Calendar days between the date and `now`: 0 today, 1 yesterday. */
 export const daysAgo = (date: DateInput, now: DateInput = new Date()) =>
-  Math.round(
-    (startOfDay(now).getTime() - startOfDay(date).getTime()) / 86_400_000,
-  )
+  Math.round((startOfDay(now).getTime() - startOfDay(date).getTime()) / 86_400_000)

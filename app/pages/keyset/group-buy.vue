@@ -10,18 +10,10 @@
     </template>
 
     <template #body>
-      <UPageHeader
-        :title="tab.title"
-        :description="tab.description"
-        :ui="listingPageHeaderUi"
-      >
+      <UPageHeader :title="tab.title" :description="tab.description" :ui="listingPageHeaderUi">
         <template v-if="isAdmin" #links>
           <UModal title="Add Keyset">
-            <UButton
-              color="primary"
-              icon="solar:widget-plus-line-duotone"
-              label="Add Keyset"
-            />
+            <UButton color="primary" icon="solar:widget-plus-line-duotone" label="Add Keyset" />
 
             <template #body="{ close }">
               <KeysetModalKeysetForm
@@ -49,11 +41,7 @@
           <template #empty>
             <UEmpty
               :icon="tab.emptyIcon"
-              :title="
-                status === 'live'
-                  ? 'Nothing Live Right Now'
-                  : 'No Interest Checks Open'
-              "
+              :title="status === 'live' ? 'Nothing Live Right Now' : 'No Interest Checks Open'"
               :description="
                 status === 'live'
                   ? 'No group buy is running today. Check the interest checks for what is coming next.'

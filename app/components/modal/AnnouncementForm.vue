@@ -1,17 +1,7 @@
 <template>
-  <UForm
-    :state="form"
-    :validate="validate"
-    class="space-y-4"
-    @submit="onSubmit"
-  >
+  <UForm :state="form" :validate="validate" class="space-y-4" @submit="onSubmit">
     <UFormField label="Title" name="title" required>
-      <UInput
-        v-model="form.title"
-        :maxlength="80"
-        class="w-full"
-        @update:model-value="syncKey"
-      />
+      <UInput v-model="form.title" :maxlength="80" class="w-full" @update:model-value="syncKey" />
     </UFormField>
 
     <UFormField
@@ -34,13 +24,7 @@
     </UFormField>
 
     <UFormField label="Description" name="description">
-      <UTextarea
-        v-model="form.description"
-        :rows="3"
-        :maxlength="280"
-        autoresize
-        class="w-full"
-      />
+      <UTextarea v-model="form.description" :rows="3" :maxlength="280" autoresize class="w-full" />
     </UFormField>
 
     <div class="grid gap-4 sm:grid-cols-2">
@@ -58,12 +42,7 @@
       </UFormField>
 
       <UFormField label="Button Label" name="cta_label">
-        <UInput
-          v-model="form.cta_label"
-          :maxlength="30"
-          placeholder="e.g. Try It"
-          class="w-full"
-        />
+        <UInput v-model="form.cta_label" :maxlength="30" placeholder="e.g. Try It" class="w-full" />
       </UFormField>
 
       <UFormField
@@ -71,19 +50,11 @@
         name="cta_url"
         help="https:// or a path such as /artisan/wishlist."
       >
-        <UInput
-          v-model="form.cta_url"
-          placeholder="/artisan/wishlist"
-          class="w-full"
-        />
+        <UInput v-model="form.cta_url" placeholder="/artisan/wishlist" class="w-full" />
       </UFormField>
 
       <UFormField label="Audience" name="audience" required>
-        <USelect
-          v-model="form.audience"
-          :items="audienceOptions"
-          class="w-full"
-        />
+        <USelect v-model="form.audience" :items="audienceOptions" class="w-full" />
       </UFormField>
 
       <UFormField
@@ -91,26 +62,12 @@
         name="priority"
         help="Higher shows first: the top three toasts and the top banner."
       >
-        <UInputNumber
-          v-model="form.priority"
-          :min="-1000"
-          :max="1000"
-          class="w-full"
-        />
+        <UInputNumber v-model="form.priority" :min="-1000" :max="1000" class="w-full" />
       </UFormField>
 
-      <UFormField
-        label="Starts"
-        name="starts_at"
-        required
-        help="A future date schedules it."
-      >
+      <UFormField label="Starts" name="starts_at" required help="A future date schedules it.">
         <UPopover>
-          <UButton
-            icon="solar:calendar-line-duotone"
-            variant="outline"
-            class="w-full"
-          >
+          <UButton icon="solar:calendar-line-duotone" variant="outline" class="w-full">
             {{ startsOn ? formatDay(startsOn) : 'Pick a date' }}
           </UButton>
 
@@ -120,18 +77,10 @@
         </UPopover>
       </UFormField>
 
-      <UFormField
-        label="Ends"
-        name="ends_at"
-        help="The last day it shows. Empty keeps it live."
-      >
+      <UFormField label="Ends" name="ends_at" help="The last day it shows. Empty keeps it live.">
         <UFieldGroup class="w-full">
           <UPopover>
-            <UButton
-              icon="solar:calendar-line-duotone"
-              variant="outline"
-              class="flex-1"
-            >
+            <UButton icon="solar:calendar-line-duotone" variant="outline" class="flex-1">
               {{ endsOn ? formatDay(endsOn) : 'No end' }}
             </UButton>
 
@@ -256,15 +205,12 @@ const timeZone = getLocalTimeZone()
 
 const toDay = (date: Date) => toCalendarDate(fromDate(date, timeZone))
 
-const formatDay = (day: DateValue) =>
-  formatDate(toCalendarDate(day).toDate(timeZone))
+const formatDay = (day: DateValue) => formatDate(toCalendarDate(day).toDate(timeZone))
 
 const source = props.announcement
 
 const sourceStart = source ? toDay(new Date(source.starts_at)) : undefined
-const sourceEnd = source?.ends_at
-  ? toDay(announcementLastDay(source.ends_at))
-  : undefined
+const sourceEnd = source?.ends_at ? toDay(announcementLastDay(source.ends_at)) : undefined
 
 // An unchanged day keeps the stored time (e.g. the moment it was unpublished).
 const startIso = (value?: DateValue) => {
@@ -289,9 +235,7 @@ const endIso = (value?: DateValue) => {
 
 // Kept out of the reactive form: reactive() unwraps the date classes into
 // plain types that lose their private fields.
-const startsOn = shallowRef<DateValue | undefined>(
-  sourceStart || today(timeZone),
-)
+const startsOn = shallowRef<DateValue | undefined>(sourceStart || today(timeZone))
 const endsOn = shallowRef<DateValue | undefined>(sourceEnd)
 
 const form = reactive({
@@ -332,9 +276,7 @@ const toPayload = () => {
   return isEdit.value ? body : { key, ...body }
 }
 
-const schema = computed(() =>
-  isEdit.value ? announcementPatchSchema : announcementSchema,
-)
+const schema = computed(() => (isEdit.value ? announcementPatchSchema : announcementSchema))
 
 const validate = (): FormError[] => {
   const result = schema.value.safeParse(toPayload())
@@ -359,9 +301,7 @@ const preview = computed(() => ({
 
 // Adding the same id again updates a preview that is still open.
 const previewToast = () => {
-  toast.add(
-    announcementToast({ ...preview.value, key: PREVIEW_TOAST_ID }, () => {}),
-  )
+  toast.add(announcementToast({ ...preview.value, key: PREVIEW_TOAST_ID }, () => {}))
 }
 
 const saving = ref(false)

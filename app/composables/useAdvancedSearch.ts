@@ -41,10 +41,7 @@ const normalizeSearchResult = (result: any, page: number, size: number) => {
   }
 }
 
-export const useAdvancedSearch = (
-  endpoint: string,
-  options: UseAdvancedSearchOptions,
-) => {
+export const useAdvancedSearch = (endpoint: string, options: UseAdvancedSearchOptions) => {
   const {
     key,
     term: searchTerm,
@@ -66,10 +63,7 @@ export const useAdvancedSearch = (
     size: pageSize.value,
   }))
   const shouldSearch = computed(() => {
-    return (
-      normalizedTerm.value.length === 0 ||
-      normalizedTerm.value.length >= minLength
-    )
+    return normalizedTerm.value.length === 0 || normalizedTerm.value.length >= minLength
   })
 
   const queryParams = computed(() => {

@@ -30,10 +30,7 @@ type KeysetDates = {
  * today (the rule `liveGroupBuys` applies to queries on the server), else its
  * status.
  */
-export const keysetPhase = (
-  keyset: KeysetDates,
-  today = isoToday(),
-): KeysetPhase | null => {
+export const keysetPhase = (keyset: KeysetDates, today = isoToday()): KeysetPhase | null => {
   const status = keyset.status ?? null
   const live =
     status === 'Confirmed' &&

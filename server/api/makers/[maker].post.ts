@@ -10,11 +10,6 @@ export default defineEventHandler(async (event) => {
   const body = await validatedBody(event, makerBodySchema)
 
   return omitSensitive(
-    await saveOwnerSubmission(
-      event,
-      'artisan',
-      makerId,
-      pickTableFields('artisan_makers', body),
-    ),
+    await saveOwnerSubmission(event, 'artisan', makerId, pickTableFields('artisan_makers', body)),
   )
 })

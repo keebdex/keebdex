@@ -12,9 +12,7 @@
         />
 
         <UAlert
-          v-if="
-            suggestion.review_status === 'Rejected' && suggestion.review_note
-          "
+          v-if="suggestion.review_status === 'Rejected' && suggestion.review_note"
           icon="solar:close-circle-line-duotone"
           color="error"
           variant="subtle"
@@ -32,9 +30,7 @@
         />
 
         <div v-if="suggestion.reason" class="text-sm">
-          <p class="text-xs uppercase tracking-widest text-muted mb-1">
-            Reason or Source
-          </p>
+          <p class="text-xs uppercase tracking-widest text-muted mb-1">Reason or Source</p>
           <p class="whitespace-pre-line break-words">
             {{ suggestion.reason }}
           </p>
@@ -50,10 +46,7 @@
           @update:uploading="(value) => (uploading = value)"
         />
 
-        <div
-          v-else
-          class="divide-y divide-default rounded-lg border border-default"
-        >
+        <div v-else class="divide-y divide-default rounded-lg border border-default">
           <SharedSuggestionChange
             v-for="row in rows"
             :key="row.key"
@@ -80,9 +73,7 @@
                 :label="`Changed Since · ${row.since.length}`"
                 icon="solar:danger-triangle-line-duotone"
                 :trailing-icon="
-                  expanded[row.key]
-                    ? 'solar:alt-arrow-up-linear'
-                    : 'solar:alt-arrow-down-linear'
+                  expanded[row.key] ? 'solar:alt-arrow-up-linear' : 'solar:alt-arrow-down-linear'
                 "
                 color="warning"
                 variant="subtle"
@@ -124,11 +115,7 @@
       <div class="flex w-full flex-wrap justify-between gap-2">
         <UButton
           :label="adjusting ? 'Back to Changes' : 'Adjust Values'"
-          :icon="
-            adjusting
-              ? 'solar:alt-arrow-left-linear'
-              : 'solar:pen-line-duotone'
-          "
+          :icon="adjusting ? 'solar:alt-arrow-left-linear' : 'solar:pen-line-duotone'"
           variant="ghost"
           :disabled="busy || !suggestion?.record"
           @click="adjusting = !adjusting"
@@ -184,9 +171,7 @@ const open = defineModel<boolean>('open', { default: false })
 
 const userStore = useUserStore()
 
-const entityType = computed(
-  () => props.suggestion?.entity_type as SuggestionEntityType | undefined,
-)
+const entityType = computed(() => props.suggestion?.entity_type as SuggestionEntityType | undefined)
 
 const reviewing = computed(
   () =>
@@ -196,16 +181,13 @@ const reviewing = computed(
 )
 
 const title = computed(() =>
-  entityType.value
-    ? `Review ${SUGGESTION_ENTITIES[entityType.value].label} Edit`
-    : 'Review Edit',
+  entityType.value ? `Review ${SUGGESTION_ENTITIES[entityType.value].label} Edit` : 'Review Edit',
 )
 
 const description = computed(
   () =>
-    [props.suggestion?.entity_name, props.suggestion?.parent_name]
-      .filter(Boolean)
-      .join(' · ') || undefined,
+    [props.suggestion?.entity_name, props.suggestion?.parent_name].filter(Boolean).join(' · ') ||
+    undefined,
 )
 
 const selected = ref<Record<string, boolean>>({})
@@ -226,17 +208,12 @@ const COLOR_PARTS = ['add', 'remove'] as const
 const selectionKeys = (changes: Record<string, unknown> = {}) =>
   Object.entries(changes).flatMap(([key, value]) =>
     isColorsChange(value)
-      ? COLOR_PARTS.filter((part) => value[part]?.length).map(
-          (part) => `${key}:${part}`,
-        )
+      ? COLOR_PARTS.filter((part) => value[part]?.length).map((part) => `${key}:${part}`)
       : [key],
   )
 
 // The changes with only the selected fields and parts of colors.
-const pickChanges = (
-  changes: Record<string, unknown> = {},
-  picked: Record<string, boolean>,
-) =>
+const pickChanges = (changes: Record<string, unknown> = {}, picked: Record<string, boolean>) =>
   Object.fromEntries(
     Object.entries(changes).flatMap(([key, value]) => {
       if (!isColorsChange(value)) return picked[key] ? [[key, value]] : []
@@ -274,9 +251,7 @@ watch(
 // Loaded once per suggestion, for reviewers only (both are staff-only).
 // Without the revisions a field keeps its plain Changed Since badge.
 const loadChangesSince = async (suggestion: Record<string, any>) => {
-  const stale = Object.keys(suggestion.changes || {}).some((key) =>
-    isStale(suggestion, key),
-  )
+  const stale = Object.keys(suggestion.changes || {}).some((key) => isStale(suggestion, key))
 
   if (!stale) return
 
@@ -325,13 +300,9 @@ const colorRemovals = computed(() => {
 
 const busy = computed(() => props.approving || uploading.value)
 
-const selectedChanges = computed(() =>
-  pickChanges(props.suggestion?.changes, selected.value),
-)
+const selectedChanges = computed(() => pickChanges(props.suggestion?.changes, selected.value))
 
-const approvedChanges = computed(() =>
-  adjusting.value ? adjusted.value : selectedChanges.value,
-)
+const approvedChanges = computed(() => (adjusting.value ? adjusted.value : selectedChanges.value))
 const approvedCount = computed(() => Object.keys(approvedChanges.value).length)
 
 const allSelected = computed(() =>
@@ -345,25 +316,16 @@ const rows = computed(() => {
   if (!suggestion) return []
 
   const approved = suggestion.review_status === 'Approved'
-  const before = approved
-    ? suggestion.original
-    : suggestion.record || suggestion.original
-  const after = approved
-    ? suggestion.applied || suggestion.changes
-    : suggestion.changes
+  const before = approved ? suggestion.original : suggestion.record || suggestion.original
+  const after = approved ? suggestion.applied || suggestion.changes : suggestion.changes
   const beforeValues = { ...(suggestion.record || {}), ...before }
   const afterValues = { ...beforeValues, ...after }
 
   const shown = (approved ? after : suggestion.changes) || {}
-  const labels = (
-    approved ? ['Before', 'Applied'] : ['Current', 'Suggested']
-  ) as [string, string]
+  const labels = (approved ? ['Before', 'Applied'] : ['Current', 'Suggested']) as [string, string]
 
   return selectionKeys(shown).map((key) => {
-    const [field, part] = key.split(':') as [
-      string,
-      (typeof COLOR_PARTS)[number] | undefined,
-    ]
+    const [field, part] = key.split(':') as [string, (typeof COLOR_PARTS)[number] | undefined]
     const value = after?.[field] ?? null
 
     return {

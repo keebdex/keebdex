@@ -4,10 +4,7 @@ import { omit } from 'es-toolkit'
 import { getActorProfile } from './admin'
 import type { ModeratorProfile } from './admin'
 import { canManageAll, canManageAssignment } from '~/utils/permissions'
-import {
-  deletionNoteBodySchema,
-  reviewNoteSchema,
-} from '~/utils/schemas/common'
+import { deletionNoteBodySchema, reviewNoteSchema } from '~/utils/schemas/common'
 import type { KeebModule } from '~/utils/keeb-modules'
 import { urlSlugify } from '~/utils/slug'
 import { SUGGESTION_ENTITIES } from '~/utils/suggestions'
@@ -62,25 +59,19 @@ const fail = (error: { message: string } | null) => {
 
 // Supabase's typed builders can't take a table name chosen at runtime, so the
 // generic helpers below go through an untyped table handle.
-const from = (client: SupabaseClient, table: SubmittableTable) =>
-  (client as any).from(table)
+const from = (client: SupabaseClient, table: SubmittableTable) => (client as any).from(table)
 
 const matchRows = <Q extends { eq: (column: string, value: unknown) => Q }>(
   query: Q,
   match: RowMatch,
-) =>
-  Object.entries(match).reduce(
-    (current, [column, value]) => current.eq(column, value),
-    query,
-  )
+) => Object.entries(match).reduce((current, [column, value]) => current.eq(column, value), query)
 
 /**
  * Drops moderation fields from a payload that may have kept them, e.g. a
  * parent save that keeps them for staff only; `attribute()` re-applies them.
  */
-export const omitModerationFields = <T extends Record<string, unknown>>(
-  record: T,
-) => omit(record, MODERATION_FIELDS) as Partial<T>
+export const omitModerationFields = <T extends Record<string, unknown>>(record: T) =>
+  omit(record, MODERATION_FIELDS) as Partial<T>
 
 /**
  * Moderation columns for a record created by `userId`: staff for the record's
@@ -97,9 +88,7 @@ export const getSubmissionAttribution = (isStaff: boolean, userId: string) => ({
  * Moderation columns written when staff approve or reject a record.
  */
 export const getReviewPatch = (action: ReviewAction, userId: string) => ({
-  review_status: (action === 'approve'
-    ? 'Approved'
-    : 'Rejected') as ReviewStatus,
+  review_status: (action === 'approve' ? 'Approved' : 'Rejected') as ReviewStatus,
   verified_by: userId,
   verified_at: new Date().toISOString(),
 })
@@ -164,9 +153,7 @@ export const getPageSaveModeration = async ({
   userId: string
   isStaff: boolean
   // Built from the page row as stored, before the save renames anything.
-  children?: (
-    row: Record<string, any>,
-  ) => { table: SubmittableTable; match: RowMatch }[]
+  children?: (row: Record<string, any>) => { table: SubmittableTable; match: RowMatch }[]
 }): Promise<Record<string, unknown>> => {
   if (!id) return getSubmissionAttribution(isStaff, userId)
 
@@ -178,10 +165,9 @@ export const getPageSaveModeration = async ({
 
   if (!isReviewStatus(status)) return {}
 
-  const { data } = (await matchRows(
-    from(client, table).select('*'),
-    match,
-  ).maybeSingle()) as { data: (Moderated & Record<string, any>) | null }
+  const { data } = (await matchRows(from(client, table).select('*'), match).maybeSingle()) as {
+    data: (Moderated & Record<string, any>) | null
+  }
 
   if (data?.review_status === status) return {}
 
@@ -190,12 +176,7 @@ export const getPageSaveModeration = async ({
   if (status === 'Approved' && data?.review_status && children) {
     await Promise.all(
       children(data).map((child) =>
-        keepStatuslessInReview(
-          client,
-          child.table,
-          child.match,
-          data.submitted_by,
-        ),
+        keepStatuslessInReview(client, child.table, child.match, data.submitted_by),
       ),
     )
   }
@@ -208,9 +189,7 @@ export const getPageSaveModeration = async ({
  * everything, others only their assigned pages. Null means unrestricted.
  */
 export const getAssignmentScope = (profile: ModeratorProfile | null) =>
-  profile && profile.role !== 'admin' && profile.assignments?.length
-    ? profile.assignments
-    : null
+  profile && profile.role !== 'admin' && profile.assignments?.length ? profile.assignments : null
 
 const PARENTS = {
   keyset: {
@@ -267,8 +246,7 @@ export const getChildSubmissionContext = async (
 
   const parent = data as Moderated
   const isStaff = canManageAssignment(profile, data[config.scope])
-  const isOfficial =
-    !parent.review_status || parent.review_status === 'Approved'
+  const isOfficial = !parent.review_status || parent.review_status === 'Approved'
 
   // Every child (kit, colorway, release, variant) carries its own status and
   // submitter, also under its submitter's own Pending parent, so each is
@@ -352,13 +330,7 @@ export const updateChildSubmission = async ({
   isStaff: boolean
   label: string
 }) => {
-  const resubmission = await getOwnResubmission(
-    client,
-    table,
-    match,
-    userId,
-    isStaff,
-  )
+  const resubmission = await getOwnResubmission(client, table, match, userId, isStaff)
 
   // The row is targeted by `match`; identity `id` columns can't be updated.
   const { data, error } = await matchRows(
@@ -387,10 +359,10 @@ export const resubmitRejectedParent = async (
   table: SubmittableTable,
   match: RowMatch,
 ) => {
-  const { error } = await matchRows(
-    from(client, table).update(getResubmissionPatch()),
-    { ...match, review_status: 'Rejected' },
-  )
+  const { error } = await matchRows(from(client, table).update(getResubmissionPatch()), {
+    ...match,
+    review_status: 'Rejected',
+  })
 
   fail(error)
 }
@@ -441,10 +413,7 @@ export const deleteChildSubmission = async ({
     fail(noteError)
   }
 
-  const { data, error } = await matchRows(
-    from(client, table).delete(),
-    match,
-  ).select(select)
+  const { data, error } = await matchRows(from(client, table).delete(), match).select(select)
 
   fail(error)
 
@@ -476,10 +445,7 @@ export const deleteParentIfEmpty = async (
 
   if (count) return false
 
-  const { error } = await matchRows(
-    from(client, parent.table).delete(),
-    parent.match,
-  )
+  const { error } = await matchRows(from(client, parent.table).delete(), parent.match)
 
   fail(error)
 
@@ -638,8 +604,7 @@ export const saveOwnerSubmission = async (
   const { client, user, profile } = await getActorProfile(event)
   const config = OWNERS[domain]
   const match = { [config.key]: key }
-  const newKey =
-    typeof body[config.key] === 'string' ? String(body[config.key]).trim() : key
+  const newKey = typeof body[config.key] === 'string' ? String(body[config.key]).trim() : key
   const taken = () =>
     createError({
       statusCode: 409,
@@ -654,9 +619,7 @@ export const saveOwnerSubmission = async (
   // Staff of an existing record are those of its key; a new one is added
   // published only by `canManageAll` staff (can_manage_all() in RLS), since
   // assignment keys are shared by every module.
-  const isStaff = existing
-    ? canManageAssignment(profile, key)
-    : canManageAll(profile)
+  const isStaff = existing ? canManageAssignment(profile, key) : canManageAll(profile)
   // Staff-only columns (a maker's Google Doc settings and flags, logo
   // inversion) are the ones edit suggestions protect; others never set them,
   // or a proposal's document_ids would start syncing once it is approved.
@@ -668,11 +631,7 @@ export const saveOwnerSubmission = async (
 
   if (existing) {
     if (newKey !== key) {
-      if (
-        !['Pending', 'Rejected'].includes(
-          (existing as Moderated).review_status!,
-        )
-      ) {
+      if (!['Pending', 'Rejected'].includes((existing as Moderated).review_status!)) {
         throw createError({
           statusCode: 409,
           statusMessage: `A published ${config.label} keeps its slug.`,
@@ -682,8 +641,7 @@ export const saveOwnerSubmission = async (
       if (!newKey || urlSlugify(newKey) !== newKey) {
         throw createError({
           statusCode: 400,
-          statusMessage:
-            'Use lowercase letters, numbers, and dashes for the slug.',
+          statusMessage: 'Use lowercase letters, numbers, and dashes for the slug.',
         })
       }
     }
@@ -821,13 +779,7 @@ export const cascadeKeysetReview = async (
       keepStatuslessInReview(client, 'keyset_kits', match, keyset.submitted_by),
   })
 
-  await cascadeOwnerReview(
-    client,
-    'keyset',
-    ownerKeyOf(keysetKey),
-    action,
-    userId,
-  )
+  await cascadeOwnerReview(client, 'keyset', ownerKeyOf(keysetKey), action, userId)
 }
 
 /**
@@ -897,21 +849,10 @@ export const cascadeKeyboardReview = async (
           keyboard.submitted_by,
           releaseId,
         ),
-        keepStatuslessInReview(
-          client,
-          'keyboard_variants',
-          keyboardMatch,
-          keyboard.submitted_by,
-        ),
+        keepStatuslessInReview(client, 'keyboard_variants', keyboardMatch, keyboard.submitted_by),
       ])
     },
   })
 
-  await cascadeOwnerReview(
-    client,
-    'keyboard',
-    ownerKeyOf(keyboardKey),
-    action,
-    userId,
-  )
+  await cascadeOwnerReview(client, 'keyboard', ownerKeyOf(keyboardKey), action, userId)
 }

@@ -56,10 +56,7 @@
                       {{ item.release.name }}
                     </span>
                   </span>
-                  <span
-                    v-if="item.variant.price"
-                    class="shrink-0 text-sm font-medium tabular-nums"
-                  >
+                  <span v-if="item.variant.price" class="shrink-0 text-sm font-medium tabular-nums">
                     {{ item.variant.price }}
                   </span>
                 </figcaption>
@@ -132,9 +129,7 @@
                 size="lg"
                 :ui="{
                   root: 'bg-transparent rounded-none shrink-0',
-                  image: data.brand?.invertible_logo
-                    ? 'rounded-none dark:invert'
-                    : 'rounded-none',
+                  image: data.brand?.invertible_logo ? 'rounded-none dark:invert' : 'rounded-none',
                 }"
               />
               {{ title }}
@@ -159,10 +154,7 @@
             />
 
             <!-- Ordering needs at least two releases. -->
-            <UTooltip
-              v-if="editable && (data.releases?.length || 0) > 1"
-              text="Sort Releases"
-            >
+            <UTooltip v-if="editable && (data.releases?.length || 0) > 1" text="Sort Releases">
               <UButton
                 :icon="appConfig.ui.icons.sortManual"
                 aria-label="Sort Releases"
@@ -198,9 +190,7 @@
             v-for="keyboard in data.derived_keyboards"
             :key="keyboard.brand_keyboard_slug"
             :to="`/keyboard/brand/${keyboard.brand_keyboard_slug}`"
-            :title="
-              formatKeyboardDescription([keyboard.brand?.name, keyboard.name])
-            "
+            :title="formatKeyboardDescription([keyboard.brand?.name, keyboard.name])"
             reverse
             spotlight
             :ui="{
@@ -270,12 +260,8 @@
                     :deletable="!release.variants?.length"
                     label="Release"
                     @edit="openReleaseForm(release)"
-                    @suggest="
-                      suggest('keyboard_release', release, { keyboard: data })
-                    "
-                    @history="
-                      showHistory('keyboard_release', release.id, release.name)
-                    "
+                    @suggest="suggest('keyboard_release', release, { keyboard: data })"
+                    @history="showHistory('keyboard_release', release.id, release.name)"
                     @delete="deleteRelease(release)"
                   />
                 </div>
@@ -289,16 +275,10 @@
                 class="line-clamp-3 text-sm text-muted"
               />
 
-              <SharedSpecList
-                v-if="release.specs.length"
-                :items="release.specs"
-              />
+              <SharedSpecList v-if="release.specs.length" :items="release.specs" />
 
               <!-- The release's variants as cards, opening the drawer -->
-              <UPageGrid
-                v-if="release.variants.length"
-                class="lg:grid-cols-2 xl:grid-cols-3"
-              >
+              <UPageGrid v-if="release.variants.length" class="lg:grid-cols-2 xl:grid-cols-3">
                 <SharedCatalogCard
                   v-for="variant in release.variants"
                   :key="variant.id"
@@ -312,16 +292,8 @@
                   class="cursor-pointer"
                   @click="openVariant(variant, release)"
                   @edit="openVariantForm(variant, release)"
-                  @suggest="
-                    suggest('keyboard_variant', variant, { keyboard: data })
-                  "
-                  @history="
-                    showHistory(
-                      'keyboard_variant',
-                      variant.id,
-                      variant.variant_name,
-                    )
-                  "
+                  @suggest="suggest('keyboard_variant', variant, { keyboard: data })"
+                  @history="showHistory('keyboard_variant', variant.id, variant.variant_name)"
                   @delete="deleteVariant(variant)"
                 >
                   <template #badges>
@@ -344,9 +316,7 @@
                 </SharedCatalogCard>
               </UPageGrid>
 
-              <p v-else class="text-sm text-dimmed">
-                No variants recorded yet.
-              </p>
+              <p v-else class="text-sm text-dimmed">No variants recorded yet.</p>
             </template>
           </UTimeline>
         </section>
@@ -418,10 +388,7 @@
 
         <UModal v-model:open="sortOpen" title="Sort Releases">
           <template #body>
-            <KeyboardModalReleaseSortForm
-              :keyboard="data"
-              @on-success="onSorted"
-            />
+            <KeyboardModalReleaseSortForm :keyboard="data" @on-success="onSorted" />
           </template>
         </UModal>
 
@@ -465,12 +432,7 @@ const slug = computed(() => `${route.params.brand}/${route.params.keyboard}`)
 
 const editable = computed(() => userStore.isEditable(route.params.brand))
 
-const {
-  target: suggestTarget,
-  open: suggestOpen,
-  canSuggest,
-  suggest,
-} = useSuggestEdit(editable)
+const { target: suggestTarget, open: suggestOpen, canSuggest, suggest } = useSuggestEdit(editable)
 
 const { data, refresh, error } = await useAsyncData(
   () => `keyboard:${slug.value}`,
@@ -491,15 +453,10 @@ const onReverted = ({ entityType, changes }) => {
   refresh()
 }
 
-const title = computed(() =>
-  formatKeyboardDescription([data.value?.brand?.name, data.value?.name]),
-)
+const title = computed(() => formatKeyboardDescription([data.value?.brand?.name, data.value?.name]))
 
 const originalName = computed(() =>
-  formatKeyboardDescription([
-    data.value?.original?.brand?.name,
-    data.value?.original?.name,
-  ]),
+  formatKeyboardDescription([data.value?.original?.brand?.name, data.value?.original?.name]),
 )
 
 // The keyboard's own specs, shared by every release and variant.
@@ -541,9 +498,7 @@ const timelineItems = computed(() =>
 // The carousel's slides: every variant with a photo, newest release first
 const photos = computed(() =>
   releases.value.flatMap((release) =>
-    release.variants
-      .filter((variant) => variant.img)
-      .map((variant) => ({ variant, release })),
+    release.variants.filter((variant) => variant.img).map((variant) => ({ variant, release })),
   ),
 )
 
@@ -562,8 +517,7 @@ const isNeighbour = (index, current) => {
   return offset <= 1 || offset === count - 1
 }
 
-const slideShown = (index) =>
-  isNeighbour(index, activePhoto.value) || seenSlides.has(index)
+const slideShown = (index) => isNeighbour(index, activePhoto.value) || seenSlides.has(index)
 
 // Keep the current slide's thumbnail in view as the carousel moves, and keep
 // the photos it brought in
@@ -587,12 +541,11 @@ const addReleaseTarget = computed(() =>
 )
 
 const addVariantTarget = (release) =>
-  submissionTarget(
-    editable.value,
-    () => openVariantForm({ release_id: release.id }),
-    'keyboard',
-    { brand: route.params.brand, keyboard: slug.value, release: release.id },
-  )
+  submissionTarget(editable.value, () => openVariantForm({ release_id: release.id }), 'keyboard', {
+    brand: route.params.brand,
+    keyboard: slug.value,
+    release: release.id,
+  })
 
 const breadcrumbs = computed(() => {
   return [
@@ -609,9 +562,7 @@ const breadcrumbs = computed(() => {
         alt: data.value?.brand?.name,
         ui: {
           root: 'bg-transparent',
-          image: data.value?.brand?.invertible_logo
-            ? 'rounded-none dark:invert'
-            : 'rounded-none',
+          image: data.value?.brand?.invertible_logo ? 'rounded-none dark:invert' : 'rounded-none',
         },
       },
     },
@@ -635,9 +586,7 @@ const openVariantForm = (variant, release) => {
   Object.assign(variantForm, {
     open: true,
     isEdit: !!release,
-    metadata: release
-      ? { ...variant, release_name: release.name }
-      : { ...variant },
+    metadata: release ? { ...variant, release_name: release.name } : { ...variant },
   })
 }
 

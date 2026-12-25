@@ -7,11 +7,7 @@
         class="flex flex-col gap-4 rounded-lg p-4 ring ring-default"
       >
         <div class="grid grid-cols-3 gap-1.5">
-          <USkeleton
-            v-for="cell in 6"
-            :key="cell"
-            class="aspect-square rounded-md"
-          />
+          <USkeleton v-for="cell in 6" :key="cell" class="aspect-square rounded-md" />
         </div>
         <USkeleton class="h-5 w-48" />
         <USkeleton class="h-4 w-64 max-w-full" />
@@ -34,11 +30,7 @@
     />
 
     <UPageGrid v-else>
-      <ArtisanTradeSlideover
-        v-for="trade in trades"
-        :key="trade.id"
-        :trade="trade"
-      >
+      <ArtisanTradeSlideover v-for="trade in trades" :key="trade.id" :trade="trade">
         <ArtisanTradeCard :trade="trade" />
       </ArtisanTradeSlideover>
     </UPageGrid>
@@ -72,8 +64,7 @@ const { page, size, setPage } = usePagination(20)
 
 const { data, status } = await useAsyncData(
   // Signing in refetches, since contacts come only with a session
-  () =>
-    `marketplace-${intent}-${page.value}-${authenticated.value ? 'user' : 'guest'}`,
+  () => `marketplace-${intent}-${page.value}-${authenticated.value ? 'user' : 'guest'}`,
   () =>
     $fetch('/api/marketplace', {
       query: {

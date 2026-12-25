@@ -107,10 +107,7 @@
         </UPageCard>
 
         <!-- Every theme, as a swatch of its own colors -->
-        <ul
-          v-else-if="group.id === 'yours'"
-          class="mx-auto grid w-full max-w-sm grid-cols-2 gap-2"
-        >
+        <ul v-else-if="group.id === 'yours'" class="mx-auto grid w-full max-w-sm grid-cols-2 gap-2">
           <li
             v-for="preset in swatches"
             :key="preset.id"
@@ -122,12 +119,8 @@
             <span
               class="grid size-8 shrink-0 grid-cols-2 overflow-hidden rounded-md ring ring-[var(--swatch-border-light)] dark:ring-[var(--swatch-border-dark)]"
             >
-              <span
-                class="bg-[var(--swatch-bg-light)] dark:bg-[var(--swatch-bg-dark)]"
-              />
-              <span
-                class="bg-[var(--swatch-primary-light)] dark:bg-[var(--swatch-primary-dark)]"
-              />
+              <span class="bg-[var(--swatch-bg-light)] dark:bg-[var(--swatch-bg-dark)]" />
+              <span class="bg-[var(--swatch-primary-light)] dark:bg-[var(--swatch-primary-dark)]" />
             </span>
             <span class="min-w-0 truncate text-sm font-medium text-highlighted">
               {{ preset.label }}
@@ -210,8 +203,7 @@ const groups = [
   {
     id: 'find',
     title: 'Find Anything',
-    description:
-      'The whole keyboard trinity in one place, instead of a spreadsheet for each.',
+    description: 'The whole keyboard trinity in one place, instead of a spreadsheet for each.',
     features: [
       {
         icon: 'solar:database-bold-duotone',
@@ -262,8 +254,7 @@ const groups = [
   {
     id: 'share',
     title: 'Share and Trade',
-    description:
-      'Show your collection off, and find the people who have the cap you want.',
+    description: 'Show your collection off, and find the people who have the cap you want.',
     features: [
       {
         icon: 'solar:share-bold-duotone',

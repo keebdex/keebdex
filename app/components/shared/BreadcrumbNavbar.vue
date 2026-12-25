@@ -6,11 +6,7 @@
        itself keeps the button icon-only beside its title. -->
   <UDashboardNavbar>
     <template #left>
-      <UBreadcrumb
-        v-if="$device.isDesktopOrTablet"
-        :items="trail"
-        class="min-w-0"
-      />
+      <UBreadcrumb v-if="$device.isDesktopOrTablet" :items="trail" class="min-w-0" />
 
       <template v-else>
         <UButton

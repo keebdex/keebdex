@@ -11,13 +11,9 @@ export const useSubmissionViews = () => {
   const { isModerator } = storeToRefs(useUserStore())
   const { counts } = usePendingReviews()
 
-  const pending = computed(
-    () => counts.value?.[route.path.split('/')[1] as KeebModule],
-  )
+  const pending = computed(() => counts.value?.[route.path.split('/')[1] as KeebModule])
 
-  const hasDiscovered = computed(
-    () => route.path === '/keyset/submissions' && isModerator.value,
-  )
+  const hasDiscovered = computed(() => route.path === '/keyset/submissions' && isModerator.value)
 
   const view = computed(() => {
     if (route.query.view === 'edits') return 'edits'

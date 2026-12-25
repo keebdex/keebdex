@@ -6,8 +6,11 @@ export default defineEventHandler(async (event) => {
   const { id, profile, keyset } = await validatedParams(event, paramsSchema)
   const profileKeysetId = `${profile}/${keyset}`
 
-  const { client, parent, isOfficial, isStaff } =
-    await getChildSubmissionContext(event, 'keyset', profileKeysetId)
+  const { client, parent, isOfficial, isStaff } = await getChildSubmissionContext(
+    event,
+    'keyset',
+    profileKeysetId,
+  )
   const match = { profile_keyset_id: profileKeysetId }
 
   await deleteChildSubmission({

@@ -9,11 +9,10 @@
       </p>
       <p class="text-sm text-toned">
         {{ supporterEventLabel(payment.type) }} ·
-        {{ paymentAmountLabel(payment.amount, payment.currency) }} · {{ formatDate(payment.paid_at) }}
+        {{ paymentAmountLabel(payment.amount, payment.currency) }} ·
+        {{ formatDate(payment.paid_at) }}
       </p>
-      <p v-if="payment.note" class="text-sm text-muted italic text-pretty">
-        “{{ payment.note }}”
-      </p>
+      <p v-if="payment.note" class="text-sm text-muted italic text-pretty">“{{ payment.note }}”</p>
     </UPageCard>
 
     <UFormField
@@ -23,19 +22,10 @@
       help="Other unmatched payments of the same membership or payer are linked too."
     >
       <!-- Starts from the payer's email, the likeliest match -->
-      <SharedUserSelect
-        v-model="selected"
-        :initial-term="payment.supporter_email"
-      />
+      <SharedUserSelect v-model="selected" :initial-term="payment.supporter_email" />
     </UFormField>
 
-    <UButton
-      block
-      color="primary"
-      :disabled="!selected"
-      loading-auto
-      @click="onLink"
-    >
+    <UButton block color="primary" :disabled="!selected" loading-auto @click="onLink">
       Link Payment
     </UButton>
   </div>

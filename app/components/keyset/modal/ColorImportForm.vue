@@ -65,12 +65,7 @@ watch(importFile, async (val) => {
   if (!file) return
 
   if (file.size > MAX_CSV_SIZE_BYTES) {
-    toast.add(
-      validationToast(
-        'CSV file is too large. Maximum size is 2MB.',
-        'File Too Large',
-      ),
-    )
+    toast.add(validationToast('CSV file is too large. Maximum size is 2MB.', 'File Too Large'))
     importFile.value = null
     return
   }
@@ -101,9 +96,7 @@ watch(importFile, async (val) => {
     columns: headers.map((h) => ({ accessorKey: h, header: h })),
     rows: dataRows
       .slice(0, 10)
-      .map((row) =>
-        Object.fromEntries(headers.map((h, i) => [h, row?.[i] ?? ''])),
-      ),
+      .map((row) => Object.fromEntries(headers.map((h, i) => [h, row?.[i] ?? '']))),
     total: dataRows.length,
   }
 })
@@ -118,22 +111,12 @@ const importColors = async (close) => {
   const file = getSingleFile(importFile.value)
 
   if (!file) {
-    toast.add(
-      validationToast(
-        'Please select a CSV file before importing.',
-        'No File Selected',
-      ),
-    )
+    toast.add(validationToast('Please select a CSV file before importing.', 'No File Selected'))
     return
   }
 
   if (file.size > MAX_CSV_SIZE_BYTES) {
-    toast.add(
-      validationToast(
-        'CSV file is too large. Maximum size is 2MB.',
-        'File Too Large',
-      ),
-    )
+    toast.add(validationToast('CSV file is too large. Maximum size is 2MB.', 'File Too Large'))
     return
   }
 

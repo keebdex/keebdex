@@ -10,17 +10,12 @@ export default defineEventHandler(async (event) => {
 
   const body = await validatedBody(event, keyboardSubmissionBodySchema)
   // The database builds brand_keyboard_slug from brand_slug and slug.
-  const keyboardInput = pickTableFields('keyboards', body.keyboard || {}, [
-    'brand_keyboard_slug',
-  ])
+  const keyboardInput = pickTableFields('keyboards', body.keyboard || {}, ['brand_keyboard_slug'])
 
   const slug = urlSlugify(String(keyboardInput.name))
 
   // Staff submitting through the community form don't need to self-approve.
-  const isModerator = canManageAssignment(
-    profile,
-    `${keyboardInput.brand_slug}`,
-  )
+  const isModerator = canManageAssignment(profile, `${keyboardInput.brand_slug}`)
 
   const keyboardPayload = {
     ...keyboardInput,

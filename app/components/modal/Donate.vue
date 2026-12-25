@@ -6,10 +6,7 @@
   >
     <template #title>
       <span class="flex items-center gap-2">
-        <UIcon
-          name="solar:hand-heart-bold-duotone"
-          class="size-6 shrink-0 text-supporter"
-        />
+        <UIcon name="solar:hand-heart-bold-duotone" class="size-6 shrink-0 text-supporter" />
         Support Keebdex
       </span>
     </template>
@@ -19,35 +16,24 @@
       what you give, and the perks it turns into, which presses once on open -->
       <figure class="space-y-3">
         <div class="flex items-center gap-3">
-          <div
-            class="rounded-xl bg-accented p-1 pb-2.5 shadow-sm ring ring-default"
-          >
+          <div class="rounded-xl bg-accented p-1 pb-2.5 shadow-sm ring ring-default">
             <div
               class="flex h-20 w-28 flex-col justify-between rounded-lg bg-elevated p-2.5 sm:w-32"
             >
-              <span
-                class="text-3xl leading-none font-bold text-highlighted tabular-nums"
-              >
+              <span class="text-3xl leading-none font-bold text-highlighted tabular-nums">
                 {{ amountLabel }}
               </span>
               <span class="text-xs leading-none text-dimmed">You give</span>
             </div>
           </div>
 
-          <UIcon
-            name="solar:arrow-right-linear"
-            class="size-5 shrink-0 text-dimmed"
-          />
+          <UIcon name="solar:arrow-right-linear" class="size-5 shrink-0 text-dimmed" />
 
-          <div
-            class="perk-key rounded-xl bg-supporter/25 p-1 ring ring-supporter/70"
-          >
+          <div class="perk-key rounded-xl bg-supporter/25 p-1 ring ring-supporter/70">
             <div
               class="flex h-20 w-28 flex-col justify-between rounded-lg bg-elevated p-2.5 sm:w-32"
             >
-              <span
-                class="text-3xl leading-none font-bold text-supporter tabular-nums"
-              >
+              <span class="text-3xl leading-none font-bold text-supporter tabular-nums">
                 {{ rate.bonus_multiplier }}
               </span>
               <span class="text-xs leading-none text-dimmed">
@@ -82,10 +68,7 @@
               class="min-w-0 flex-1"
               :ui="{ description: 'text-pretty' }"
             />
-            <UIcon
-              name="solar:arrow-right-up-linear"
-              class="size-4 shrink-0 text-dimmed"
-            />
+            <UIcon name="solar:arrow-right-up-linear" class="size-4 shrink-0 text-dimmed" />
           </div>
         </UPageCard>
       </div>
@@ -122,9 +105,7 @@ watch(open, (value) => value && load(), { immediate: true })
 const amountLabel = computed(() => supporterRateAmount(rate.value))
 // The perks key's legend is the number of months, this its sublegend
 const monthsLabel = computed(() =>
-  Number(rate.value.bonus_multiplier) === 1
-    ? 'Month of perks'
-    : 'Months of perks',
+  Number(rate.value.bonus_multiplier) === 1 ? 'Month of perks' : 'Months of perks',
 )
 
 // Each way to support with its brand's mark as the avatar

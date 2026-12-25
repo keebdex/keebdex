@@ -15,17 +15,9 @@
       <div
         class="relative aspect-video overflow-hidden rounded-lg border border-default bg-elevated/50"
       >
-        <img
-          :src="previewSrc"
-          alt=""
-          class="size-full object-contain"
-          @error="broken = true"
-        >
+        <img :src="previewSrc" alt="" class="size-full object-contain" @error="broken = true" />
 
-        <div
-          v-if="loading"
-          class="absolute inset-0 flex items-center justify-center bg-default/60"
-        >
+        <div v-if="loading" class="absolute inset-0 flex items-center justify-center bg-default/60">
           <UIcon name="solar:loader-line-duotone" class="size-6 animate-spin" />
         </div>
 

@@ -5,26 +5,15 @@
     </template>
 
     <template #body>
-      <UPageHeader
-        :title="data?.name"
-        :description="data?.message"
-        :ui="detailPageHeaderUi(false)"
-      >
+      <UPageHeader :title="data?.name" :description="data?.message" :ui="detailPageHeaderUi(false)">
         <template v-if="isOwner" #links>
-          <CollectionHeaderActions
-            :collection="data"
-            @updated="refresh"
-            @deleted="onDeleted"
-          >
+          <CollectionHeaderActions :collection="data" @updated="refresh" @deleted="onDeleted">
             <CollectionVisibility :collection="data" @updated="refresh" />
           </CollectionHeaderActions>
         </template>
       </UPageHeader>
 
-      <ArtisanTradeAlertsPrompt
-        v-if="isOwner && listing"
-        :intent="data.intent"
-      />
+      <ArtisanTradeAlertsPrompt v-if="isOwner && listing" :intent="data.intent" />
 
       <UAlert
         v-if="hasOutdated"
@@ -74,11 +63,7 @@
           </template>
 
           <template v-if="isOwner && !artisan.deleted" #footer-end>
-            <CollectionItemNote
-              :item="rest"
-              :name="colorwayTitle(artisan)"
-              @saved="refresh"
-            />
+            <CollectionItemNote :item="rest" :name="colorwayTitle(artisan)" @saved="refresh" />
 
             <UTooltip v-if="listing" text="Edit Listing">
               <UButton
@@ -110,10 +95,7 @@
       />
 
       <template v-if="isOwner">
-        <UModal
-          v-model:open="listingItem.open"
-          :title="`Edit ${listingItem.name} Listing`"
-        >
+        <UModal v-model:open="listingItem.open" :title="`Edit ${listingItem.name} Listing`">
           <template #body>
             <CollectionModalCollectionItemForm
               :metadata="listingItem.item"
@@ -150,8 +132,10 @@ const { data, status, refresh, onDeleted, isOwner } = useCollection(
   'artisan keycap',
 )
 
-const { removeItem, moveItem, removing, confirmRemove, confirmRemoval } =
-  useCollectionItem(() => route.params.collection, refresh)
+const { removeItem, moveItem, removing, confirmRemove, confirmRemoval } = useCollectionItem(
+  () => route.params.collection,
+  refresh,
+)
 
 // Wishlist and for-sale collections track per-item status and prices
 const listing = computed(() => ['want', 'sell'].includes(data.value?.intent))
@@ -170,15 +154,10 @@ const editListing = ({ artisan, ...item }) => {
 
 const sort = computed(() => artisanCollectionSort(data.value?.sort_by))
 
-const hasOutdated = computed(() =>
-  (data.value?.items || []).some((i) => i.artisan?.deleted),
-)
+const hasOutdated = computed(() => (data.value?.items || []).some((i) => i.artisan?.deleted))
 
 const sortedCollections = computed(() =>
-  sortBy(data.value?.items || [], [
-    'artisan.maker_id',
-    ...sort.value.split('|'),
-  ]),
+  sortBy(data.value?.items || [], ['artisan.maker_id', ...sort.value.split('|')]),
 )
 
 const breadcrumbs = computed(() => {

@@ -1,18 +1,12 @@
 <template>
-  <UForm
-    :schema="supporterPaymentBodySchema"
-    :state="form"
-    class="space-y-4"
-    @submit="onSubmit"
-  >
+  <UForm :schema="supporterPaymentBodySchema" :state="form" class="space-y-4" @submit="onSubmit">
     <p v-if="payment" class="text-sm text-muted text-pretty">
-      Fix a payment you added by hand. A new amount earns its days at today's
-      rate, and the days move to the right account. No one is notified.
+      Fix a payment you added by hand. A new amount earns its days at today's rate, and the days
+      move to the right account. No one is notified.
     </p>
     <p v-else class="text-sm text-muted text-pretty">
-      For payments with no webhook, such as PayPal or donations made before
-      payments were tracked. {{ supporterRateLabel(rate) }}, added after the
-      user's current perks.
+      For payments with no webhook, such as PayPal or donations made before payments were tracked.
+      {{ supporterRateLabel(rate) }}, added after the user's current perks.
     </p>
 
     <!-- Opened from a user, it records for them; otherwise the admin picks -->
@@ -21,11 +15,7 @@
     </UFormField>
 
     <UFormField label="Paid With" name="provider" required>
-      <USelect
-        v-model="form.provider"
-        :items="providerOptions"
-        class="w-full"
-      />
+      <USelect v-model="form.provider" :items="providerOptions" class="w-full" />
     </UFormField>
 
     <div class="grid gap-4 sm:grid-cols-[1fr_7rem]">
@@ -54,11 +44,7 @@
       "
     >
       <UPopover>
-        <UButton
-          icon="solar:calendar-line-duotone"
-          variant="outline"
-          class="w-full"
-        >
+        <UButton icon="solar:calendar-line-duotone" variant="outline" class="w-full">
           {{ formatDate(paidOn.toDate(timeZone)) }}
         </UButton>
 
@@ -78,13 +64,7 @@
       />
     </UFormField>
 
-    <UButton
-      type="submit"
-      block
-      color="primary"
-      :disabled="!account"
-      loading-auto
-    >
+    <UButton type="submit" block color="primary" :disabled="!account" loading-auto>
       {{ payment ? 'Save Changes' : 'Add Payment' }}
     </UButton>
   </UForm>

@@ -12,19 +12,16 @@ const paramsSchema = collectionParamsSchema.pick({ collection: true })
 export default defineEventHandler(async (event) => {
   const user = await serverSupabaseUser(event).catch(() => null)
   const client = await serverSupabaseClient(event)
-  const { collection: collectionId } = await validatedParams(
-    event,
-    paramsSchema,
-    { statusCode: 404, statusMessage: 'Collection not found' },
-  )
+  const { collection: collectionId } = await validatedParams(event, paramsSchema, {
+    statusCode: 404,
+    statusMessage: 'Collection not found',
+  })
 
   // Guests never ask for the owner-only columns; a signed-in caller might be
   // the owner, so it asks for them and they are dropped below if not. If the
   // database ever hides these columns from `authenticated` too, look the owner
   // up first (a query on `id` and `uid` of the caller's own rows) instead.
-  const collectionColumns = user
-    ? `${COLLECTION_COLUMNS}, uid, contact`
-    : COLLECTION_COLUMNS
+  const collectionColumns = user ? `${COLLECTION_COLUMNS}, uid, contact` : COLLECTION_COLUMNS
   // RLS gives a note to its owner only; anyone else's embed comes back empty
   const itemColumns = user
     ? `${COLLECTION_ITEM_COLUMNS}, uid, note:user_collection_item_notes(note)`
@@ -62,9 +59,7 @@ export default defineEventHandler(async (event) => {
 
   return {
     ...collection,
-    items: (items || []).map(
-      ({ uid: _itemUid, note: _note, ...item }: any) => item,
-    ),
+    items: (items || []).map(({ uid: _itemUid, note: _note, ...item }: any) => item),
     is_owner: false,
   }
 })

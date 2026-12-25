@@ -12,12 +12,7 @@ export default defineEventHandler(async (event) => {
   const body = await validatedBody(event, keysetKitBodySchema)
   const kit = pickTableFields('keyset_kits', body, MODERATION_FIELDS)
   // Staff reviewing a kit can approve/reject it while saving.
-  const moderation = getModerationOverride(
-    body?.action,
-    user.sub,
-    isStaff,
-    body?.note,
-  )
+  const moderation = getModerationOverride(body?.action, user.sub, isStaff, body?.note)
 
   if (kit.id) {
     const { resubmitted } = await updateChildSubmission({

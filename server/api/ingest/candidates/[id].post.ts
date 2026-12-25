@@ -1,11 +1,7 @@
 import { createError, defineEventHandler } from 'h3'
 import { z } from 'zod'
 import { getActorProfile } from '../../../utils/admin'
-import {
-  candidateParamsError,
-  candidatesTable,
-  getCandidate,
-} from '../../../utils/ingest'
+import { candidateParamsError, candidatesTable, getCandidate } from '../../../utils/ingest'
 import { DISMISS_REASONS } from '~/utils/ingest'
 import { canManageAnyAssignment } from '~/utils/permissions'
 import { numericIdParamSchema } from '~/utils/schemas/common'
@@ -17,9 +13,7 @@ const candidateActionSchema = z.discriminatedUnion(
       action: z.literal('dismiss'),
       note: z.preprocess(
         (value) => (typeof value === 'string' ? value.trim() || null : null),
-        z
-          .enum(DISMISS_REASONS, { error: 'Invalid dismiss reason.' })
-          .nullable(),
+        z.enum(DISMISS_REASONS, { error: 'Invalid dismiss reason.' }).nullable(),
       ),
     }),
     z.object({ action: z.literal('restore') }),
@@ -37,11 +31,7 @@ const NEWER_WAITING =
  * these moves and stamps who and when.
  */
 export default defineEventHandler(async (event) => {
-  const { id } = await validatedParams(
-    event,
-    numericIdParamSchema,
-    candidateParamsError,
-  )
+  const { id } = await validatedParams(event, numericIdParamSchema, candidateParamsError)
   const { client, profile } = await getActorProfile(event)
 
   if (!canManageAnyAssignment(profile)) {

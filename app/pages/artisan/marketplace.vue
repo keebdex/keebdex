@@ -28,9 +28,7 @@
 
             <template #content>
               <div class="w-80 max-w-[calc(100vw-2rem)] p-4">
-                <p class="mb-4 text-sm font-semibold text-highlighted">
-                  Get Your Caps Listed
-                </p>
+                <p class="mb-4 text-sm font-semibold text-highlighted">Get Your Caps Listed</p>
                 <UStepper
                   :items="steps"
                   :default-value="steps.length - 1"
@@ -112,9 +110,7 @@ const intentItems = [
 // kept in the URL; switching starts again from the first page
 const intent = computed({
   get: () =>
-    ['want', 'sell', 'matches'].includes(route.query.intent)
-      ? route.query.intent
-      : 'all',
+    ['want', 'sell', 'matches'].includes(route.query.intent) ? route.query.intent : 'all',
   set: (value) =>
     router.replace({
       path: route.path,

@@ -45,8 +45,7 @@ const querySchema = z
   })
   .refine((data) => !data.parent_key || !!data.domain, 'Invalid parent key.')
   .refine(
-    (data) =>
-      (data.entity_type === undefined) === (data.entity_id === undefined),
+    (data) => (data.entity_type === undefined) === (data.entity_id === undefined),
     'Invalid record.',
   )
 
@@ -120,9 +119,7 @@ export default defineEventHandler(async (event) => {
   const groupCount = () =>
     rows.filter(
       (row, index) =>
-        !index ||
-        revisionGroupKey(row, grouping) !==
-          revisionGroupKey(rows[index - 1], grouping),
+        !index || revisionGroupKey(row, grouping) !== revisionGroupKey(rows[index - 1], grouping),
     ).length
 
   for (let index = 0; index < MAX_BATCHES; index++) {

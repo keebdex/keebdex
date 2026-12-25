@@ -3,9 +3,7 @@ import { cloudflareImageBase } from '~/utils/image-info'
 
 // Widths a request is rounded up to, so the grids share a few cached
 // transformations per image instead of one per computed srcset width
-const WIDTHS = [
-  160, 240, 320, 400, 480, 560, 640, 800, 960, 1080, 1280, 1600, 1920,
-]
+const WIDTHS = [160, 240, 320, 400, 480, 560, 640, 800, 960, 1080, 1280, 1600, 1920]
 
 // Resizes Keebdex's Cloudflare Images URLs through flexible variants; every
 // other source (local placeholders, logos on img.keebdex.org, images on other

@@ -9,17 +9,12 @@ export default defineEventHandler(async (event) => {
 
   const body = await validatedBody(event, keysetSubmissionBodySchema)
   // The database builds profile_keyset_id from profile_id and slug.
-  const keysetInput = pickTableFields('keysets', body.keyset || {}, [
-    'profile_keyset_id',
-  ])
+  const keysetInput = pickTableFields('keysets', body.keyset || {}, ['profile_keyset_id'])
 
   const slug = urlSlugify(String(keysetInput.name))
 
   // Staff submitting through the community form don't need to self-approve.
-  const isModerator = canManageAssignment(
-    profile,
-    `${keysetInput.profile_id}/${slug}`,
-  )
+  const isModerator = canManageAssignment(profile, `${keysetInput.profile_id}/${slug}`)
 
   const keysetPayload = {
     ...keysetInput,

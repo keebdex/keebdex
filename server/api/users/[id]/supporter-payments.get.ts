@@ -11,8 +11,7 @@ const SUPPORTER_PAYMENT_COLUMNS =
  */
 export default defineEventHandler(async (event) => {
   const user = await serverSupabaseUser(event)
-  if (!user)
-    throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
+  if (!user) throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
   if (user.sub !== event.context.params?.id)
     throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
 

@@ -1,14 +1,6 @@
 <template>
-  <UForm
-    :schema="collectionItemNoteBodySchema"
-    :state="state"
-    class="space-y-4"
-    @submit="onSubmit"
-  >
-    <UFormField
-      name="note"
-      help="Only you can see this, even when the collection is public."
-    >
+  <UForm :schema="collectionItemNoteBodySchema" :state="state" class="space-y-4" @submit="onSubmit">
+    <UFormField name="note" help="Only you can see this, even when the collection is public.">
       <UTextarea
         v-model="state.note"
         :rows="5"
@@ -20,17 +12,12 @@
       />
     </UFormField>
 
-    <UButton block color="primary" type="submit" loading-auto>
-      Save Note
-    </UButton>
+    <UButton block color="primary" type="submit" loading-auto> Save Note </UButton>
   </UForm>
 </template>
 
 <script setup lang="ts">
-import {
-  COLLECTION_ITEM_NOTE_MAX,
-  collectionItemNoteBodySchema,
-} from '~/utils/schemas/collection'
+import { COLLECTION_ITEM_NOTE_MAX, collectionItemNoteBodySchema } from '~/utils/schemas/collection'
 
 /**
  * The private note on one of the owner's collection items: where it came

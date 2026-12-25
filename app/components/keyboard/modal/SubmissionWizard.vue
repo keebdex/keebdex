@@ -1,12 +1,6 @@
 <template>
   <div class="space-y-6">
-    <UStepper
-      ref="stepper"
-      v-model="wizard.active"
-      :items="items"
-      disabled
-      class="w-full"
-    >
+    <UStepper ref="stepper" v-model="wizard.active" :items="items" disabled class="w-full">
       <template #brand>
         <SharedSubmissionEntityStep
           v-bind="ownerStep"
@@ -51,11 +45,7 @@
           label="Release"
           reviewed="variant"
           :mode="mode"
-          :tabs="
-            keyboardMode === 'existing' &&
-            releaseOptions.length > 0 &&
-            !isDirectReleaseEntry
-          "
+          :tabs="keyboardMode === 'existing' && releaseOptions.length > 0 && !isDirectReleaseEntry"
           :options="releaseOptions"
           :loading="releasesStatus === 'pending'"
           :under-review="releaseUnderReview"
@@ -92,9 +82,7 @@
                 v-model="variants[index]"
                 :keyboard="keyboardForVariantForm"
                 mode="embedded"
-                @update:uploading="
-                  wizard.setImageUploading(`variant-${item._key}`, $event)
-                "
+                @update:uploading="wizard.setImageUploading(`variant-${item._key}`, $event)"
               />
             </template>
           </SharedSubmissionItemList>
@@ -102,10 +90,7 @@
       </template>
     </UStepper>
 
-    <SharedSubmissionWizardFooter
-      :wizard="wizard"
-      submit-label="Submit Variants"
-    />
+    <SharedSubmissionWizardFooter :wizard="wizard" submit-label="Submit Variants" />
   </div>
 </template>
 
@@ -173,25 +158,14 @@ const wizard = useSubmissionWizardActions({
   // Land on the highest level that is still under review; a published
   // keyboard and release leave just the variant.
   reviewStep: () =>
-    ownerReviewStatus.value
-      ? 0
-      : keyboardUnderReview.value
-        ? 1
-        : releaseUnderReview.value
-          ? 2
-          : 3,
+    ownerReviewStatus.value ? 0 : keyboardUnderReview.value ? 1 : releaseUnderReview.value ? 2 : 3,
   createStep: () =>
-    !brand.value.id || !existingKeyboard.value.id
-      ? 0
-      : existingRelease.value.id
-        ? 3
-        : 2,
+    !brand.value.id || !existingKeyboard.value.id ? 0 : existingRelease.value.id ? 3 : 2,
   wizard: submissionWizard,
   emit,
 })
 
-const optionLabel = (options, value) =>
-  options.find((o) => o.value === value)?.label
+const optionLabel = (options, value) => options.find((o) => o.value === value)?.label
 
 const items = computed(() => [
   {

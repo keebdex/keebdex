@@ -1,11 +1,7 @@
 <template>
   <span class="inline">
     <UAvatarGroup size="3xs" :max="3" class="me-1 inline-flex align-middle">
-      <UAvatar
-        v-for="author in authors"
-        :key="author.key"
-        v-bind="author.avatar"
-      />
+      <UAvatar v-for="author in authors" :key="author.key" v-bind="author.avatar" />
     </UAvatarGroup>
     <template v-for="(author, index) in shown" :key="author.key">
       <UTooltip :text="author.title" :disabled="!author.title">

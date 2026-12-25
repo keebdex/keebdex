@@ -49,11 +49,7 @@ function loadNaturalSize(src: string) {
     img.decoding = 'async'
     img.referrerPolicy = 'no-referrer'
     img.onload = () =>
-      resolve(
-        img.naturalWidth
-          ? { width: img.naturalWidth, height: img.naturalHeight }
-          : null,
-      )
+      resolve(img.naturalWidth ? { width: img.naturalWidth, height: img.naturalHeight } : null)
     img.onerror = () => resolve(null)
     img.src = src
   })

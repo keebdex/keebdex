@@ -50,10 +50,7 @@
                 >
                   {{ item.title }}
                 </span>
-                <span
-                  v-if="item.legend"
-                  class="ms-1.5 text-sm font-normal text-dimmed"
-                >
+                <span v-if="item.legend" class="ms-1.5 text-sm font-normal text-dimmed">
                   {{ item.legend }}
                 </span>
               </button>
@@ -134,10 +131,7 @@
                       @click.prevent="scrollToSection(item.tag, section.id)"
                     >
                       <span class="truncate">{{ section.text }}</span>
-                      <span
-                        v-if="section.count"
-                        class="text-xs text-dimmed tabular-nums"
-                      >
+                      <span v-if="section.count" class="text-xs text-dimmed tabular-nums">
                         {{ section.count }}
                       </span>
                     </a>
@@ -242,9 +236,7 @@ const releaseSections = (release) => {
   const links = release.body?.toc?.links || []
 
   return links.map((link) => {
-    const index = nodes.findIndex(
-      (node) => Array.isArray(node) && node[1]?.id === link.id,
-    )
+    const index = nodes.findIndex((node) => Array.isArray(node) && node[1]?.id === link.id)
     const list = nodes[index + 1]
     const count = Array.isArray(list) && list[0] === 'ul' ? list.length - 2 : 0
 
@@ -263,9 +255,7 @@ const scrollToSection = (tag, id) =>
 
 // The unreleased notes are titled after the release they follow, so they do
 // not read as unavailable. Releases come newest first.
-const latestRelease = computed(() =>
-  releases.value?.find((release) => release.version),
-)
+const latestRelease = computed(() => releases.value?.find((release) => release.version))
 
 const versions = computed(() =>
   (releases.value || [])
@@ -294,9 +284,7 @@ const anchor = (tag) => `release-${tag.replaceAll('.', '-')}`
 const route = useRoute()
 const router = useRouter()
 const tagFromHash = (hash) =>
-  versions.value.find(
-    (version) => `#${anchor(version.tag)}` === decodeURIComponent(hash),
-  )?.tag
+  versions.value.find((version) => `#${anchor(version.tag)}` === decodeURIComponent(hash))?.tag
 
 const selected = ref(versions.value[0]?.tag)
 

@@ -63,10 +63,8 @@ const PALETTE_COLORWAY_LIMIT = 24
 // the responses most of its CPU time
 const SELECT = {
   makers: 'id, maker_id, name, invertible_logo',
-  sculpts:
-    'id, name, maker_id, sculpt_id, maker:artisan_makers(name, invertible_logo)',
-  keysets:
-    'id, name, profile_keyset_id, profile:keyset_profiles(name, manufacturer_id)',
+  sculpts: 'id, name, maker_id, sculpt_id, maker:artisan_makers(name, invertible_logo)',
+  keysets: 'id, name, profile_keyset_id, profile:keyset_profiles(name, manufacturer_id)',
   brands: 'id, name, slug, invertible_logo',
   keyboards:
     'id, name, brand_keyboard_slug, brand_slug, brand:keyboard_brands(name, slug, invertible_logo)',
@@ -145,19 +143,13 @@ export default defineEventHandler(async (event) => {
         likeQuery: client
           .from('artisan_sculpts')
           .select(SELECT.sculpts)
-          .or(
-            `name.ilike.${orPattern},maker_id.ilike.${orPattern},sculpt_id.ilike.${orPattern}`,
-          )
+          .or(`name.ilike.${orPattern},maker_id.ilike.${orPattern},sculpt_id.ilike.${orPattern}`)
           .order('maker_sculpt_id')
           .limit(20),
       }),
     })
 
-    colorwaySearch = searchPaletteColorways(
-      client,
-      queryText,
-      PALETTE_COLORWAY_LIMIT,
-    )
+    colorwaySearch = searchPaletteColorways(client, queryText, PALETTE_COLORWAY_LIMIT)
   }
 
   if (isIncluded('keyset')) {

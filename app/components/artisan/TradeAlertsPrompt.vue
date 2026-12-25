@@ -87,9 +87,7 @@ const visible = computed(
 const turnOn = async () => {
   saving.value = true
 
-  const saved = await save(
-    Object.fromEntries(prompt.value.keys.map((key) => [key, true])),
-  )
+  const saved = await save(Object.fromEntries(prompt.value.keys.map((key) => [key, true])))
 
   saving.value = false
   if (saved) toast.add(noticeToast('trade_alerts_on'))

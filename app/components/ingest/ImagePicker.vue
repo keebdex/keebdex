@@ -1,15 +1,9 @@
 <template>
   <div class="space-y-2">
-    <p v-if="!images.length" class="text-sm text-error">
-      No images to pick from.
-    </p>
+    <p v-if="!images.length" class="text-sm text-error">No images to pick from.</p>
 
     <div v-else class="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-5">
-      <div
-        v-for="(image, index) in images"
-        :key="image"
-        class="group relative space-y-1"
-      >
+      <div v-for="(image, index) in images" :key="image" class="group relative space-y-1">
         <button
           type="button"
           class="block w-full overflow-hidden rounded-md ring-2 ring-offset-2 ring-offset-default"

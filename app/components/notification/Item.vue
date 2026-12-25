@@ -29,9 +29,7 @@
       <UTooltip :text="readLabel">
         <UButton
           :icon="
-            notification.read_at
-              ? 'solar:letter-line-duotone'
-              : 'solar:letter-opened-line-duotone'
+            notification.read_at ? 'solar:letter-line-duotone' : 'solar:letter-opened-line-duotone'
           "
           variant="ghost"
           size="xs"
@@ -89,7 +87,5 @@ const NOTE_BORDER_CLASSES: Record<NotificationColor, string> = {
 
 const view = computed(() => renderNotification(props.notification))
 
-const readLabel = computed(() =>
-  props.notification.read_at ? 'Mark as unread' : 'Mark as read',
-)
+const readLabel = computed(() => (props.notification.read_at ? 'Mark as unread' : 'Mark as read'))
 </script>

@@ -1,13 +1,9 @@
 import { serverSupabaseClient, serverSupabaseUser } from '#supabase/server'
-import {
-  collectionBodySchema,
-  collectionParamsSchema,
-} from '~/utils/schemas/collection'
+import { collectionBodySchema, collectionParamsSchema } from '~/utils/schemas/collection'
 
 export default defineEventHandler(async (event) => {
   const user = await serverSupabaseUser(event)
-  if (!user)
-    throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
+  if (!user) throw createError({ statusCode: 401, statusMessage: 'Unauthorized' })
   if (user.sub !== event.context.params?.id)
     throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
 

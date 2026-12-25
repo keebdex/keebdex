@@ -12,5 +12,4 @@ const querySchema = z.object({
 })
 
 /** `?period=all|month&module=` of the leaderboard endpoints, validated. */
-export const getLeaderboardQuery = (event: H3Event) =>
-  validatedQuery(event, querySchema)
+export const getLeaderboardQuery = (event: H3Event) => validatedQuery(event, querySchema)

@@ -2,10 +2,7 @@ import { serverSupabaseClient } from '#supabase/server'
 import Papa from 'papaparse'
 import type { TablesInsert } from '~/types/database.types'
 
-type ColorInsert = Pick<
-  TablesInsert<'colors'>,
-  'system' | 'code' | 'name' | 'hex'
->
+type ColorInsert = Pick<TablesInsert<'colors'>, 'system' | 'code' | 'name' | 'hex'>
 
 const MAX_CSV_SIZE_BYTES = 2 * 1024 * 1024
 

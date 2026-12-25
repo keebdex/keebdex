@@ -3,11 +3,7 @@ import { groupBy } from 'es-toolkit'
 import type { H3Event } from 'h3'
 import { getActorProfile } from './admin'
 import { OWNERS } from './child-submissions'
-import {
-  PARENT_LOOKUPS,
-  VIRTUAL_FIELD_JOINS,
-  parentName,
-} from './edit-suggestions'
+import { PARENT_LOOKUPS, VIRTUAL_FIELD_JOINS, parentName } from './edit-suggestions'
 import { omitSensitive } from './index'
 import { canManageAnyAssignment } from '~/utils/permissions'
 import {
@@ -25,8 +21,7 @@ type SupabaseClient = Awaited<ReturnType<typeof getActorProfile>>['client']
 // `record_revisions`, `revert_revision` and `revision_actors` are not in the
 // generated types until the migration is applied, so they go through an
 // untyped handle.
-export const revisionsTable = (client: SupabaseClient) =>
-  (client as any).from('record_revisions')
+export const revisionsTable = (client: SupabaseClient) => (client as any).from('record_revisions')
 
 // `record_name` / `variant_name`: the record's own name at that revision,
 // read from the snapshot, so lists under one page can drop the page's name.
@@ -91,10 +86,7 @@ export const getActorNames = async (
   userIds: (string | null | undefined)[],
 ) => {
   const ids = [...new Set(userIds.filter(Boolean))]
-  const actors = new Map<
-    string,
-    { name: string | null; avatar: string | null }
-  >()
+  const actors = new Map<string, { name: string | null; avatar: string | null }>()
 
   if (!ids.length) return actors
 
@@ -116,9 +108,7 @@ export const getActorNames = async (
  * `submitted_by`, null when nobody submitted it. Only staff get the names, so
  * callers skip this for submitters listing their own rows.
  */
-export const withSubmitters = async <
-  T extends { submitted_by?: string | null },
->(
+export const withSubmitters = async <T extends { submitted_by?: string | null }>(
   client: SupabaseClient,
   rows: T[],
 ) => {
@@ -144,14 +134,9 @@ export const withSubmitters = async <
  * suggestions `suggested_by` with the submitter's name and avatar. Names come from
  * `revision_actors()`, since staff other than admins cannot read other users.
  */
-export const withRevisionActors = async (
-  client: SupabaseClient,
-  revisions: any[],
-) => {
+export const withRevisionActors = async (client: SupabaseClient, revisions: any[]) => {
   const db = client as any
-  const suggestionIds = [
-    ...new Set(revisions.map((row) => row.suggestion_id).filter(Boolean)),
-  ]
+  const suggestionIds = [...new Set(revisions.map((row) => row.suggestion_id).filter(Boolean))]
   const submitters = new Map<number, string>()
 
   if (suggestionIds.length) {
@@ -174,9 +159,7 @@ export const withRevisionActors = async (
 
   return revisions.map((row) => {
     const actor = row.actor ? actors.get(row.actor) : undefined
-    const submitter = row.suggestion_id
-      ? submitters.get(row.suggestion_id)
-      : undefined
+    const submitter = row.suggestion_id ? submitters.get(row.suggestion_id) : undefined
 
     return {
       ...row,
@@ -199,10 +182,7 @@ export const withRevisionActors = async (
  * profile, or brand), or, once that page is gone, the label of the page's own
  * revision when one is in the list.
  */
-export const withParentNames = async (
-  client: SupabaseClient,
-  revisions: any[],
-) => {
+export const withParentNames = async (client: SupabaseClient, revisions: any[]) => {
   const db = client as any
   const names = new Map<string, string | null>()
   // Makers, profiles and brands are their own page, keyed by their own key.
@@ -299,10 +279,7 @@ export const revisionBefore = (revision: {
   return {
     ...revision.snapshot,
     ...Object.fromEntries(
-      Object.entries(revision.changes || {}).map(([key, [before]]) => [
-        key,
-        before,
-      ]),
+      Object.entries(revision.changes || {}).map(([key, [before]]) => [key, before]),
     ),
   }
 }

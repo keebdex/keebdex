@@ -2,9 +2,7 @@ import type { Appearance } from '~/types/appearance'
 
 const COLOR_MODES = ['system', 'light', 'dark'] as const
 
-function isColorMode(
-  value: unknown,
-): value is NonNullable<Appearance['colorMode']> {
+function isColorMode(value: unknown): value is NonNullable<Appearance['colorMode']> {
   return COLOR_MODES.includes(value as (typeof COLOR_MODES)[number])
 }
 
@@ -62,11 +60,7 @@ export function useSyncAppearance() {
   )
 
   watch(
-    () => [
-      userStore.appearanceLoaded,
-      userStore.appearance,
-      userStore.user.uid,
-    ],
+    () => [userStore.appearanceLoaded, userStore.appearance, userStore.user.uid],
     ([loaded, appearance, uid]) => {
       if (!import.meta.client || !loaded || !uid) return
       applyServerAppearance(appearance as Appearance)

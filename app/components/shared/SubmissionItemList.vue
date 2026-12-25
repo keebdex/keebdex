@@ -7,9 +7,7 @@
     >
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <p class="text-xs font-medium text-dimmed">
-            {{ entity }} #{{ index + 1 }}
-          </p>
+          <p class="text-xs font-medium text-dimmed">{{ entity }} #{{ index + 1 }}</p>
 
           <UBadge
             v-if="!editable && status"

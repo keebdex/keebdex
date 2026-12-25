@@ -1,11 +1,7 @@
 import { createError, defineEventHandler } from 'h3'
 import { isEqual } from 'es-toolkit'
 import { numericIdParamSchema } from '~/utils/schemas/common'
-import {
-  getSuggestion,
-  suggestionError,
-  suggestionsTable,
-} from '../../../utils/edit-suggestions'
+import { getSuggestion, suggestionError, suggestionsTable } from '../../../utils/edit-suggestions'
 import {
   REVISION_COLUMNS,
   requireRevisionStaff,
@@ -25,18 +21,15 @@ const LIMIT = 100
  */
 export default defineEventHandler(async (event) => {
   const { client } = await requireRevisionStaff(event)
-  const { id: suggestionId } = await validatedParams(
-    event,
-    numericIdParamSchema,
-    { statusMessage: 'Invalid suggestion id' },
-  )
+  const { id: suggestionId } = await validatedParams(event, numericIdParamSchema, {
+    statusMessage: 'Invalid suggestion id',
+  })
   const { id } = await getSuggestion(client, suggestionId)
 
-  const { data: suggestion, error: suggestionReadError } =
-    await suggestionsTable(client)
-      .select('id, entity_type, entity_id, changes, original, created_at')
-      .eq('id', id)
-      .single()
+  const { data: suggestion, error: suggestionReadError } = await suggestionsTable(client)
+    .select('id, entity_type, entity_id, changes, original, created_at')
+    .eq('id', id)
+    .single()
 
   if (suggestionReadError) throw suggestionError(suggestionReadError)
 

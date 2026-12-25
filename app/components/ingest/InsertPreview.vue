@@ -1,8 +1,6 @@
 <template>
   <div class="rounded-md border border-default">
-    <div
-      class="flex items-center gap-3 border-b border-default px-4 py-2.5 bg-elevated/50"
-    >
+    <div class="flex items-center gap-3 border-b border-default px-4 py-2.5 bg-elevated/50">
       <NuxtImg
         v-if="section.img"
         preset="thumb"
@@ -41,18 +39,12 @@
           <p v-if="'previous' in row" class="mt-1 text-xs text-muted">
             Keebdex now:
             <code v-if="row.previous === null">null</code>
-            <IngestFieldValue
-              v-else
-              :field="row.column"
-              :value="row.previous"
-            />
+            <IngestFieldValue v-else :field="row.column" :value="row.previous" />
           </p>
         </dd>
       </div>
 
-      <p v-if="!section.rows.length" class="px-4 py-2 text-muted">
-        No column changes.
-      </p>
+      <p v-if="!section.rows.length" class="px-4 py-2 text-muted">No column changes.</p>
     </dl>
   </div>
 </template>

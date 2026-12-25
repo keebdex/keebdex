@@ -64,12 +64,8 @@
         :src="colorway.img"
         :alt="colorway.name"
         class="w-full h-full object-cover"
-      >
-      <UIcon
-        v-else
-        name="solar:gallery-line-duotone"
-        class="size-12 text-dimmed"
       />
+      <UIcon v-else name="solar:gallery-line-duotone" class="size-12 text-dimmed" />
     </div>
 
     <template #footer>

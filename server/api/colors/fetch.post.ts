@@ -6,10 +6,7 @@ import { normalizeRalCode, parsePantoneCode } from '~/utils/color'
 const SYSTEM_AND_CODE = 'System and code are required.'
 
 const bodySchema = z.object({
-  system: z.enum(
-    Constants.public.Enums.keyset_color_matching_system,
-    SYSTEM_AND_CODE,
-  ),
+  system: z.enum(Constants.public.Enums.keyset_color_matching_system, SYSTEM_AND_CODE),
   code: z.string(SYSTEM_AND_CODE).trim().min(1),
 })
 
@@ -54,9 +51,7 @@ function extractPreviewButton(html: string) {
   const buttonTag = buttonMatch[0]
   const styleMatch = buttonTag.match(/style=["']([^"']*)["']/i)
   const titleMatch = buttonTag.match(/title=["']([^"']*)["']/i)
-  const hexMatch = styleMatch?.[1]?.match(
-    /background-color\s*:\s*(#[0-9a-fA-F]{3,6})/,
-  )
+  const hexMatch = styleMatch?.[1]?.match(/background-color\s*:\s*(#[0-9a-fA-F]{3,6})/)
 
   return {
     hex: hexMatch?.[1]?.toLowerCase() || null,
@@ -93,9 +88,7 @@ async function fetchRalColor(code: string): Promise<FetchedColor> {
     })
   }
 
-  const titleMatch = preview.title.match(
-    /^(RAL)\s+(\d{3}\s\d{2}\s\d{2})\s+(.+)$/i,
-  )
+  const titleMatch = preview.title.match(/^(RAL)\s+(\d{3}\s\d{2}\s\d{2})\s+(.+)$/i)
 
   return {
     system: 'RAL',
@@ -135,8 +128,7 @@ async function fetchPantoneColor(code: string): Promise<FetchedColor> {
   if (!parsed) {
     throw createError({
       statusCode: 400,
-      statusMessage:
-        'Invalid Pantone code. Include the library suffix, e.g. 185 C or 19-4052 TCX.',
+      statusMessage: 'Invalid Pantone code. Include the library suffix, e.g. 185 C or 19-4052 TCX.',
     })
   }
 

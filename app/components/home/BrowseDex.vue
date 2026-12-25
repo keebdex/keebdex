@@ -22,10 +22,7 @@
           container: 'gap-y-4 sm:gap-y-5 h-full',
         }"
       >
-        <p
-          v-if="module.count"
-          class="font-mono text-sm tabular-nums text-toned"
-        >
+        <p v-if="module.count" class="font-mono text-sm tabular-nums text-toned">
           {{ module.count }}
         </p>
 

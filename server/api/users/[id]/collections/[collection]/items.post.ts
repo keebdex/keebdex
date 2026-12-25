@@ -7,10 +7,7 @@ import {
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
-  const { id, collection } = await validatedParams(
-    event,
-    collectionParamsSchema,
-  )
+  const { id, collection } = await validatedParams(event, collectionParamsSchema)
 
   // The route names the owner and the collection, never the body
   const body = {
@@ -45,9 +42,7 @@ export default defineEventHandler(async (event) => {
     return { duplicate: true }
   }
 
-  const { data, error } = await client
-    .from('user_collection_items')
-    .insert(body)
+  const { data, error } = await client.from('user_collection_items').insert(body)
 
   if (error) {
     throw createError({

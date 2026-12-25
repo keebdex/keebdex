@@ -36,10 +36,7 @@
             description="Pin keyboards to keep them at the top of the list."
           >
             <UTooltip text="Customize Pins">
-              <UButton
-                icon="solar:pin-line-duotone"
-                aria-label="Customize Pins"
-              />
+              <UButton icon="solar:pin-line-duotone" aria-label="Customize Pins" />
             </UTooltip>
 
             <template #body="{ close }">
@@ -47,9 +44,7 @@
                 :items="keyboards.all"
                 value-key="slug"
                 :selected="keyboards.pinned.map((keyboard) => keyboard.slug)"
-                :save="
-                  (ids) => userStore.savePinnedChildren('keyboard', brand, ids)
-                "
+                :save="(ids) => userStore.savePinnedChildren('keyboard', brand, ids)"
                 @on-success="close"
               />
             </template>
@@ -64,10 +59,7 @@
         :key="group.label"
         :class="['space-y-3', index ? 'pt-8' : 'pt-4']"
       >
-        <SharedPinGroupLabel
-          v-if="keyboards.pinned.length"
-          :pinned="group.pinned"
-        >
+        <SharedPinGroupLabel v-if="keyboards.pinned.length" :pinned="group.pinned">
           {{ group.label }}
         </SharedPinGroupLabel>
 
@@ -82,11 +74,7 @@
             :to="`/keyboard/brand/${brand}/${keyboard.slug}`"
           >
             <template v-if="keyboard.form_factor" #badges>
-              <UBadge
-                :label="keyboard.form_factor"
-                variant="solid"
-                class="absolute top-2 left-2"
-              />
+              <UBadge :label="keyboard.form_factor" variant="solid" class="absolute top-2 left-2" />
             </template>
           </SharedCatalogCard>
         </UPageGrid>
@@ -172,12 +160,7 @@ const brand = computed(() => String(route.params.brand || ''))
 
 const editable = computed(() => userStore.isEditable(brand.value))
 
-const {
-  target: suggestTarget,
-  open: suggestOpen,
-  canSuggest,
-  suggest,
-} = useSuggestEdit(editable)
+const { target: suggestTarget, open: suggestOpen, canSuggest, suggest } = useSuggestEdit(editable)
 
 const editing = ref(false)
 const addingKeyboard = ref(false)
@@ -195,9 +178,7 @@ throwIfNotFound(error.value)
 
 const favKeyboards = computed(() => pinnedBrands.value[brand.value] || [])
 const isPinned = (keyboard) => favKeyboards.value.includes(keyboard.slug)
-const keyboards = computed(() =>
-  splitPinned(data.value?.keyboards || [], isPinned),
-)
+const keyboards = computed(() => splitPinned(data.value?.keyboards || [], isPinned))
 
 const breadcrumbs = computed(() => {
   return [
@@ -211,12 +192,9 @@ const breadcrumbs = computed(() => {
 
 // Staff add a keyboard in place; everyone else goes to the submission wizard
 const addKeyboardTarget = computed(() =>
-  submissionTarget(
-    editable.value,
-    () => (addingKeyboard.value = true),
-    'keyboard',
-    { brand: brand.value },
-  ),
+  submissionTarget(editable.value, () => (addingKeyboard.value = true), 'keyboard', {
+    brand: brand.value,
+  }),
 )
 
 const description = computed(() => {

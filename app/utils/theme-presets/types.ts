@@ -1,7 +1,6 @@
 import type { SupporterPerk } from '../supporters'
 
-export type AccentColor =
-  'primary' | 'secondary' | 'success' | 'info' | 'warning' | 'error'
+export type AccentColor = 'primary' | 'secondary' | 'success' | 'info' | 'warning' | 'error'
 
 export interface ThemePreset {
   id: string
@@ -25,10 +24,7 @@ export interface ThemePreset {
 
 export const palette = (name: string, shades: Record<number, string>) =>
   Object.fromEntries(
-    Object.entries(shades).map(([shade, value]) => [
-      `--color-${name}-${shade}`,
-      value,
-    ]),
+    Object.entries(shades).map(([shade, value]) => [`--color-${name}-${shade}`, value]),
   )
 
 const decl = (variables: Record<string, string>) =>
@@ -37,9 +33,7 @@ const decl = (variables: Record<string, string>) =>
     .join(';')
 
 const block = (selector: string, variables?: Record<string, string>) =>
-  variables && Object.keys(variables).length
-    ? `${selector}{${decl(variables)}}`
-    : ''
+  variables && Object.keys(variables).length ? `${selector}{${decl(variables)}}` : ''
 
 // The sidebar menus (`accent-groups` and `accent-items` in the default layout).
 // The page you are on keeps the primary color, and Support its own
@@ -47,8 +41,7 @@ const accentRules = (accents: AccentColor[] = []) =>
   accents
     .map((color, index) => {
       const nth = `${accents.length}n+${index + 1}`
-      const icon =
-        '>:not([aria-current=page],.text-supporter)>[data-slot=linkLeadingIcon]'
+      const icon = '>:not([aria-current=page],.text-supporter)>[data-slot=linkLeadingIcon]'
 
       return block(
         [

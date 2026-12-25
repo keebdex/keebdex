@@ -60,14 +60,11 @@ export const useSubmissionWizardActions = ({
   }
 
   const canAdvanceStep = computed(
-    () =>
-      !!wizard.canAdvance.value[active.value] &&
-      (mode !== 'review' || reviewLoaded.value),
+    () => !!wizard.canAdvance.value[active.value] && (mode !== 'review' || reviewLoaded.value),
   )
 
   const reviewBusy = computed(
-    () =>
-      !reviewLoaded.value || !!savingAction.value || hasUploadingImages.value,
+    () => !reviewLoaded.value || !!savingAction.value || hasUploadingImages.value,
   )
 
   onMounted(async () => {
@@ -119,8 +116,7 @@ export const useSubmissionWizardActions = ({
       toast.add(successToast(action, { entity, name: label() }))
       // A submitter's edit sends a rejected submission back to Pending.
       emit('onSuccess', {
-        resubmitted:
-          !userStore.isModerator && wizard.reviewStatus.value === 'Rejected',
+        resubmitted: !userStore.isModerator && wizard.reviewStatus.value === 'Rejected',
       })
     } catch (error) {
       toast.add(errorToast(error, { showOriginalMessage: true }))
@@ -171,6 +167,4 @@ export const useSubmissionWizardActions = ({
   })
 }
 
-export type SubmissionWizardActions = ReturnType<
-  typeof useSubmissionWizardActions
->
+export type SubmissionWizardActions = ReturnType<typeof useSubmissionWizardActions>

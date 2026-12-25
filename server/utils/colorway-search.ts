@@ -7,8 +7,7 @@ export const COLORWAY_SEARCH_SELECT =
 // rows fetched per palette query before ranking
 const PALETTE_FETCH_LIMIT = 200
 
-const getSearchWords = (term: string) =>
-  term.toLowerCase().trim().split(/\s+/).filter(Boolean)
+const getSearchWords = (term: string) => term.toLowerCase().trim().split(/\s+/).filter(Boolean)
 
 const escapeRegex = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -35,11 +34,7 @@ export const matchColorwaysByName = (
 
   if (exact) {
     // Postgres word boundaries: \m start of word, \M end of word
-    return query.filter(
-      'name',
-      'imatch',
-      `\\m${words.map(escapeRegex).join('\\s+')}\\M`,
-    )
+    return query.filter('name', 'imatch', `\\m${words.map(escapeRegex).join('\\s+')}\\M`)
   }
 
   return words.reduce((q, word) => q.ilike('name', ilikeContains(word)), query)

@@ -91,10 +91,7 @@ const keyboardOf = (record: Record<string, any>) => ({
   releases: [],
 })
 
-export const SUGGESTION_ENTITIES: Record<
-  SuggestionEntityType,
-  SuggestionEntity
-> = {
+export const SUGGESTION_ENTITIES: Record<SuggestionEntityType, SuggestionEntity> = {
   artisan_colorway: {
     type: 'artisan_colorway',
     domain: 'artisan',
@@ -102,14 +99,7 @@ export const SUGGESTION_ENTITIES: Record<
     label: 'Colorway',
     nameKey: 'name',
     formProps: (record) => ({ makerId: record.maker_id, suggest: true }),
-    protected: [
-      'colorway_id',
-      'maker_id',
-      'sculpt_id',
-      'maker_sculpt_id',
-      'order',
-      ...SYNC_FIELDS,
-    ],
+    protected: ['colorway_id', 'maker_id', 'sculpt_id', 'maker_sculpt_id', 'order', ...SYNC_FIELDS],
   },
   artisan_sculpt: {
     type: 'artisan_sculpt',
@@ -119,12 +109,7 @@ export const SUGGESTION_ENTITIES: Record<
     nameKey: 'name',
     formProps: () => ({ isEdit: true }),
     // maker_sculpt_id and source_slug are built by the database.
-    protected: [
-      'maker_id',
-      'maker_sculpt_id',
-      'source_slug',
-      ...SYNC_FIELDS,
-    ],
+    protected: ['maker_id', 'maker_sculpt_id', 'source_slug', ...SYNC_FIELDS],
     slugKeys: (name) => ({ sculpt_id: nameSlug(name) }),
   },
   artisan_maker: {
@@ -224,19 +209,13 @@ export const SUGGESTION_ENTITIES: Record<
   },
 }
 
-export const SUGGESTION_ENTITY_TYPES = Object.keys(
-  SUGGESTION_ENTITIES,
-) as SuggestionEntityType[]
+export const SUGGESTION_ENTITY_TYPES = Object.keys(SUGGESTION_ENTITIES) as SuggestionEntityType[]
 
-export const isSuggestionEntityType = (
-  value: unknown,
-): value is SuggestionEntityType =>
+export const isSuggestionEntityType = (value: unknown): value is SuggestionEntityType =>
   typeof value === 'string' && value in SUGGESTION_ENTITIES
 
-export const isProtectedSuggestionField = (
-  type: SuggestionEntityType,
-  key: string,
-) => SYSTEM_FIELDS.includes(key) || SUGGESTION_ENTITIES[type].protected.includes(key)
+export const isProtectedSuggestionField = (type: SuggestionEntityType, key: string) =>
+  SYSTEM_FIELDS.includes(key) || SUGGESTION_ENTITIES[type].protected.includes(key)
 
 /** Published: no review status, or approved; the rest are still in review. */
 export const isApproved = (record?: { review_status?: string | null }) =>
@@ -261,8 +240,7 @@ export interface ColorsChange {
   remove: number[]
 }
 
-const colorCount = (count: number) =>
-  `${count} ${count === 1 ? 'color' : 'colors'}`
+const colorCount = (count: number) => `${count} ${count === 1 ? 'color' : 'colors'}`
 
 /** Ids without duplicates, sorted ascending, as color lists are compared. */
 /** Items of a list on this side only, e.g. a keyset's colors removed or added. */
@@ -271,8 +249,7 @@ export const onlyIn = (value: unknown, other: unknown) =>
     ? value.filter((item) => !(Array.isArray(other) && other.includes(item)))
     : []
 
-export const sortedIds = (ids: number[]) =>
-  [...new Set(ids)].sort((a, b) => a - b)
+export const sortedIds = (ids: number[]) => [...new Set(ids)].sort((a, b) => a - b)
 
 export const isColorsChange = (value: unknown): value is ColorsChange =>
   !!value &&
@@ -288,24 +265,20 @@ export const colorsChange = (current: number[], next: number[]): ColorsChange =>
 
 /** `current` with a change applied, as approving it would leave the keyset. */
 export const colorsAfter = (current: number[], change: Partial<ColorsChange>) =>
-  sortedIds([
-    ...current.filter((id) => !change.remove?.includes(id)),
-    ...(change.add || []),
-  ])
+  sortedIds([...current.filter((id) => !change.remove?.includes(id)), ...(change.add || [])])
 
 const colorIdOf = (color: unknown) =>
   color && typeof color === 'object'
-    ? Number((color as { color_id?: number; id?: number }).color_id ?? (color as { id?: number }).id)
+    ? Number(
+        (color as { color_id?: number; id?: number }).color_id ?? (color as { id?: number }).id,
+      )
     : Number(color)
 
 /**
  * The record as suggestions compare it: a keyset's colors (rows of
  * `keyset_colors`, as the keyset page loads them) as sorted color ids.
  */
-export const suggestionRecord = (
-  type: SuggestionEntityType,
-  record: Record<string, any>,
-) =>
+export const suggestionRecord = (type: SuggestionEntityType, record: Record<string, any>) =>
   type === 'keyset' && Array.isArray(record.colors)
     ? { ...record, colors: sortedIds(record.colors.map(colorIdOf)) }
     : record
@@ -333,10 +306,7 @@ export const sameSuggestionValue = (a: unknown, b: unknown) => {
   const right = normalizeSuggestionValue(b)
 
   if (Array.isArray(left) && Array.isArray(right)) {
-    return (
-      left.length === right.length &&
-      left.every((item, index) => item === right[index])
-    )
+    return left.length === right.length && left.every((item, index) => item === right[index])
   }
 
   return left === right
@@ -359,9 +329,7 @@ export const withSlugKeys = (
   const keys =
     typeof name === 'string' && !sameSuggestionValue(name, record[nameKey])
       ? slugKeys(name)
-      : Object.fromEntries(
-          Object.keys(slugKeys('')).map((key) => [key, record[key]]),
-        )
+      : Object.fromEntries(Object.keys(slugKeys('')).map((key) => [key, record[key]]))
 
   return { ...model, ...keys }
 }
@@ -422,8 +390,7 @@ const IMAGE_FIELDS = ['img', 'img_front', 'img_back', 'order_graph', 'order_hist
 const DATE_FIELDS = ['ic_date', 'start_date', 'end_date']
 const PRICE_FIELDS = ['price', 'msrp_price']
 
-export const isImageSuggestionField = (key: string) =>
-  IMAGE_FIELDS.includes(key)
+export const isImageSuggestionField = (key: string) => IMAGE_FIELDS.includes(key)
 
 /** `img_front` -> `Front Image`, `units_produced` -> `Units Produced`. */
 export const suggestionFieldLabel = (key: string) =>
@@ -480,7 +447,5 @@ export const suggestionRecordPath = (
       : `/artisan/maker/${parentKey}`
   }
 
-  return domain === 'keyset'
-    ? `/keyset/${parentKey}`
-    : `/keyboard/brand/${parentKey}`
+  return domain === 'keyset' ? `/keyset/${parentKey}` : `/keyboard/brand/${parentKey}`
 }

@@ -5,16 +5,11 @@ import { testimonialPatchSchema } from '~/utils/schemas/testimonial'
 
 export default defineEventHandler(async (event) => {
   const client = await requireAdminClient(event)
-  const { id: testimonialId } = await validatedParams(
-    event,
-    numericIdParamSchema,
-  )
+  const { id: testimonialId } = await validatedParams(event, numericIdParamSchema)
 
-  const body = pickTableFields(
-    'testimonials',
-    await validatedBody(event, testimonialPatchSchema),
-    ['id'],
-  )
+  const body = pickTableFields('testimonials', await validatedBody(event, testimonialPatchSchema), [
+    'id',
+  ])
 
   const { data, error } = await client
     .from('testimonials')

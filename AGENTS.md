@@ -15,12 +15,13 @@ Area rules live next to the code, so they load only when they apply. Read them b
 1. Read the task plan in `.ai/plan/` if one applies, and the matching file under "Feature Reference".
 2. Follow the closest existing pattern (same domain, same kind of file) before inventing a new one.
 3. Do what was asked. List other worthwhile work at the end instead of doing it, and leave generated files alone.
-4. Check once: the narrowest check for what you changed, then `bunx eslint .` and `bun run typecheck` once at the end. Do not re-run passing checks. Test risky changes (auth, permissions, migrations, record keys) as much as they need, and report only the checks that ran.
+4. Check once: the narrowest check for what you changed, then `bunx eslint .`, `bunx oxfmt --check .`, and `bun run typecheck` once at the end. Do not re-run passing checks. Test risky changes (auth, permissions, migrations, record keys) as much as they need, and report only the checks that ran.
 5. Do not commit, branch, or open a PR unless the user asks (see "Git and Documentation").
 
 ## Important Commands
 
 - `bunx eslint .` (or `--fix`): there is no `lint` script in `package.json`.
+- `bunx oxfmt <files>` (or `--check .`): formats code with oxfmt's defaults, but with single quotes and no semicolons; `.oxfmtrc.json` also lists what to skip (Markdown, which markdownlint checks, and the generated files). ESLint does not check formatting; the pre-commit hook runs both. oxfmt's version is pinned because a new one can change the output: after an update, reformat the whole repository in the same change.
 - `bun run typecheck`: `tsc` over the server and app projects Nuxt writes in `.nuxt/` (the dev server, `nuxt prepare`, or a build creates them; never run `nuxt prepare` while the user's dev server is running). Both are clean: keep them at zero errors.
 - `bun run dev`, `build`, and `generate` regenerate `server/utils/table-fields.generated.ts` first (`pre*` hooks). Never run `bun run generate:table-fields` yourself (see "Generated Data and Database Types").
 - `bun run build`: a production build, worth running for server or schema changes when practical.

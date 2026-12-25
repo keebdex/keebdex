@@ -5,18 +5,10 @@
     </template>
 
     <template #body>
-      <UPageHeader
-        title="Brands"
-        :description="description"
-        :ui="listingPageHeaderUi"
-      >
+      <UPageHeader title="Brands" :description="description" :ui="listingPageHeaderUi">
         <template #links>
           <UModal v-if="canManageAll" title="Add Keyboard Brand">
-            <UButton
-              color="primary"
-              icon="solar:user-plus-line-duotone"
-              label="Add Brand"
-            />
+            <UButton color="primary" icon="solar:user-plus-line-duotone" label="Add Brand" />
 
             <template #body="{ close }">
               <KeyboardModalBrandForm
@@ -36,10 +28,7 @@
             description="Pin brands to keep them at the top of the list."
           >
             <UTooltip text="Customize Pins">
-              <UButton
-                icon="solar:pin-line-duotone"
-                aria-label="Customize Pins"
-              />
+              <UButton icon="solar:pin-line-duotone" aria-label="Customize Pins" />
             </UTooltip>
 
             <template #body="{ close }">
@@ -123,8 +112,7 @@ const { data, refresh } = await useAsyncData(
 const userStore = useUserStore()
 const { authenticated, canManageAll, pinnedBrands } = storeToRefs(userStore)
 
-const isPinned = (brand) =>
-  authenticated.value && Object.hasOwn(pinnedBrands.value, brand.slug)
+const isPinned = (brand) => authenticated.value && Object.hasOwn(pinnedBrands.value, brand.slug)
 
 const brands = computed(() => splitPinned(data.value || [], isPinned))
 </script>

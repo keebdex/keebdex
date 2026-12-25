@@ -15,10 +15,7 @@
       @click="wizard.onNext"
     />
 
-    <div
-      v-else-if="wizard.mode === 'review'"
-      class="flex flex-wrap items-center justify-end gap-2"
-    >
+    <div v-else-if="wizard.mode === 'review'" class="flex flex-wrap items-center justify-end gap-2">
       <UButton
         v-if="wizard.canSave && !userStore.isModerator"
         label="Save Changes"

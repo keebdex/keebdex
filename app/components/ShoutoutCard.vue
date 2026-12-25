@@ -19,9 +19,7 @@
         />
       </div>
 
-      <blockquote class="flex-1 text-sm/6 text-toned">
-        “{{ item.content }}”
-      </blockquote>
+      <blockquote class="flex-1 text-sm/6 text-toned">“{{ item.content }}”</blockquote>
 
       <UUser
         :name="item.name"

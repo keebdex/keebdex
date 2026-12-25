@@ -7,8 +7,8 @@
     <template #body>
       <UPageCard variant="subtle" class="min-w-0">
         <template #header>
-          Contribute a colorway for a maker and sculpt. It will show with a
-          Pending Review badge until a moderator approves it.
+          Contribute a colorway for a maker and sculpt. It will show with a Pending Review badge
+          until a moderator approves it.
         </template>
 
         <ArtisanModalSubmissionWizard @on-success="onSuccess" />

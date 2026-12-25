@@ -22,10 +22,10 @@
         :ui="{ container: 'min-w-0', wrapper: 'min-w-0' }"
       >
         <template #header>
-          Each announcement shows as a toast when the site opens (top three by
-          priority), as the banner across the top of every page (one at a time),
-          or neither, and is always listed in the Announcements tab of
-          Notifications. Changes apply on the next page load, without a deploy.
+          Each announcement shows as a toast when the site opens (top three by priority), as the
+          banner across the top of every page (one at a time), or neither, and is always listed in
+          the Announcements tab of Notifications. Changes apply on the next page load, without a
+          deploy.
         </template>
 
         <UTable
@@ -91,10 +91,7 @@
 
           <template #action-cell="{ row }">
             <div class="flex items-center justify-end gap-1">
-              <UTooltip
-                v-if="row.original.display === 'toast'"
-                text="Preview Toast"
-              >
+              <UTooltip v-if="row.original.display === 'toast'" text="Preview Toast">
                 <UButton
                   icon="solar:eye-line-duotone"
                   variant="ghost"
@@ -114,10 +111,7 @@
                 />
               </UTooltip>
 
-              <UTooltip
-                v-if="announcementStatus(row.original, now) !== 'ended'"
-                text="Unpublish"
-              >
+              <UTooltip v-if="announcementStatus(row.original, now) !== 'ended'" text="Unpublish">
                 <UButton
                   icon="solar:stop-circle-line-duotone"
                   variant="ghost"
@@ -161,15 +155,9 @@
         </UTable>
       </UPageCard>
 
-      <UModal
-        v-model:open="editorOpen"
-        :title="editing ? 'Edit Announcement' : 'New Announcement'"
-      >
+      <UModal v-model:open="editorOpen" :title="editing ? 'Edit Announcement' : 'New Announcement'">
         <template #body>
-          <ModalAnnouncementForm
-            :announcement="editing"
-            @on-success="onSaved"
-          />
+          <ModalAnnouncementForm :announcement="editing" @on-success="onSaved" />
         </template>
       </UModal>
 
@@ -187,11 +175,7 @@
 </template>
 
 <script setup lang="ts">
-import type {
-  Announcement,
-  AnnouncementDisplay,
-  AnnouncementStatus,
-} from '~/utils/announcements'
+import type { Announcement, AnnouncementDisplay, AnnouncementStatus } from '~/utils/announcements'
 
 definePageMeta({
   middleware: 'admin',
@@ -204,10 +188,9 @@ useSeoMeta({
 const { isAdmin } = storeToRefs(useUserStore())
 const toast = useToast()
 
-const { data, status, refresh } = useFetch<{ data: Announcement[] }>(
-  '/api/admin/announcements',
-  { key: 'admin-announcements' },
-)
+const { data, status, refresh } = useFetch<{ data: Announcement[] }>('/api/admin/announcements', {
+  key: 'admin-announcements',
+})
 
 // Statuses are computed against the time the list was loaded.
 const now = ref(Date.now())
@@ -219,10 +202,7 @@ const STATUS_LABELS: Record<AnnouncementStatus, string> = {
   ended: 'Ended',
 }
 
-const STATUS_COLORS: Record<
-  AnnouncementStatus,
-  'info' | 'success' | 'neutral'
-> = {
+const STATUS_COLORS: Record<AnnouncementStatus, 'info' | 'success' | 'neutral'> = {
   scheduled: 'info',
   live: 'success',
   ended: 'neutral',
@@ -243,12 +223,7 @@ const columns = [
 ]
 
 const previewToast = (announcement: Announcement) => {
-  toast.add(
-    announcementToast(
-      { ...announcement, key: `preview-${announcement.key}` },
-      () => {},
-    ),
-  )
+  toast.add(announcementToast({ ...announcement, key: `preview-${announcement.key}` }, () => {}))
 }
 
 const editorOpen = ref(false)

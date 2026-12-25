@@ -28,10 +28,7 @@
           <div ref="loadMoreAnchor" class="h-1 w-full" />
 
           <div v-if="loadingMore" class="flex justify-center pt-2">
-            <UIcon
-              name="solar:loader-line-duotone"
-              class="size-5 animate-spin text-muted"
-            />
+            <UIcon name="solar:loader-line-duotone" class="size-5 animate-spin text-muted" />
           </div>
         </template>
       </div>
@@ -63,9 +60,7 @@ const mergeTestimonials = (items, nextPage) => {
     return
   }
 
-  const seenIds = new Set(
-    testimonials.value.map((testimonial) => testimonial.id),
-  )
+  const seenIds = new Set(testimonials.value.map((testimonial) => testimonial.id))
   const nextItems = items.filter((testimonial) => !seenIds.has(testimonial.id))
 
   testimonials.value = testimonials.value.concat(nextItems)

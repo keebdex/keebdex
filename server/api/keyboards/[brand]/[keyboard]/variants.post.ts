@@ -13,12 +13,7 @@ export default defineEventHandler(async (event) => {
   const rawBody = await validatedBody(event, keyboardVariantBodySchema)
   const body = pickTableFields('keyboard_variants', rawBody, MODERATION_FIELDS)
   // Staff reviewing a proposal can approve/reject it while saving.
-  const moderation = getModerationOverride(
-    rawBody?.action,
-    user.sub,
-    isStaff,
-    rawBody?.note,
-  )
+  const moderation = getModerationOverride(rawBody?.action, user.sub, isStaff, rawBody?.note)
 
   // A sparse edit (e.g. a quick approve) keeps the variant's current release.
   if (!body.id || body.release_id !== undefined) {
@@ -40,19 +35,8 @@ export default defineEventHandler(async (event) => {
   const payload = {
     ...normalizeFields(body, {
       numbers: ['units_produced', 'release_year', 'msrp_price'],
-      optional: [
-        'sale_type',
-        'img_front',
-        'img_back',
-        'photo_credit',
-        'currency',
-      ],
-      arrays: [
-        'case_materials',
-        'pcb_types',
-        'plate_materials',
-        'weight_materials',
-      ],
+      optional: ['sale_type', 'img_front', 'img_back', 'photo_credit', 'currency'],
+      arrays: ['case_materials', 'pcb_types', 'plate_materials', 'weight_materials'],
     }),
     brand_slug: brand,
     brand_keyboard_slug: brandKeyboardSlug,

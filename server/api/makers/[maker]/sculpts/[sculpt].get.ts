@@ -15,8 +15,7 @@ const querySchema = z
     'from and to must both be provided',
   )
   .refine(
-    (data) =>
-      data.from === undefined || data.to === undefined || data.to >= data.from,
+    (data) => data.from === undefined || data.to === undefined || data.to >= data.from,
     'to must be greater than or equal to from',
   )
 
@@ -106,9 +105,7 @@ export default defineEventHandler(async (event) => {
     return omitSensitive(sculpt)
   })
 
-  const sculpt = sculpts.find(
-    (currentSculpt: any) => currentSculpt.sculpt_id === sculptId,
-  )
+  const sculpt = sculpts.find((currentSculpt: any) => currentSculpt.sculpt_id === sculptId)
 
   if (!sculpt) {
     throw createError({

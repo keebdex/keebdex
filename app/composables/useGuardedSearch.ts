@@ -22,10 +22,7 @@ interface UseGuardedSearchOptions {
  *   module: 'keyboard'
  * })
  */
-export const useGuardedSearch = (
-  endpoint: string,
-  options: UseGuardedSearchOptions,
-) => {
+export const useGuardedSearch = (endpoint: string, options: UseGuardedSearchOptions) => {
   const {
     key,
     term: searchTerm,

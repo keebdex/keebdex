@@ -1,16 +1,7 @@
 <template>
-  <UForm
-    :schema="keysetProfileSchema"
-    :state="profile"
-    class="space-y-4"
-    @submit="onSubmit"
-  >
+  <UForm :schema="keysetProfileSchema" :state="profile" class="space-y-4" @submit="onSubmit">
     <UFormField label="Name" name="name" required>
-      <UInput
-        v-model.trim="profile.name"
-        icon="solar:text-format-line-duotone"
-        class="w-full"
-      />
+      <UInput v-model.trim="profile.name" icon="solar:text-format-line-duotone" class="w-full" />
     </UFormField>
 
     <UFormField
@@ -58,20 +49,10 @@
     </UFormField>
 
     <UFormField label="Description" name="description">
-      <UTextarea
-        v-model.trim="profile.description"
-        :rows="5"
-        class="w-full"
-      />
+      <UTextarea v-model.trim="profile.description" :rows="5" class="w-full" />
     </UFormField>
 
-    <UButton
-      v-if="mode === 'standalone'"
-      block
-      color="primary"
-      type="submit"
-      loading-auto
-    >
+    <UButton v-if="mode === 'standalone'" block color="primary" type="submit" loading-auto>
       Save
     </UButton>
   </UForm>

@@ -31,9 +31,7 @@
         >
           {{ recordTitle(row.original) }}
         </ULink>
-        <span v-else class="block max-w-64 font-medium truncate text-muted">
-          Deleted record
-        </span>
+        <span v-else class="block max-w-64 font-medium truncate text-muted"> Deleted record </span>
       </template>
 
       <template #item-cell="{ row }">
@@ -79,20 +77,14 @@
             size="xs"
             variant="soft"
             :icon="
-              canReview(row.original)
-                ? 'solar:file-pen-line-duotone'
-                : 'solar:eye-line-duotone'
+              canReview(row.original) ? 'solar:file-pen-line-duotone' : 'solar:eye-line-duotone'
             "
             :disabled="busy"
             @click="selected = row.original"
           />
           <UButton
             v-if="canDelete(row.original)"
-            :label="
-              isOwn(row.original) && !canReview(row.original)
-                ? 'Withdraw'
-                : 'Delete'
-            "
+            :label="isOwn(row.original) && !canReview(row.original) ? 'Withdraw' : 'Delete'"
             size="xs"
             color="error"
             variant="soft"
@@ -272,12 +264,10 @@ const changedLabels = (suggestion: Suggestion) =>
       : suggestion.changes || {},
   ).map(suggestionFieldLabel)
 
-const isOwn = (suggestion: Suggestion) =>
-  suggestion.submitted_by === user.value?.uid
+const isOwn = (suggestion: Suggestion) => suggestion.submitted_by === user.value?.uid
 
 const canReview = (suggestion: Suggestion) =>
-  suggestion.review_status === 'Pending' &&
-  userStore.isEditable(suggestion.scope)
+  suggestion.review_status === 'Pending' && userStore.isEditable(suggestion.scope)
 
 const canDelete = (suggestion: Suggestion) =>
   userStore.isEditable(suggestion.scope) ||
@@ -294,10 +284,7 @@ const reviewOpen = computed({
 
 const approving = ref(false)
 
-const approve = async (
-  suggestion: Suggestion,
-  changes: Record<string, unknown>,
-) => {
+const approve = async (suggestion: Suggestion, changes: Record<string, unknown>) => {
   if (approving.value) return
 
   approving.value = true
@@ -387,9 +374,7 @@ const deleteOpen = computed({
 })
 
 const deleteTitle = computed(() =>
-  deleteTarget.value &&
-  isOwn(deleteTarget.value) &&
-  !canReview(deleteTarget.value)
+  deleteTarget.value && isOwn(deleteTarget.value) && !canReview(deleteTarget.value)
     ? 'Withdraw'
     : 'Delete',
 )
@@ -419,7 +404,5 @@ const confirmDelete = async () => {
   }
 }
 
-const busy = computed(
-  () => approving.value || rejecting.value || deleting.value,
-)
+const busy = computed(() => approving.value || rejecting.value || deleting.value)
 </script>

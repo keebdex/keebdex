@@ -8,11 +8,7 @@ import type { Enums } from '~/types/database.types'
 export type KeebModule = Lowercase<Enums<'module'>>
 
 /** In sidebar order. */
-export const KEEB_MODULES: readonly KeebModule[] = [
-  'artisan',
-  'keyboard',
-  'keyset',
-]
+export const KEEB_MODULES: readonly KeebModule[] = ['artisan', 'keyboard', 'keyset']
 
 export const isKeebModule = (value: unknown): value is KeebModule =>
   KEEB_MODULES.includes(value as KeebModule)

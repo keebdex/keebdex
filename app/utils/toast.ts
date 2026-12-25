@@ -69,19 +69,15 @@ interface SuccessSubject {
   plural?: boolean
 }
 
-const capitalize = (text: string) =>
-  text.charAt(0).toUpperCase() + text.slice(1)
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
 const titleCase = (text: string) => text.split(' ').map(capitalize).join(' ')
 
 const quote = (text: string) => `"${text}"`
 
 /** Counted label for bulk toasts: `1 kit`, `3 kits`. */
-export const countLabel = (
-  count: number,
-  singular: string,
-  plural?: string,
-) => `${count} ${count === 1 ? singular : plural || `${singular}s`}`
+export const countLabel = (count: number, singular: string, plural?: string) =>
+  `${count} ${count === 1 ? singular : plural || `${singular}s`}`
 
 /**
  * Title `Kit Added`, description `Kit "Base" has been added.`;
@@ -96,9 +92,7 @@ export function successToast(
   const isPlural = plural ?? /^(?!1 )\d+ /.test(entity || '')
 
   const subject =
-    [entity, name && quote(name), scope && `in ${quote(scope)}`]
-      .filter(Boolean)
-      .join(' ') || 'Item'
+    [entity, name && quote(name), scope && `in ${quote(scope)}`].filter(Boolean).join(' ') || 'Item'
   const preposition = TARGET_PREPOSITION[action]
   const destination =
     target && preposition
@@ -144,8 +138,7 @@ const NOTICES: Record<NoticeKey, (detail?: string) => ToastMessage> = {
   }),
   image_copy_failed: () => ({
     title: 'Image Copy Failed',
-    description:
-      'Could not copy the image to your clipboard. Save or share it instead.',
+    description: 'Could not copy the image to your clipboard. Save or share it instead.',
     color: 'error',
   }),
   signed_out: () => ({
@@ -165,8 +158,7 @@ const NOTICES: Record<NoticeKey, (detail?: string) => ToastMessage> = {
   }),
   feedback_sent: () => ({
     title: 'Feedback Sent',
-    description:
-      'Your feedback is valuable to us. Thanks for taking the time to share it!',
+    description: 'Your feedback is valuable to us. Thanks for taking the time to share it!',
     color: 'success',
   }),
   submission_pending: () => ({
@@ -243,10 +235,7 @@ export function notificationToast({
 }
 
 /** A client-side check failed; the message is shown verbatim. */
-export function validationToast(
-  message?: string,
-  title = 'Invalid Input',
-): ToastMessage {
+export function validationToast(message?: string, title = 'Invalid Input'): ToastMessage {
   return {
     title,
     description: message || 'Please check the form and try again.',
@@ -262,15 +251,10 @@ interface ErrorToastOptions {
 }
 
 /** Maps a caught error to a toast and logs it for debugging. */
-export function errorToast(
-  error: any,
-  options: ErrorToastOptions = {},
-): ToastMessage {
+export function errorToast(error: any, options: ErrorToastOptions = {}): ToastMessage {
   const toast = statusToast(error, options)
 
-  return options.extra
-    ? { ...toast, description: `${toast.description} ${options.extra}` }
-    : toast
+  return options.extra ? { ...toast, description: `${toast.description} ${options.extra}` } : toast
 }
 
 function statusToast(
@@ -324,8 +308,7 @@ function statusToast(
   if (status === 404) {
     return {
       title: 'Not Found',
-      description:
-        'The requested item could not be found. It may have been moved or deleted.',
+      description: 'The requested item could not be found. It may have been moved or deleted.',
       color: 'error',
     }
   }
@@ -333,8 +316,7 @@ function statusToast(
   if (status === 429) {
     return {
       title: 'Too Many Requests',
-      description:
-        'You are doing that a bit too fast. Please wait a moment and try again.',
+      description: 'You are doing that a bit too fast. Please wait a moment and try again.',
       color: 'warning',
     }
   }

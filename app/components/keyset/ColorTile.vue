@@ -5,23 +5,15 @@
        so the `action` slot (e.g. Remove, beside the name: on the swatch it
        would be lost on pale colors) sits above it. `compact` is the smaller
        swatch of a keyset's palette. -->
-  <div
-    class="group relative flex min-w-0 flex-col"
-    :class="compact ? 'gap-1.5' : 'gap-2'"
-  >
+  <div class="group relative flex min-w-0 flex-col" :class="compact ? 'gap-1.5' : 'gap-2'">
     <span
       class="flex w-full items-center justify-center ring-1 ring-default ring-inset transition-transform duration-150 group-hover:-translate-y-0.5 motion-reduce:transition-none"
-      :class="
-        compact ? 'aspect-3/2 rounded-md' : 'aspect-4/3 rounded-lg'
-      "
+      :class="compact ? 'aspect-3/2 rounded-md' : 'aspect-4/3 rounded-lg'"
       :style="{ backgroundColor: color.hex }"
     >
       <span
         class="font-mono uppercase"
-        :class="[
-          compact ? 'text-xs' : 'text-sm',
-          contrastTextClass(color.hex),
-        ]"
+        :class="[compact ? 'text-xs' : 'text-sm', contrastTextClass(color.hex)]"
       >
         {{ color.hex }}
       </span>
@@ -39,9 +31,7 @@
         >
           {{ color.system }} {{ color.code }}
         </span>
-        <span
-          class="flex items-center justify-between gap-2 text-xs text-muted"
-        >
+        <span class="flex items-center justify-between gap-2 text-xs text-muted">
           <span class="truncate">{{ color.name || '—' }}</span>
           <span
             v-if="color.keyset_count"

@@ -20,9 +20,7 @@ export default defineEventHandler(async (event) => {
     .order('priority', { ascending: false })
     .order('starts_at', { ascending: false })
 
-  request = user
-    ? request.neq('audience', 'guest')
-    : request.in('audience', ['all', 'guest'])
+  request = user ? request.neq('audience', 'guest') : request.in('audience', ['all', 'guest'])
 
   if (!user) {
     const { data, error } = await request
@@ -50,8 +48,7 @@ export default defineEventHandler(async (event) => {
       .maybeSingle(),
   ])
 
-  const error =
-    announcements.error || dismissals.error || preference.error
+  const error = announcements.error || dismissals.error || preference.error
 
   if (error) {
     throw createError({ statusCode: 500, statusMessage: error.message })

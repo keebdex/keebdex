@@ -14,14 +14,11 @@ const useIngest = () => {
 
 // The matched keyset as Keebdex has it now, to compare with the thread; null
 // when it cannot be read, which the approve modal shows as an error.
-const currentKeyset = async (
-  matchKey: string,
-): Promise<CandidatePayload | null> => {
+const currentKeyset = async (matchKey: string): Promise<CandidatePayload | null> => {
   try {
-    const { kits, ...keyset }: Record<string, any> = await $fetch(
-      `/api/keysets/${matchKey}`,
-      { query: { all_kits: '1' } },
-    )
+    const { kits, ...keyset }: Record<string, any> = await $fetch(`/api/keysets/${matchKey}`, {
+      query: { all_kits: '1' },
+    })
 
     return { keyset, kits: kits || [] }
   } catch (error) {
@@ -59,18 +56,15 @@ export const useDiscoveredQueue = () => {
   // Kit categories, to drop the kit names that only repeat them.
   let kitCategories: Promise<{ slug: string; name: string }[]> | null = null
   const loadKitCategories = () =>
-    (kitCategories ||= $fetch<{ slug: string; name: string }[]>(
-      '/api/keysets/kits',
-    ).catch((error) => {
-      kitCategories = null
-      throw error
-    }))
+    (kitCategories ||= $fetch<{ slug: string; name: string }[]>('/api/keysets/kits').catch(
+      (error) => {
+        kitCategories = null
+        throw error
+      },
+    ))
 
   const label = (candidate: IngestCandidate) =>
-    candidateLabel(
-      candidate,
-      manufacturers.value[candidate.payload.keyset.profile_id],
-    )
+    candidateLabel(candidate, manufacturers.value[candidate.payload.keyset.profile_id])
 
   const { data, status, error, refresh } = useAsyncData(
     'discovered-keysets',
@@ -83,15 +77,16 @@ export const useDiscoveredQueue = () => {
         .order('created_at', { ascending: false })
         .range(from, from + size - 1)
 
-      if (stateFilter.value !== 'all')
-        query = query.eq('state', stateFilter.value)
+      if (stateFilter.value !== 'all') query = query.eq('state', stateFilter.value)
 
       // LIKE wildcards in the term are matched literally.
       const text = term.value.trim().replace(/[\\%_]/g, (c) => `\\${c}`)
       if (text) query = query.ilike('payload->keyset->>name', `%${text}%`)
 
-      const [{ data: rows, count, error: queryError }, categories] =
-        await Promise.all([query, loadKitCategories()])
+      const [{ data: rows, count, error: queryError }, categories] = await Promise.all([
+        query,
+        loadKitCategories(),
+      ])
 
       if (queryError) throw queryError
 
@@ -212,9 +207,7 @@ export const useDiscoveredQueue = () => {
         body: { action: 'dismiss', note: note || null },
       })
 
-      toast.add(
-        successToast('dismiss', { entity: 'Keyset', name: label(candidate) }),
-      )
+      toast.add(successToast('dismiss', { entity: 'Keyset', name: label(candidate) }))
       await reviewed()
     } catch (e) {
       toast.add(errorToast(e, { showOriginalMessage: true }))
@@ -236,9 +229,7 @@ export const useDiscoveredQueue = () => {
         body: { action: 'restore' },
       })
 
-      toast.add(
-        successToast('restore', { entity: 'Keyset', name: label(candidate) }),
-      )
+      toast.add(successToast('restore', { entity: 'Keyset', name: label(candidate) }))
       await reviewed()
     } catch (e) {
       toast.add(errorToast(e, { showOriginalMessage: true }))

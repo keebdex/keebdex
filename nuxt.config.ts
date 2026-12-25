@@ -40,9 +40,7 @@ export default defineNuxtConfig({
     // node-server: OG images then fetch their fonts through Nitro, which
     // does not serve public assets on Workers, instead of the ASSETS binding,
     // and render every font as the default sans-serif
-    preset: isCloudflare
-      ? process.env.NITRO_PRESET || 'cloudflare_module'
-      : undefined,
+    preset: isCloudflare ? process.env.NITRO_PRESET || 'cloudflare_module' : undefined,
     rollupConfig: {
       // Exclude papaparse from the server bundle
       external: ['papaparse'],
@@ -86,15 +84,7 @@ export default defineNuxtConfig({
     theme: {
       // `supporter` is the Supporter color (--color-supporter in main.css), so
       // Nuxt UI components take it like the other theme colors
-      colors: [
-        'primary',
-        'secondary',
-        'success',
-        'info',
-        'warning',
-        'error',
-        'supporter',
-      ],
+      colors: ['primary', 'secondary', 'success', 'info', 'warning', 'error', 'supporter'],
     },
   },
 
@@ -254,8 +244,7 @@ export default defineNuxtConfig({
     build: {
       // Keep flag-icons' ~540 SVG flags as files instead of data URIs in its
       // stylesheet, which otherwise weighs ~420 kB
-      assetsInlineLimit: (filePath) =>
-        filePath.includes('/flag-icons/') ? false : undefined,
+      assetsInlineLimit: (filePath) => (filePath.includes('/flag-icons/') ? false : undefined),
     },
     optimizeDeps: {
       include: [

@@ -14,9 +14,7 @@
     <!-- A heading like the navbar's title, so themes give both the same
     heading font; the sidebar's own title is a plain paragraph. -->
     <template #header="{ close }">
-      <h2 class="flex-1 truncate font-semibold text-highlighted">
-        Wishlist Settings
-      </h2>
+      <h2 class="flex-1 truncate font-semibold text-highlighted">Wishlist Settings</h2>
 
       <!-- Wide screens always show the settings; only the slideover closes -->
       <UButton
@@ -97,24 +95,14 @@
       <fieldset class="flex flex-col gap-4">
         <legend :class="legendClass">Layout</legend>
 
-        <UFormField
-          :label="columnsLabel"
-          name="layout_columns"
-        >
-          <USlider
-            v-model="tradingConfig.columns"
-            :min="1"
-            :max="WISHLIST_MAX_COLUMNS"
-          />
+        <UFormField :label="columnsLabel" name="layout_columns">
+          <USlider v-model="tradingConfig.columns" :min="1" :max="WISHLIST_MAX_COLUMNS" />
         </UFormField>
       </fieldset>
 
       <!-- One Supporter perk (SUPPORTER_PERKS.featured_caps): locking it
       locks the whole group -->
-      <fieldset
-        class="flex flex-col gap-4 disabled:opacity-75"
-        :disabled="!canFeature"
-      >
+      <fieldset class="flex flex-col gap-4 disabled:opacity-75" :disabled="!canFeature">
         <legend :class="[legendClass, 'flex w-full items-center gap-2']">
           Featured Caps
           <SharedSupporterPerkBadge
@@ -184,16 +172,10 @@
       </fieldset>
 
       <!-- Seller terms; buying lists have none. -->
-      <fieldset
-        v-if="tradingConfig.type !== 'buying'"
-        class="flex flex-col gap-3"
-      >
+      <fieldset v-if="tradingConfig.type !== 'buying'" class="flex flex-col gap-3">
         <legend :class="legendClass">Terms</legend>
 
-        <USwitch
-          v-model="tradingConfig.shipping_included"
-          label="Shipping included"
-        />
+        <USwitch v-model="tradingConfig.shipping_included" label="Shipping included" />
         <USwitch
           v-model="tradingConfig.fnf_only"
           label="PayPal F&F only"
@@ -223,9 +205,7 @@ const balancedColumns = useWishlistBalancedColumns()
 const columnsLabel = computed(() => {
   const label = countLabel(tradingConfig.value.columns, 'column')
 
-  return balancedColumns.value
-    ? `${label} (${balancedColumns.value} with featured caps)`
-    : label
+  return balancedColumns.value ? `${label} (${balancedColumns.value} with featured caps)` : label
 })
 
 // Center, Top, Left, Right

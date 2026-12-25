@@ -22,10 +22,7 @@ export const formatPrice = (
  * refuses most avatar requests that carry a referrer once a page shows
  * several, so the image loads without one.
  */
-export const userAvatar = (
-  src: string | null | undefined,
-  alt?: string | null,
-) => ({
+export const userAvatar = (src: string | null | undefined, alt?: string | null) => ({
   src: src || undefined,
   alt: alt || undefined,
   referrerpolicy: 'no-referrer' as const,
@@ -35,8 +32,7 @@ export const formatNumber = (value: number | null | undefined) =>
   value || value === 0 ? new Intl.NumberFormat('en-US').format(value) : ''
 
 // A count the database estimates, as a round figure: "68,000+"
-export const formatEstimate = (value: number) =>
-  `${formatNumber(Math.floor(value / 1000) * 1000)}+`
+export const formatEstimate = (value: number) => `${formatNumber(Math.floor(value / 1000) * 1000)}+`
 
 // Profile rows hold a short name (CYL, SA) apart from the manufacturer (GMK,
 // Signature Plastics); show both unless they say the same thing (JTK JTK)
@@ -63,9 +59,7 @@ export const keysetProfileLogoKey = (
  * Select items for profiles grouped by keycap profile (`groupedProfiles` from
  * `GET /api/keysets/profiles`): a label per group, then its profiles.
  */
-export const groupedProfileItems = (
-  groupedProfiles: Record<string, Record<string, string>> = {},
-) =>
+export const groupedProfileItems = (groupedProfiles: Record<string, Record<string, string>> = {}) =>
   Object.entries(groupedProfiles)
     .flatMap(([label, profiles]) => [
       { type: 'separator' as const },
@@ -92,8 +86,7 @@ export const groupBuyTabs = {
   live: {
     title: 'Group Buy Live',
     label: 'Live',
-    description:
-      'Sets whose group buy is running today, going by its start and end dates.',
+    description: 'Sets whose group buy is running today, going by its start and end dates.',
     icon: 'solar:play-stream-line-duotone',
     emptyIcon: 'solar:play-stream-bold-duotone',
   },
@@ -119,9 +112,7 @@ export const formatKeyboardDescription = (names: Array<string | undefined>) => {
   return names.filter((n) => !!n).join(' ')
 }
 
-export const getSortIconMap = (
-  options: Array<{ value: string; icon: string }>,
-) => {
+export const getSortIconMap = (options: Array<{ value: string; icon: string }>) => {
   return options.reduce<Record<string, string>>((acc, option) => {
     acc[option.value] = option.icon
     return acc
@@ -129,8 +120,7 @@ export const getSortIconMap = (
 }
 
 export const discordInviteRegex = /discord\.gg\/[a-zA-Z0-9]+/
-export const instagramProfileRegex =
-  /^(https?:\/\/)?(www\.)?instagram\.com\/[a-zA-Z0-9._-]+/
+export const instagramProfileRegex = /^(https?:\/\/)?(www\.)?instagram\.com\/[a-zA-Z0-9._-]+/
 
 export const roleMap: Record<
   Database['public']['Enums']['user_role'],
@@ -173,20 +163,12 @@ export const SUPPORTER_BADGE = {
 } as const
 
 // A user's role and Supporter badge as one line, e.g. "Editor · Supporter"
-export const userRoleLabel = (
-  role: string | null | undefined,
-  supporter?: boolean | null,
-) =>
-  [
-    role && roleMap[role as keyof typeof roleMap]?.label,
-    supporter && SUPPORTER_BADGE.label,
-  ]
+export const userRoleLabel = (role: string | null | undefined, supporter?: boolean | null) =>
+  [role && roleMap[role as keyof typeof roleMap]?.label, supporter && SUPPORTER_BADGE.label]
     .filter(Boolean)
     .join(' · ') || undefined
 
-export const getRoleLabel = (
-  role: Database['public']['Enums']['user_role'],
-) => {
+export const getRoleLabel = (role: Database['public']['Enums']['user_role']) => {
   const mapping = roleMap[role]
   return mapping ? mapping.label : role.charAt(0).toUpperCase() + role.slice(1)
 }
@@ -259,8 +241,7 @@ export const imageCardContainerClass =
 
 // A small mono uppercase eyebrow over a title (the home page's sections, the
 // wishlist settings' groups); callers add its color
-export const eyebrowClass =
-  'font-mono text-xs font-medium uppercase tracking-[0.2em]'
+export const eyebrowClass = 'font-mono text-xs font-medium uppercase tracking-[0.2em]'
 
 // A UPageHeader scaled down to head a section of a detail page (a keyboard's
 // releases, a keyset's kits and colors): an h2 title, no border or padding,
@@ -308,10 +289,7 @@ export const submissionTarget = (
   onClick: () => void,
   module: KeebModule,
   query: Record<string, unknown>,
-) =>
-  editable
-    ? { onClick }
-    : { to: { path: `/${module}/submissions/submit`, query } }
+) => (editable ? { onClick } : { to: { path: `/${module}/submissions/submit`, query } })
 
 export const SEARCH_TERM_MIN_LENGTH = 3
 
@@ -324,7 +302,4 @@ export const pickKeys = (source: Record<string, any>, keys: string[]) =>
 // or an empty list. Unlike lodash's isEmpty, numbers (a price, a year) and
 // booleans count as set.
 export const isBlank = (value: unknown) =>
-  value === null ||
-  value === undefined ||
-  value === '' ||
-  (Array.isArray(value) && !value.length)
+  value === null || value === undefined || value === '' || (Array.isArray(value) && !value.length)

@@ -27,11 +27,7 @@ export default defineSitemapEventHandler(async (event) => {
 
   // One column of a published row, in pages of PAGE_SIZE; `parent` names a
   // `alias:table!inner(...)` embed in `column` that must be published too
-  const fetchKeys = async (
-    table: PublicTable,
-    column: string,
-    parent?: string,
-  ) => {
+  const fetchKeys = async (table: PublicTable, column: string, parent?: string) => {
     const key = column.split(',')[0]!
     const rows: Record<string, string | null>[] = []
 
@@ -42,9 +38,7 @@ export default defineSitemapEventHandler(async (event) => {
         query = query.or(PUBLISHED_FILTER, { referencedTable: parent })
       }
 
-      const { data, error } = await query
-        .order(key)
-        .range(from, from + PAGE_SIZE - 1)
+      const { data, error } = await query.order(key).range(from, from + PAGE_SIZE - 1)
 
       if (error) {
         throw createError({ statusCode: 500, statusMessage: error.message })
@@ -55,27 +49,14 @@ export default defineSitemapEventHandler(async (event) => {
     }
   }
 
-  const [makers, sculpts, profiles, keysets, brands, keyboards] =
-    await Promise.all([
-      fetchKeys('artisan_makers', 'maker_id, updated_at'),
-      fetchKeys(
-        'artisan_sculpts',
-        'maker_sculpt_id, maker:artisan_makers!inner(maker_id)',
-        'maker',
-      ),
-      fetchKeys('keyset_profiles', 'profile_id'),
-      fetchKeys(
-        'keysets',
-        'profile_keyset_id, profile:keyset_profiles!inner(profile_id)',
-        'profile',
-      ),
-      fetchKeys('keyboard_brands', 'slug'),
-      fetchKeys(
-        'keyboards',
-        'brand_keyboard_slug, brand:keyboard_brands!inner(slug)',
-        'brand',
-      ),
-    ])
+  const [makers, sculpts, profiles, keysets, brands, keyboards] = await Promise.all([
+    fetchKeys('artisan_makers', 'maker_id, updated_at'),
+    fetchKeys('artisan_sculpts', 'maker_sculpt_id, maker:artisan_makers!inner(maker_id)', 'maker'),
+    fetchKeys('keyset_profiles', 'profile_id'),
+    fetchKeys('keysets', 'profile_keyset_id, profile:keyset_profiles!inner(profile_id)', 'profile'),
+    fetchKeys('keyboard_brands', 'slug'),
+    fetchKeys('keyboards', 'brand_keyboard_slug, brand:keyboard_brands!inner(slug)', 'brand'),
+  ])
 
   const urls: CatalogUrl[] = [
     ...makers.map((m) => ({

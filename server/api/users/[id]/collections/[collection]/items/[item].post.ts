@@ -1,15 +1,9 @@
 import { serverSupabaseClient } from '#supabase/server'
-import {
-  collectionItemParamsSchema,
-  collectionItemPatchSchema,
-} from '~/utils/schemas/collection'
+import { collectionItemParamsSchema, collectionItemPatchSchema } from '~/utils/schemas/collection'
 
 export default defineEventHandler(async (event) => {
   const client = await serverSupabaseClient(event)
-  const { id, collection, item } = await validatedParams(
-    event,
-    collectionItemParamsSchema,
-  )
+  const { id, collection, item } = await validatedParams(event, collectionItemParamsSchema)
   // The route names the item and its owner; `collection_id` in the body
   // moves it to another collection
   const body = pickTableFields(

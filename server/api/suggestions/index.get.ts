@@ -21,11 +21,10 @@ const querySchema = z.object({
  * users are narrowed to their own here too.
  */
 export default defineEventHandler(async (event) => {
-  const [{ domain }, { client, user, isModerator, status, page, size, from }] =
-    await Promise.all([
-      validatedQuery(event, querySchema, { statusMessage: 'Invalid domain' }),
-      getReviewQueueContext(event),
-    ])
+  const [{ domain }, { client, user, isModerator, status, page, size, from }] = await Promise.all([
+    validatedQuery(event, querySchema, { statusMessage: 'Invalid domain' }),
+    getReviewQueueContext(event),
+  ])
 
   let request = suggestionsTable(client)
     .select(SUGGESTION_COLUMNS, { count: 'exact' })

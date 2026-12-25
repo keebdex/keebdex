@@ -23,9 +23,7 @@ const SERVER_ERROR = {
 // (`throwIfNotFound`) both answer 404; anything else is a server error
 const props = defineProps<{ error: NuxtError }>()
 
-const page = computed(() =>
-  props.error.statusCode === 404 ? NOT_FOUND : SERVER_ERROR,
-)
+const page = computed(() => (props.error.statusCode === 404 ? NOT_FOUND : SERVER_ERROR))
 
 // The error page replaces app.vue, and its titleTemplate with it
 const { name } = useRuntimeConfig().public.site

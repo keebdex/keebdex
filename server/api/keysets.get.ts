@@ -12,8 +12,7 @@ const querySchema = createPaginationQuerySchema({
     status: z.enum(['ic', 'live']).optional(),
   })
   .refine(
-    (data) =>
-      data.status === 'ic' || data.status === 'live' || !!data.profile_id,
+    (data) => data.status === 'ic' || data.status === 'live' || !!data.profile_id,
     'profile_id or status is required',
   )
 
@@ -39,15 +38,10 @@ export default defineEventHandler(async (event) => {
 
   const buildQuery = (head = false) => {
     const keysets = (select = '*, profile:keyset_profiles(name)') =>
-      client
-        .from('keysets')
-        .select(select, { count: 'exact', head })
-        .or(PUBLISHED_FILTER)
+      client.from('keysets').select(select, { count: 'exact', head }).or(PUBLISHED_FILTER)
 
     if (status === 'ic') {
-      return keysets()
-        .eq('status', 'Interest Check')
-        .order('ic_date', { ascending: false })
+      return keysets().eq('status', 'Interest Check').order('ic_date', { ascending: false })
     }
 
     if (status === 'live') {
@@ -61,11 +55,7 @@ export default defineEventHandler(async (event) => {
     buildQuery().range(from, to),
     isGroupBuyTab
       ? null
-      : client
-          .from('keyset_profiles')
-          .select()
-          .eq('profile_id', profile_id)
-          .single(),
+      : client.from('keyset_profiles').select().eq('profile_id', profile_id).single(),
   ])
 
   let { data, count, error } = listing

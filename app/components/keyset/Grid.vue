@@ -6,9 +6,7 @@
       <SharedCatalogCard
         v-for="{ keyset, badge } in cards"
         :key="keyset.id"
-        :title="
-          keyset.profile ? `${keyset.profile.name} ${keyset.name}` : keyset.name
-        "
+        :title="keyset.profile ? `${keyset.profile.name} ${keyset.name}` : keyset.name"
         :description="keysetDateLabel(keyset)"
         :img="keyset.img"
         fallback="/keyset.png"
@@ -19,11 +17,7 @@
         </template>
 
         <template v-if="authenticated" #footer-start>
-          <SharedSaveToCollection
-            :item="keyset"
-            category="keyset"
-            @on-select="saveTo"
-          />
+          <SharedSaveToCollection :item="keyset" category="keyset" @on-select="saveTo" />
         </template>
       </SharedCatalogCard>
     </UPageGrid>

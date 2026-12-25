@@ -2,18 +2,22 @@
   "name": "keebdex",
   "displayName": "Keebdex",
   "version": "4.6.0",
-  "description": "Keebdex is the collector's index of artisan keycaps, keysets, and keyboards, and the place to keep track of your own collection.",
   "private": true,
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/keebdex/keebdex.git"
+  "description": "Keebdex is the collector's index of artisan keycaps, keysets, and keyboards, and the place to keep track of your own collection.",
+  "homepage": "https://keebdex.org",
+  "bugs": {
+    "url": "https://github.com/keebdex/keebdex/issues"
   },
+  "license": "MIT",
   "author": {
     "name": "Anh Thang Bui",
     "email": "buianhthang89@gmail.com",
     "url": "https://anhthang.org"
   },
-  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/keebdex/keebdex.git"
+  },
   "funding": [
     {
       "type": "buymeacoffee",
@@ -24,10 +28,6 @@
       "url": "https://paypal.me/anhthangbui"
     }
   ],
-  "bugs": {
-    "url": "https://github.com/keebdex/keebdex/issues"
-  },
-  "homepage": "https://keebdex.org",
   "scripts": {
     "generate:types": "bunx supabase gen types typescript --remote=ygnmyukchaqjnwusxvpb --schema public,ingest > app/types/database.types.ts && npm run generate:table-fields",
     "generate:table-fields": "node scripts/generate-table-fields.mjs",
@@ -49,7 +49,7 @@
     "@takumi-rs/core": "2.23.2",
     "crc": "4.3.2",
     "es-toolkit": "^1.54.0",
-    "flag-icons": "^7.9.0",
+    "flag-icons": "^7.10.0",
     "modern-screenshot": "^4.6.8",
     "papaparse": "5.7.2",
     "pinia": "^4.1.1",
@@ -69,20 +69,18 @@
     "@nuxt/image": "^2.2.1",
     "@nuxt/ui": "^4.13.3",
     "@nuxtjs/device": "^4.0.0",
-    "@nuxtjs/supabase": "2.2.1",
+    "@nuxtjs/supabase": "2.2.3",
     "@tailwindcss/typography": "^0.5.20",
     "@takumi-rs/wasm": "2.23.2",
     "@types/papaparse": "^5.5.3",
     "better-sqlite3": "^13.2.0",
     "eslint": "^10.17.0",
-    "eslint-config-prettier": "^10.2.0",
-    "eslint-plugin-prettier": "^5.5.6",
     "eslint-plugin-vue": "^10.14.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.1",
     "nuxt": "4.7.1",
     "nuxt-og-image": "^7.4.1",
     "nuxtseo-devtools-host": "^1.0.4",
-    "prettier": "^3.10.3"
+    "oxfmt": "0.84.0"
   }
 }

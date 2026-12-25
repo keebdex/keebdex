@@ -94,8 +94,7 @@
 
     <!-- Empty fields take the release's value, shown as their placeholder -->
     <p class="text-sm text-muted">
-      Leave the materials empty to use the release's; set only what this variant
-      changes.
+      Leave the materials empty to use the release's; set only what this variant changes.
     </p>
 
     <UFormField label="Case" name="case_materials">
@@ -139,11 +138,7 @@
     </UFormField>
 
     <UFormField label="Front Image" name="img_front">
-      <UInput
-        v-model.trim="variant.img_front"
-        icon="solar:gallery-line-duotone"
-        class="w-full"
-      />
+      <UInput v-model.trim="variant.img_front" icon="solar:gallery-line-duotone" class="w-full" />
 
       <SharedImageUpload
         v-model="uploadedFileFront"
@@ -156,11 +151,7 @@
     </UFormField>
 
     <UFormField label="Back Image" name="img_back">
-      <UInput
-        v-model.trim="variant.img_back"
-        icon="solar:gallery-line-duotone"
-        class="w-full"
-      />
+      <UInput v-model.trim="variant.img_back" icon="solar:gallery-line-duotone" class="w-full" />
 
       <SharedImageUpload
         v-model="uploadedFileBack"
@@ -173,11 +164,7 @@
     </UFormField>
 
     <UFormField label="Photo Credit" name="photo_credit">
-      <UInput
-        v-model.trim="variant.photo_credit"
-        icon="solar:camera-line-duotone"
-        class="w-full"
-      />
+      <UInput v-model.trim="variant.photo_credit" icon="solar:camera-line-duotone" class="w-full" />
     </UFormField>
 
     <UButton
@@ -268,12 +255,8 @@ const failedFileFront = ref(false)
 const failedFileBack = ref(false)
 const uploadedFileFront = ref(null)
 const uploadedFileBack = ref(null)
-const isUploadingImage = computed(
-  () => uploadingFileFront.value || uploadingFileBack.value,
-)
-const hasFailedImage = computed(
-  () => failedFileFront.value || failedFileBack.value,
-)
+const isUploadingImage = computed(() => uploadingFileFront.value || uploadingFileBack.value)
+const hasFailedImage = computed(() => failedFileFront.value || failedFileBack.value)
 // A variant inherits its release's year, price, and materials and sets its
 // own only where it differs.
 const selectedRelease = computed(() =>
@@ -285,10 +268,7 @@ const selectedRelease = computed(() =>
 // What an empty field inherits, shown as its placeholder; a special sale
 // takes no price from its release
 const inherited = computed(() =>
-  resolveVariantSpecs(
-    { sale_type: variant.value.sale_type },
-    selectedRelease.value || {},
-  ),
+  resolveVariantSpecs({ sale_type: variant.value.sale_type }, selectedRelease.value || {}),
 )
 
 const inheritedMaterial = (field) => {
@@ -302,12 +282,7 @@ onBeforeMount(() => {
     brand_keyboard_slug: keyboard.brand_keyboard_slug,
   })
 
-  for (const field of [
-    'case_materials',
-    'pcb_types',
-    'plate_materials',
-    'weight_materials',
-  ]) {
+  for (const field of ['case_materials', 'pcb_types', 'plate_materials', 'weight_materials']) {
     variant.value[field] = toArray(variant.value[field])
   }
 })
@@ -364,12 +339,8 @@ const uploadImage = async (file, field, uploadState) => {
   }
 }
 
-watch(uploadedFileFront, (file) =>
-  uploadImage(file, 'img_front', uploadingFileFront),
-)
-watch(uploadedFileBack, (file) =>
-  uploadImage(file, 'img_back', uploadingFileBack),
-)
+watch(uploadedFileFront, (file) => uploadImage(file, 'img_front', uploadingFileFront))
+watch(uploadedFileBack, (file) => uploadImage(file, 'img_back', uploadingFileBack))
 
 const onSubmit = async () => {
   if (mode !== 'standalone' || isUploadingImage.value || hasFailedImage.value) {
@@ -391,13 +362,10 @@ const onSubmit = async () => {
 
     // The server saves empty materials as null: the variant takes its
     // release's
-    const data = await $fetch(
-      `/api/keyboards/${keyboard.brand_keyboard_slug}/variants`,
-      {
-        method: 'post',
-        body: variant.value,
-      },
-    )
+    const data = await $fetch(`/api/keyboards/${keyboard.brand_keyboard_slug}/variants`, {
+      method: 'post',
+      body: variant.value,
+    })
 
     toast.add(
       successToast(isEdit ? 'update' : 'add', {

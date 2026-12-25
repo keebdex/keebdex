@@ -25,14 +25,8 @@ const querySchema = createPaginationQuerySchema({
 export default defineEventHandler(async (event) => {
   const user = await serverSupabaseUser(event).catch(() => null)
   const client = await serverSupabaseClient(event)
-  const {
-    page,
-    size: pageSize,
-    intent,
-    listing,
-  } = await validatedQuery(event, querySchema)
-  const intents =
-    intent === 'want' || intent === 'sell' ? [intent] : [...INTENTS]
+  const { page, size: pageSize, intent, listing } = await validatedQuery(event, querySchema)
+  const intents = intent === 'want' || intent === 'sell' ? [intent] : [...INTENTS]
 
   const from = (page - 1) * pageSize
   const to = from + pageSize - 1

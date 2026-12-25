@@ -17,11 +17,7 @@
       <ArtisanListingMarks :item="item" :buying="buying" :compact="compact" />
 
       <!-- Editor actions, never in the exported image -->
-      <div
-        v-if="$slots.actions"
-        class="absolute end-2 top-2 flex gap-1"
-        @pointerdown.stop
-      >
+      <div v-if="$slots.actions" class="absolute end-2 top-2 flex gap-1" @pointerdown.stop>
         <slot name="actions" />
       </div>
     </div>
@@ -67,10 +63,7 @@ const highlighted = computed(() => buying && !!item.priority)
 // glow; Top Priority keeps its badge to tell the two apart
 const frameClass = computed(() => {
   if (featured) {
-    return [
-      'ring-primary shadow-xl shadow-primary/30',
-      compact ? 'ring-2' : 'ring-4',
-    ]
+    return ['ring-primary shadow-xl shadow-primary/30', compact ? 'ring-2' : 'ring-4']
   }
 
   return highlighted.value ? 'ring-2 ring-primary' : 'ring-default'

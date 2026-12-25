@@ -58,8 +58,7 @@ const tiers = ref([
   {
     id: 'archivist',
     title: 'Keycap Archivist',
-    description:
-      'Puts the artisan listings kept in shared Google Docs on a simple website.',
+    description: 'Puts the artisan listings kept in shared Google Docs on a simple website.',
     button: {
       label: 'Visit Alternative',
       icon: 'solar:archive-down-minimalistic-line-duotone',
@@ -95,8 +94,7 @@ const sections = ref([
             'Moves beyond artisan Google Docs into a fully managed database that now covers artisans, keyboards, and keysets',
           keycaplendar:
             'A Firebase-backed app that modernizes keyset tracking beyond a spreadsheet workflow',
-          archivist:
-            'Document-based, manually maintained across shared Google Docs',
+          archivist: 'Document-based, manually maintained across shared Google Docs',
         },
       },
     ],
@@ -108,8 +106,7 @@ const sections = ref([
         title: 'User Interface',
         tiers: {
           keebdex: 'Modern, responsive design optimized for collectors',
-          keycaplendar:
-            'A good simpler UI with lightweight drawer-based information',
+          keycaplendar: 'A good simpler UI with lightweight drawer-based information',
           archivist: 'Static site with minimal interaction',
         },
       },
@@ -128,8 +125,7 @@ const sections = ref([
         tiers: {
           keebdex:
             'Rich, high-quality images to showcase keysets, artisans, and keyboard variants, served at the size your screen needs so pages stay fast on phones',
-          keycaplendar:
-            'Smaller preview images that keep the browsing layout compact',
+          keycaplendar: 'Smaller preview images that keep the browsing layout compact',
           archivist: 'Limited preview images only',
         },
       },
@@ -138,8 +134,7 @@ const sections = ref([
         tiers: {
           keebdex:
             'Any signed-in collector can propose new entries through a guided wizard, or fix details and add photos on any page, reviewed by moderators',
-          keycaplendar:
-            'Site content is actively curated by editors for keyset listings',
+          keycaplendar: 'Site content is actively curated by editors for keyset listings',
           archivist:
             'Only updated through its Google Docs files; adding a new file requires a GitHub PR with unpredictable approval times',
         },
@@ -163,8 +158,7 @@ const sections = ref([
         title: 'Login Methods',
         tiers: {
           keebdex: 'Quick sign-in with Google or Discord',
-          keycaplendar:
-            'Google, GitHub, and Twitter authentication for account-based features',
+          keycaplendar: 'Google, GitHub, and Twitter authentication for account-based features',
           archivist: 'Discord login only',
         },
       },
@@ -191,8 +185,7 @@ const sections = ref([
       {
         title: 'Trading Community',
         tiers: {
-          keebdex:
-            'Dedicated Trading Hub that connects artisan buyers and sellers directly',
+          keebdex: 'Dedicated Trading Hub that connects artisan buyers and sellers directly',
           keycaplendar: false,
           archivist: false,
         },

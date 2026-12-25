@@ -10,10 +10,7 @@
       <p v-if="detail" class="text-sm text-muted">
         <SharedRevisionAuthors :revisions="[detail]" />
         {{ revisionVerb(detail) }} {{ entityLabel }} ·
-        <time
-          :datetime="detail.created_at"
-          :title="formatTimeAgo(detail.created_at)"
-        >
+        <time :datetime="detail.created_at" :title="formatTimeAgo(detail.created_at)">
           {{ formatDateTime(detail.created_at) }}
         </time>
       </p>
@@ -49,9 +46,7 @@
       <slot />
 
       <span class="text-sm text-muted">
-        <template v-if="detail">
-          {{ countLabel(changeDiffs.length, 'field') }} changed
-        </template>
+        <template v-if="detail"> {{ countLabel(changeDiffs.length, 'field') }} changed </template>
       </span>
     </div>
 
@@ -164,16 +159,12 @@ const entityLabel = computed(() =>
   detail.value ? `this ${revisionEntityLabel(detail.value).toLowerCase()}` : '',
 )
 
-const changeDiffs = computed(() =>
-  detail.value ? revisionChangeDiff(detail.value) : [],
-)
+const changeDiffs = computed(() => (detail.value ? revisionChangeDiff(detail.value) : []))
 const undoFields = computed(() =>
   detail.value ? revertableFields(detail.value, changeDiffs.value) : [],
 )
 const restoreFields = computed(() =>
-  detail.value
-    ? revertableFields(detail.value, revisionCurrentDiff(detail.value))
-    : [],
+  detail.value ? revertableFields(detail.value, revisionCurrentDiff(detail.value)) : [],
 )
 const conflicts = computed(() =>
   detail.value?.current && detail.value.action === 'update'
@@ -182,10 +173,7 @@ const conflicts = computed(() =>
 )
 
 // Shared by every revision opened in this session.
-const layout = useState<'split' | 'unified'>(
-  'revision-diff-layout',
-  () => 'split',
-)
+const layout = useState<'split' | 'unified'>('revision-diff-layout', () => 'split')
 
 const layoutItems = [
   {
@@ -214,9 +202,9 @@ const confirmTitle = computed(() =>
 const confirmDescription = computed(() => {
   if (!detail.value) return undefined
 
-  const keys = (
-    confirmMode.value === 'undo' ? undoFields.value : restoreFields.value
-  ).map((diff) => diff.key)
+  const keys = (confirmMode.value === 'undo' ? undoFields.value : restoreFields.value).map(
+    (diff) => diff.key,
+  )
   const locked = syncLockedFields(detail.value, keys)
   const action =
     confirmMode.value === 'undo'

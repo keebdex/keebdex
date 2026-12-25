@@ -100,9 +100,7 @@ const withActiveIcon = (item) => ({
   icon: item.active && item.activeIcon ? item.activeIcon : item.icon,
   children: item.children?.map(withActiveIcon),
 })
-const sidebarRoutes = computed(() =>
-  routes.value.map((group) => group.map(withActiveIcon)),
-)
+const sidebarRoutes = computed(() => routes.value.map((group) => group.map(withActiveIcon)))
 const { isModerator } = storeToRefs(useUserStore())
 
 const links = computed(() => [
@@ -150,10 +148,7 @@ const groups = computed(() => [
   {
     id: 'palette',
     label: 'Palette',
-    items: [
-      ...paletteItems.value,
-      ...supporterPaletteItems.value.filter((item) => !item.disabled),
-    ],
+    items: [...paletteItems.value, ...supporterPaletteItems.value.filter((item) => !item.disabled)],
   },
 ])
 
@@ -179,10 +174,7 @@ watch(collapsed, (isCollapsed, wasCollapsed) => {
 const banner = computed(() => announcements.bannerItem.value)
 const bannerProps = computed(
   () =>
-    banner.value &&
-    announcementBanner(banner.value, () =>
-      announcements.dismiss(banner.value.key),
-    ),
+    banner.value && announcementBanner(banner.value, () => announcements.dismiss(banner.value.key)),
 )
 
 // Announcement toasts on every page, once per page load (the layout stays

@@ -11,12 +11,7 @@
     <SharedSpecList v-if="specs.length" :items="specs" layout="rows" />
 
     <div v-if="links.length" class="flex flex-wrap gap-2">
-      <UButton
-        v-for="link in links"
-        :key="link.label"
-        v-bind="link"
-        :ui="{ label: 'block' }"
-      />
+      <UButton v-for="link in links" :key="link.label" v-bind="link" :ui="{ label: 'block' }" />
     </div>
   </DefineDetails>
 
@@ -55,8 +50,7 @@
         class="group justify-between"
         :ui="{
           label: 'block',
-          trailingIcon:
-            'transition-transform duration-200 group-data-[state=open]:rotate-180',
+          trailingIcon: 'transition-transform duration-200 group-data-[state=open]:rotate-180',
         }"
       />
 
@@ -107,7 +101,5 @@ defineSlots<{ actions?(): any }>()
 const appConfig = useAppConfig()
 const [DefineDetails, ReuseDetails] = createReusableTemplate()
 
-const hasDetails = computed(
-  () => !!description || specs.length > 0 || links.length > 0,
-)
+const hasDetails = computed(() => !!description || specs.length > 0 || links.length > 0)
 </script>

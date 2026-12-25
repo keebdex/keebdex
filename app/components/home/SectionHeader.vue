@@ -1,14 +1,10 @@
 <template>
-  <div
-    class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
-  >
+  <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
     <div class="min-w-0">
       <p :class="['flex items-center gap-2 text-primary', eyebrowClass]">
         <slot name="headline">{{ headline }}</slot>
       </p>
-      <h2
-        class="mt-2 text-2xl font-bold text-highlighted text-pretty sm:text-3xl"
-      >
+      <h2 class="mt-2 text-2xl font-bold text-highlighted text-pretty sm:text-3xl">
         {{ title }}
       </h2>
       <p v-if="description" class="mt-2 text-muted text-pretty sm:text-lg">

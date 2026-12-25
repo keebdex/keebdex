@@ -19,9 +19,7 @@ function sortSculpts(sculpts: any) {
   }
 
   // Sort originals by name, then collection + name
-  originals = sortBy(originals, (s) =>
-    s.collection ? s.collection + s.name : s.name,
-  )
+  originals = sortBy(originals, (s) => (s.collection ? s.collection + s.name : s.name))
 
   const sortedSculpts = []
   for (const original of originals) {
@@ -29,9 +27,7 @@ function sortSculpts(sculpts: any) {
     if (revisionMap[original.maker_sculpt_id]) {
       let revisions = revisionMap[original.maker_sculpt_id]
       // Sort revisions by name, then collection + name
-      revisions = sortBy(revisions, (s) =>
-        s.collection ? s.collection + s.name : s.name,
-      )
+      revisions = sortBy(revisions, (s) => (s.collection ? s.collection + s.name : s.name))
 
       sortedSculpts.push(...revisions)
     }

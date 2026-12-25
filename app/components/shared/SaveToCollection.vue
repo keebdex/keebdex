@@ -13,11 +13,7 @@
       :label="action"
       :icon="icon"
       :ui="{ label: 'block' }"
-      :aria-label="
-        itemName
-          ? `${action} ${itemName} to a collection`
-          : `${action} to a collection`
-      "
+      :aria-label="itemName ? `${action} ${itemName} to a collection` : `${action} to a collection`"
     />
   </UDropdownMenu>
 
@@ -67,9 +63,7 @@ const action = move ? 'Move' : 'Save'
 const userStore = useUserStore()
 const { collections } = storeToRefs(userStore)
 
-const filteredCollections = computed(() =>
-  collections.value.filter((c) => c.category === category),
-)
+const filteredCollections = computed(() => collections.value.filter((c) => c.category === category))
 
 const creating = ref(false)
 

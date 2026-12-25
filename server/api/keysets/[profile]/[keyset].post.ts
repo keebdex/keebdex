@@ -6,10 +6,7 @@ export default defineEventHandler(async (event) => {
   const { client, user, profile } = await getActorProfile(event)
   // The database builds profile_keyset_id from profile_id and slug.
   const rawBody = await validatedBody(event, keysetBodySchema)
-  const body = pickTableFields('keysets', rawBody, [
-    'profile_keyset_id',
-    ...MODERATION_FIELDS,
-  ])
+  const body = pickTableFields('keysets', rawBody, ['profile_keyset_id', ...MODERATION_FIELDS])
 
   const isStaff = canManageAssignment(profile, `${profileId}/${keysetSlug}`)
 

@@ -44,19 +44,12 @@ export const hasStaffPerks = (profile: PerkProfile | null | undefined) =>
  * Whether a user may use a perk: open to all, theirs while supporting, or
  * theirs as staff.
  */
-export const canUsePerk = (
-  perk: SupporterPerk,
-  profile: PerkProfile | null | undefined,
-) =>
-  !SUPPORTER_PERKS[perk].gated ||
-  isSupporterActive(profile) ||
-  hasStaffPerks(profile)
+export const canUsePerk = (perk: SupporterPerk, profile: PerkProfile | null | undefined) =>
+  !SUPPORTER_PERKS[perk].gated || isSupporterActive(profile) || hasStaffPerks(profile)
 
 /** Says a perk is open for now, as text: badge tooltips don't show on touch. */
 export const perkOpenNote = (perk: SupporterPerk) =>
-  SUPPORTER_PERKS[perk].gated
-    ? ''
-    : 'A Supporter perk, free to try for now.'
+  SUPPORTER_PERKS[perk].gated ? '' : 'A Supporter perk, free to try for now.'
 
 export const SUPPORT_LINKS = {
   membership: 'https://www.buymeacoffee.com/anhthang/membership',
@@ -69,8 +62,7 @@ export const SUPPORT_LINKS = {
 const SUPPORT_BRANDS = {
   buymeacoffee: {
     mark: 'bg-buymeacoffee text-black',
-    button:
-      'bg-buymeacoffee text-black hover:bg-buymeacoffee/85 active:bg-buymeacoffee/75',
+    button: 'bg-buymeacoffee text-black hover:bg-buymeacoffee/85 active:bg-buymeacoffee/75',
   },
   paypal: {
     mark: 'bg-paypal text-white',
@@ -109,15 +101,13 @@ export const SUPPORT_OPTIONS = [
 ]
 
 // The same options as buttons, filled with the brand's color
-export const SUPPORT_BUTTONS = SUPPORT_OPTIONS.map(
-  ({ label, icon, to, brand }) => ({
-    label,
-    icon,
-    to,
-    target: '_blank',
-    class: brand.button,
-  }),
-)
+export const SUPPORT_BUTTONS = SUPPORT_OPTIONS.map(({ label, icon, to, brand }) => ({
+  label,
+  icon,
+  to,
+  target: '_blank',
+  class: brand.button,
+}))
 
 export interface SupporterRate {
   usd_per_month: number
@@ -149,10 +139,7 @@ const SUPPORTER_PROVIDER_LABELS: Record<SupporterProvider, string> = {
 export const supporterProviderLabel = (provider: string) =>
   SUPPORTER_PROVIDER_LABELS[provider as SupporterProvider] || provider
 
-const SUPPORTER_PROVIDER_MARKS: Record<
-  SupporterProvider,
-  { icon: string; class: string }
-> = {
+const SUPPORTER_PROVIDER_MARKS: Record<SupporterProvider, { icon: string; class: string }> = {
   buymeacoffee: {
     icon: 'simple-icons:buymeacoffee',
     class: SUPPORT_BRANDS.buymeacoffee.mark,
@@ -167,8 +154,7 @@ const SUPPORTER_PROVIDER_MARKS: Record<
  */
 export const supporterProviderAvatar = (provider: string) => {
   const mark =
-    SUPPORTER_PROVIDER_MARKS[provider as SupporterProvider] ||
-    SUPPORTER_PROVIDER_MARKS.manual
+    SUPPORTER_PROVIDER_MARKS[provider as SupporterProvider] || SUPPORTER_PROVIDER_MARKS.manual
 
   return {
     icon: mark.icon,
@@ -189,24 +175,18 @@ const SUPPORTER_EVENT_LABELS: Record<string, string> = {
   'recurring_donation.cancelled': 'Monthly Donation Cancelled',
 }
 
-export const supporterEventLabel = (type: string) =>
-  SUPPORTER_EVENT_LABELS[type] || type
+export const supporterEventLabel = (type: string) => SUPPORTER_EVENT_LABELS[type] || type
 
 // "$5": what a month of perks costs
 export const supporterRateAmount = (rate: SupporterRate) =>
   formatPrice(Number(rate.usd_per_month), 'USD', { stripZeros: true })
 
 // "Every $5 = 2 months of Supporter perks"
-export const supporterRateLabel = (
-  rate: SupporterRate = SUPPORTER_DEFAULT_RATE,
-) =>
+export const supporterRateLabel = (rate: SupporterRate = SUPPORTER_DEFAULT_RATE) =>
   `Every ${supporterRateAmount(rate)} = ${countLabel(Number(rate.bonus_multiplier), 'month')} of Supporter perks`
 
 // "12.00 USD", or a dash for an event with no amount
-export const paymentAmountLabel = (
-  amount: number | null | undefined,
-  currency?: string | null,
-) =>
+export const paymentAmountLabel = (amount: number | null | undefined, currency?: string | null) =>
   amount == null ? '—' : `${Number(amount).toFixed(2)} ${currency || 'USD'}`
 
 // "+60 days", "-60 days"

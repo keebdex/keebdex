@@ -1,10 +1,6 @@
 import { Constants } from '~/types/database.types'
 import { discordInviteRegex, instagramProfileRegex } from '~/utils'
-import {
-  moderationFieldsSchema,
-  nullableNumber,
-  recordIdSchema,
-} from '~/utils/schemas/common'
+import { moderationFieldsSchema, nullableNumber, recordIdSchema } from '~/utils/schemas/common'
 import { z } from 'zod'
 
 const optionalTextSchema = z.string().nullish().or(z.string().min(0).max(0))
@@ -35,30 +31,14 @@ export const artisanSculptDesigns = [
 // the record's overridden_fields, so the next sync keeps the edit.
 // apply_edit_suggestion() in the edit_suggestions migration lists the same
 // fields for approved suggestions; keep both in sync.
-export const colorwayGdocManagedFields = [
-  'name',
-  'release',
-  'qty',
-  'photo_credit',
-  'img',
-  'stem',
-]
-export const sculptGdocManagedFields = [
-  'name',
-  'release',
-  'profile',
-  'cast',
-  'design',
-]
+export const colorwayGdocManagedFields = ['name', 'release', 'qty', 'photo_credit', 'img', 'stem']
+export const sculptGdocManagedFields = ['name', 'release', 'profile', 'cast', 'design']
 
 export const makerSchema = z.object({
   name: z.string().min(1),
   maker_id: z
     .string()
-    .regex(
-      /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
-      'Use lowercase letters, numbers, and hyphens only',
-    )
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Use lowercase letters, numbers, and hyphens only')
     .nullish()
     .or(z.string().min(0).max(0)),
   country_origin: optionalTextSchema,

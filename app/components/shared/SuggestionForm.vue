@@ -34,33 +34,19 @@ const FORMS: Record<SuggestionEntityType, Component> = {
   artisan_colorway: defineAsyncComponent(
     () => import('~/components/artisan/modal/ColorwayForm.vue'),
   ),
-  artisan_sculpt: defineAsyncComponent(
-    () => import('~/components/artisan/modal/SculptForm.vue'),
-  ),
-  artisan_maker: defineAsyncComponent(
-    () => import('~/components/artisan/modal/MakerForm.vue'),
-  ),
-  keyset_kit: defineAsyncComponent(
-    () => import('~/components/keyset/modal/KeysetKitForm.vue'),
-  ),
-  keyset: defineAsyncComponent(
-    () => import('~/components/keyset/modal/KeysetForm.vue'),
-  ),
-  keyset_profile: defineAsyncComponent(
-    () => import('~/components/keyset/modal/ProfileForm.vue'),
-  ),
+  artisan_sculpt: defineAsyncComponent(() => import('~/components/artisan/modal/SculptForm.vue')),
+  artisan_maker: defineAsyncComponent(() => import('~/components/artisan/modal/MakerForm.vue')),
+  keyset_kit: defineAsyncComponent(() => import('~/components/keyset/modal/KeysetKitForm.vue')),
+  keyset: defineAsyncComponent(() => import('~/components/keyset/modal/KeysetForm.vue')),
+  keyset_profile: defineAsyncComponent(() => import('~/components/keyset/modal/ProfileForm.vue')),
   keyboard_variant: defineAsyncComponent(
     () => import('~/components/keyboard/modal/VariantForm.vue'),
   ),
   keyboard_release: defineAsyncComponent(
     () => import('~/components/keyboard/modal/ReleaseForm.vue'),
   ),
-  keyboard: defineAsyncComponent(
-    () => import('~/components/keyboard/modal/KeyboardForm.vue'),
-  ),
-  keyboard_brand: defineAsyncComponent(
-    () => import('~/components/keyboard/modal/BrandForm.vue'),
-  ),
+  keyboard: defineAsyncComponent(() => import('~/components/keyboard/modal/KeyboardForm.vue')),
+  keyboard_brand: defineAsyncComponent(() => import('~/components/keyboard/modal/BrandForm.vue')),
 }
 
 // A pending suggestion holds a keyset's colors as the colors to add and

@@ -2,10 +2,7 @@ import { createError, defineEventHandler } from 'h3'
 import { z } from 'zod'
 import { serverSupabaseClient, serverSupabaseUser } from '#supabase/server'
 import { SUGGESTION_ENTITY_TYPES } from '~/utils/suggestions'
-import {
-  SUGGESTION_COLUMNS,
-  suggestionsTable,
-} from '../../utils/edit-suggestions'
+import { SUGGESTION_COLUMNS, suggestionsTable } from '../../utils/edit-suggestions'
 
 const querySchema = z.object({
   entity_type: z.enum(SUGGESTION_ENTITY_TYPES),

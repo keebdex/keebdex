@@ -20,8 +20,7 @@ type SupabaseClient = Awaited<ReturnType<typeof getActorProfile>>['client']
 
 // `edit_suggestions` and `apply_edit_suggestion` are not in the generated
 // types until the migration is applied, so they go through an untyped handle.
-export const suggestionsTable = (client: SupabaseClient) =>
-  (client as any).from('edit_suggestions')
+export const suggestionsTable = (client: SupabaseClient) => (client as any).from('edit_suggestions')
 
 export const SUGGESTION_COLUMNS =
   'id, entity_type, entity_id, domain, scope, parent_key, changes, original, applied, reason, review_status, review_note, submitted_by, verified_at, created_at, updated_at'
@@ -53,18 +52,13 @@ const colorsChangeSchema = z
  * (the guard trigger casts them to the table's row and drops colors that
  * change nothing).
  */
-export const parseSuggestionChanges = (
-  type: SuggestionEntityType,
-  changes: unknown,
-) => {
+export const parseSuggestionChanges = (type: SuggestionEntityType, changes: unknown) => {
   const result = suggestionChangesSchema.safeParse(changes)
 
   if (!result.success) throw invalid(result.error.issues)
 
   const { table } = SUGGESTION_ENTITIES[type]
-  const columns = TABLE_FIELDS[table as keyof typeof TABLE_FIELDS] as
-    | readonly string[]
-    | undefined
+  const columns = TABLE_FIELDS[table as keyof typeof TABLE_FIELDS] as readonly string[] | undefined
 
   for (const key of Object.keys(result.data)) {
     if (isVirtualSuggestionField(type, key)) continue
@@ -107,8 +101,7 @@ export const suggestionError = (error: { code?: string; message: string }) => {
     case '23505':
       return createError({
         statusCode: 409,
-        statusMessage:
-          'You already have a pending suggestion for this record. Edit it instead.',
+        statusMessage: 'You already have a pending suggestion for this record. Edit it instead.',
       })
     case '23503':
     case 'P0002':
@@ -181,11 +174,7 @@ export interface SuggestionNames {
  * each module its own columns (Maker, Kit, Brand, Variant). A deleted record
  * keeps what its parent page gives.
  */
-const suggestionNames = (
-  type: SuggestionEntityType,
-  record: any,
-  parent: any,
-): SuggestionNames => {
+const suggestionNames = (type: SuggestionEntityType, record: any, parent: any): SuggestionNames => {
   // A maker, profile, or brand is the owner itself.
   if (OWNER_ENTITY_TYPES.includes(type)) {
     return { owner: record?.name ?? null, page: null, release: null, item: null }
@@ -241,18 +230,12 @@ export const parentName = (parent: any) => {
  * record's name (`entity_name`) and its parent's name (`parent_name`), with a
  * few small queries per page. A record deleted since has `record: null`.
  */
-export const withSuggestionRecords = async (
-  client: SupabaseClient,
-  suggestions: any[],
-) => {
+export const withSuggestionRecords = async (client: SupabaseClient, suggestions: any[]) => {
   const db = client as any
   const records = new Map<string, any>()
   const parents = new Map<string, any>()
 
-  const byType = groupBy(
-    suggestions,
-    (row) => row.entity_type as SuggestionEntityType,
-  )
+  const byType = groupBy(suggestions, (row) => row.entity_type as SuggestionEntityType)
 
   await Promise.all(
     Object.entries(byType).map(async ([key, rows]) => {
@@ -260,11 +243,7 @@ export const withSuggestionRecords = async (
       const entity = SUGGESTION_ENTITIES[type]
       const { data, error } = await db
         .from(entity.table)
-        .select(
-          ['*', RECORD_JOINS[type], NAME_JOINS[type]?.[1]]
-            .filter(Boolean)
-            .join(', '),
-        )
+        .select(['*', RECORD_JOINS[type], NAME_JOINS[type]?.[1]].filter(Boolean).join(', '))
         .in('id', [...new Set(rows.map((row) => row.entity_id))])
 
       if (error) {
@@ -272,20 +251,14 @@ export const withSuggestionRecords = async (
       }
 
       for (const record of data || []) {
-        records.set(
-          `${type}:${record.id}`,
-          omitSensitive(suggestionRecord(type, record)),
-        )
+        records.set(`${type}:${record.id}`, omitSensitive(suggestionRecord(type, record)))
       }
     }),
   )
 
   // Sculpts, keysets and keyboards are their own parent.
   const byDomain = groupBy(
-    suggestions.filter(
-      (row) =>
-        !PAGE_ENTITY_TYPES.includes(row.entity_type),
-    ),
+    suggestions.filter((row) => !PAGE_ENTITY_TYPES.includes(row.entity_type)),
     (row) => row.domain as keyof typeof PARENT_LOOKUPS,
   )
 

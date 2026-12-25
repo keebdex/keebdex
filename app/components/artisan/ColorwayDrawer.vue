@@ -28,11 +28,7 @@
       />
 
       <section class="space-y-3">
-        <UPageHeader
-          title="Details"
-          :as="detailSectionHeaderAs"
-          :ui="detailSectionHeaderUi"
-        />
+        <UPageHeader title="Details" :as="detailSectionHeaderAs" :ui="detailSectionHeaderUi" />
         <SharedSpecList :items="specs" layout="grid" />
       </section>
     </template>

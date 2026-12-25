@@ -47,11 +47,7 @@
         class="w-full h-full bg-elevated flex flex-col items-center justify-center gap-3 text-dimmed"
       >
         <UIcon name="solar:gallery-line-duotone" class="size-10" />
-        <UButton
-          v-if="suggestable"
-          v-bind="addPhotoButton"
-          @click.stop="emit('suggest')"
-        />
+        <UButton v-if="suggestable" v-bind="addPhotoButton" @click.stop="emit('suggest')" />
       </div>
 
       <UButton
@@ -66,12 +62,7 @@
     </div>
 
     <template
-      v-if="
-        $slots['footer-start'] ||
-        $slots['footer-end'] ||
-        editable ||
-        suggestable
-      "
+      v-if="$slots['footer-start'] || $slots['footer-end'] || editable || suggestable"
       #footer
     >
       <div class="flex w-full flex-wrap items-center gap-2" @click.stop>

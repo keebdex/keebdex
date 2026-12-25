@@ -84,11 +84,7 @@ export const useSubmissionReviewQueue = ({
   const canManage = (leaf: Leaf) =>
     isModerator.value || ['Pending', 'Rejected'].includes(statusOf(leaf) || '')
 
-  const postModeration = (
-    leaf: Leaf,
-    action: ModerationAction,
-    note?: string,
-  ) =>
+  const postModeration = (leaf: Leaf, action: ModerationAction, note?: string) =>
     $fetch(leafUrl(leaf), {
       method: 'post',
       body: { id: leaf.id, action, note },
@@ -103,11 +99,7 @@ export const useSubmissionReviewQueue = ({
   const rejectTarget = ref<Leaf | null>(null)
   const rejectNote = ref('')
 
-  const moderate = async (
-    leaf: Leaf,
-    action: ModerationAction,
-    note?: string,
-  ) => {
+  const moderate = async (leaf: Leaf, action: ModerationAction, note?: string) => {
     if (!isModerator.value || busy.value) return
 
     // Rejecting asks for a note first; confirmReject() comes back here.
@@ -206,10 +198,7 @@ export const useSubmissionReviewQueue = ({
     selectedSubmission.value = null
   }
 
-  const onEditSuccess = async (
-    close: () => void,
-    result?: { resubmitted?: boolean },
-  ) => {
+  const onEditSuccess = async (close: () => void, result?: { resubmitted?: boolean }) => {
     // A rejected submission that was edited is Pending again, so follow it.
     if (result?.resubmitted) statusFilter.value = 'Pending'
 
@@ -226,8 +215,7 @@ export const useSubmissionReviewQueue = ({
       expanded.value === true ||
       (rows.value.length > 0 &&
         rows.value.every(
-          (group) =>
-            (expanded.value as Record<string, boolean>)[group[grouping!.idKey]],
+          (group) => (expanded.value as Record<string, boolean>)[group[grouping!.idKey]],
         )),
   )
 
@@ -236,9 +224,7 @@ export const useSubmissionReviewQueue = ({
   }
 
   const pendingLeaves = (group: Group): Leaf[] =>
-    (group[grouping!.leavesKey] || []).filter(
-      (leaf: Leaf) => statusOf(leaf) === 'Pending',
-    )
+    (group[grouping!.leavesKey] || []).filter((leaf: Leaf) => statusOf(leaf) === 'Pending')
 
   // Rejected leaves the current user may delete (all of them for staff, the
   // submitter's own otherwise).
@@ -274,8 +260,7 @@ export const useSubmissionReviewQueue = ({
   const bulkActionFor = (group: Group) => {
     const target = bulkTarget.value
 
-    return bulkRunning.value &&
-      target?.group[grouping!.idKey] === group[grouping!.idKey]
+    return bulkRunning.value && target?.group[grouping!.idKey] === group[grouping!.idKey]
       ? target!.action
       : null
   }
@@ -286,9 +271,7 @@ export const useSubmissionReviewQueue = ({
     delete: 'Delete All',
   }
 
-  const bulkTitle = computed(() =>
-    bulkTarget.value ? BULK_TITLES[bulkTarget.value.action] : '',
-  )
+  const bulkTitle = computed(() => (bulkTarget.value ? BULK_TITLES[bulkTarget.value.action] : ''))
 
   const bulkDescription = computed(() => {
     if (!bulkTarget.value) return ''
@@ -321,11 +304,7 @@ export const useSubmissionReviewQueue = ({
           if (action === 'delete') {
             await $fetch(`${leafUrl(leaf)}/${leaf.id}`, { method: 'delete' })
           } else {
-            await postModeration(
-              leaf,
-              action,
-              action === 'reject' ? rejectNote.value : undefined,
-            )
+            await postModeration(leaf, action, action === 'reject' ? rejectNote.value : undefined)
           }
           done++
         } catch (error) {
@@ -356,8 +335,7 @@ export const useSubmissionReviewQueue = ({
   const isBulkReject = computed(() => bulkTarget.value?.action === 'reject')
 
   const rejecting = computed(
-    () =>
-      processingId.value !== null || (isBulkReject.value && bulkRunning.value),
+    () => processingId.value !== null || (isBulkReject.value && bulkRunning.value),
   )
 
   const rejectOpen = computed({
@@ -370,9 +348,7 @@ export const useSubmissionReviewQueue = ({
     },
   })
 
-  const rejectTitle = computed(() =>
-    isBulkReject.value ? BULK_TITLES.reject : `Reject ${entity}`,
-  )
+  const rejectTitle = computed(() => (isBulkReject.value ? BULK_TITLES.reject : `Reject ${entity}`))
 
   const rejectDescription = computed(() =>
     isBulkReject.value

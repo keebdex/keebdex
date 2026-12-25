@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "semi": false,
+  "singleQuote": true,
+  "overrides": [{ "files": ["*.jsonc"], "options": { "trailingComma": "none" } }],
+  "ignorePatterns": [
+    "*.md",
+    "app/types/database.types.ts",
+    "server/utils/table-fields.generated.ts"
+  ]
+}

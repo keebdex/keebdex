@@ -32,10 +32,7 @@ export default defineNuxtPlugin(() => {
     for (const [key, value] of Object.entries(ui)) {
       if (key === 'colors' || key === 'icons') continue
 
-      ;(appConfig.ui as any)[key] = defu(
-        clone(value),
-        clone(baseline[key]) || {},
-      )
+      ;(appConfig.ui as any)[key] = defu(clone(value), clone(baseline[key]) || {})
 
       touched.push(key)
     }

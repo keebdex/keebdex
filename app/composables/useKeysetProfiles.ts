@@ -10,9 +10,7 @@ type KeysetProfileItem = {
   manufacturer_id: string | null
 }
 
-const PROFILE_GROUPS = new Set<string>(
-  Constants.public.Enums.keyset_profile_group,
-)
+const PROFILE_GROUPS = new Set<string>(Constants.public.Enums.keyset_profile_group)
 
 export const useKeysetProfiles = () => {
   const { data, status, refresh } = useAsyncData(
@@ -42,20 +40,14 @@ export const useKeysetProfiles = () => {
   // grouping: a family outside the enum goes under Others), in the
   // endpoint's order
   const groupedProfiles = computed(() =>
-    profiles.value.reduce<Record<string, Record<string, string>>>(
-      (acc, item) => {
-        const group =
-          item.profile && PROFILE_GROUPS.has(item.profile)
-            ? item.profile
-            : 'Others'
+    profiles.value.reduce<Record<string, Record<string, string>>>((acc, item) => {
+      const group = item.profile && PROFILE_GROUPS.has(item.profile) ? item.profile : 'Others'
 
-        acc[group] ??= {}
-        acc[group][item.profile_id] = item.name
+      acc[group] ??= {}
+      acc[group][item.profile_id] = item.name
 
-        return acc
-      },
-      {},
-    ),
+      return acc
+    }, {}),
   )
 
   // Name by profile id

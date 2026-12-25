@@ -10,10 +10,7 @@ const bodySchema = z
     error: 'At least one preference is required',
   })
   .refine(
-    (patch) =>
-      Object.keys(patch).every((key) =>
-        NOTIFICATION_PREFERENCE_KEYS.includes(key),
-      ),
+    (patch) => Object.keys(patch).every((key) => NOTIFICATION_PREFERENCE_KEYS.includes(key)),
     { error: 'Unknown notification preference' },
   )
 

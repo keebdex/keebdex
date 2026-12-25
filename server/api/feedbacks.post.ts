@@ -8,10 +8,7 @@ const messageSchema = z
 
 const guestSchema = z.object({
   message: messageSchema,
-  name: z
-    .string({ error: 'Name is required.' })
-    .trim()
-    .min(1, 'Name is required.'),
+  name: z.string({ error: 'Name is required.' }).trim().min(1, 'Name is required.'),
   email: z
     .string()
     .trim()
@@ -25,14 +22,8 @@ const guestSchema = z.object({
 // them (feedbacks.submitted_by), and their name and email come from their
 // profile. Guests send a name and an optional email.
 export default defineEventHandler(async (event) => {
-  const [client, user] = await Promise.all([
-    serverSupabaseClient(event),
-    serverSupabaseUser(event),
-  ])
-  const data = await validatedBody(
-    event,
-    user ? z.object({ message: messageSchema }) : guestSchema,
-  )
+  const [client, user] = await Promise.all([serverSupabaseClient(event), serverSupabaseUser(event)])
+  const data = await validatedBody(event, user ? z.object({ message: messageSchema }) : guestSchema)
 
   const { error } = await client.from('feedbacks').insert(data)
 

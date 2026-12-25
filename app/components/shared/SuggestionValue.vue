@@ -53,8 +53,7 @@ const props = withDefaults(
 )
 
 const TONE_CLASS = {
-  removed:
-    'rounded-sm bg-error/10 px-1 text-error line-through box-decoration-clone',
+  removed: 'rounded-sm bg-error/10 px-1 text-error line-through box-decoration-clone',
   added: 'rounded-sm bg-success/10 px-1 text-success box-decoration-clone',
 }
 
@@ -64,14 +63,10 @@ const image = computed(() => isImageSuggestionField(props.field))
 // Only a keyset's colors load color details (the field never changes).
 const { details } =
   props.field === 'colors'
-    ? useKeysetColorDetails(() =>
-        Array.isArray(props.value) ? (props.value as number[]) : [],
-      )
+    ? useKeysetColorDetails(() => (Array.isArray(props.value) ? (props.value as number[]) : []))
     : { details: ref<Record<number, RevisionColor>>({}) }
 
 const colorLabel = (id: number) => keysetColorLabel(details.value[id] || { id })
 
-const text = computed(() =>
-  formatSuggestionValue(props.field, props.value, props.values),
-)
+const text = computed(() => formatSuggestionValue(props.field, props.value, props.values))
 </script>

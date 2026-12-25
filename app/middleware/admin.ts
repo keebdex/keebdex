@@ -19,9 +19,7 @@ export default defineNuxtRouteMiddleware(async () => {
 
   // The Supabase user is the session's JWT claims: its id is `sub`
   try {
-    const response = await $fetch<AdminGuardUserResponse>(
-      `/api/users/${user.value.sub}`,
-    )
+    const response = await $fetch<AdminGuardUserResponse>(`/api/users/${user.value.sub}`)
 
     if (response?.data?.role !== 'admin') {
       return navigateTo('/account/settings')

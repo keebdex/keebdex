@@ -22,14 +22,10 @@ export function canManageAssignment(
     case 'admin':
       return true
     case 'editor':
-      return (
-        !profile.assignments || !!profile.assignments.includes(page as string)
-      )
+      return !profile.assignments || !!profile.assignments.includes(page as string)
     case 'maker':
     case 'designer':
-      return (
-        !!profile.assignments && profile.assignments.includes(page as string)
-      )
+      return !!profile.assignments && profile.assignments.includes(page as string)
     default:
       return false
   }
@@ -40,9 +36,7 @@ export function canManageAssignment(
  * checking a specific assignment (e.g. to decide whether to show a
  * moderation dashboard/nav link).
  */
-export function canManageAnyAssignment(
-  profile: AssignableProfile | null | undefined,
-): boolean {
+export function canManageAnyAssignment(profile: AssignableProfile | null | undefined): boolean {
   if (!profile?.role) return false
 
   switch (profile.role) {
@@ -64,13 +58,8 @@ export function canManageAnyAssignment(
  * maker assigned `foo` would otherwise publish keyboard brand `foo`).
  * Mirrors can_manage_all() in the database.
  */
-export function canManageAll(
-  profile: AssignableProfile | null | undefined,
-): boolean {
-  return (
-    profile?.role === 'admin' ||
-    (profile?.role === 'editor' && !profile.assignments)
-  )
+export function canManageAll(profile: AssignableProfile | null | undefined): boolean {
+  return profile?.role === 'admin' || (profile?.role === 'editor' && !profile.assignments)
 }
 
 export type SupporterProfile = {

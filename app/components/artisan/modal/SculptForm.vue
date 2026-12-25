@@ -1,21 +1,12 @@
 <template>
-  <UForm
-    :schema="sculptSchema"
-    :state="sculpt"
-    class="space-y-4"
-    @submit="onSubmit"
-  >
+  <UForm :schema="sculptSchema" :state="sculpt" class="space-y-4" @submit="onSubmit">
     <UFormField label="Name" name="name" required>
       <template v-if="isEdit" #help>
-        Renaming also changes the link. Users who pinned this sculpt in
-        favorites may need to update their pins.
+        Renaming also changes the link. Users who pinned this sculpt in favorites may need to update
+        their pins.
       </template>
 
-      <UInput
-        v-model.trim="sculpt.name"
-        icon="solar:text-format-line-duotone"
-        class="w-full"
-      />
+      <UInput v-model.trim="sculpt.name" icon="solar:text-format-line-duotone" class="w-full" />
     </UFormField>
 
     <UFormField label="Release" name="release">
@@ -27,11 +18,7 @@
     </UFormField>
 
     <UFormField label="Profile" name="profile">
-      <UTabs
-        v-model="sculpt.profile"
-        size="sm"
-        :items="artisanSculptProfiles"
-      />
+      <UTabs v-model="sculpt.profile" size="sm" :items="artisanSculptProfiles" />
     </UFormField>
 
     <UFormField label="Cast" name="cast">
@@ -49,9 +36,7 @@
     >
       <UInputMenu
         v-model="sculpt.is_revision_of"
-        :items="
-          sculpts.filter((s) => s.maker_sculpt_id !== sculpt.maker_sculpt_id)
-        "
+        :items="sculpts.filter((s) => s.maker_sculpt_id !== sculpt.maker_sculpt_id)"
         value-key="maker_sculpt_id"
         label-key="name"
         clear
@@ -81,13 +66,7 @@
       <UTextarea v-model.trim="sculpt.story" :rows="5" class="w-full" />
     </UFormField>
 
-    <UButton
-      v-if="mode === 'standalone'"
-      block
-      color="primary"
-      type="submit"
-      loading-auto
-    >
+    <UButton v-if="mode === 'standalone'" block color="primary" type="submit" loading-auto>
       Save
     </UButton>
   </UForm>
@@ -161,9 +140,7 @@ watch(
 )
 
 const collectionOptions = computed(() => {
-  return Array.from(
-    new Set(sculpts.map((item) => item.collection).filter(Boolean)),
-  ).sort()
+  return Array.from(new Set(sculpts.map((item) => item.collection).filter(Boolean))).sort()
 })
 
 const onSubmit = async () => {
@@ -190,12 +167,7 @@ const onSubmit = async () => {
     )
 
     payload.overridden_fields = dirtyFields.length
-      ? [
-          ...new Set([
-            ...(originalSculpt.value.overridden_fields || []),
-            ...dirtyFields,
-          ]),
-        ]
+      ? [...new Set([...(originalSculpt.value.overridden_fields || []), ...dirtyFields])]
       : originalSculpt.value.overridden_fields || []
   }
 

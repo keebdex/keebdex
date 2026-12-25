@@ -24,8 +24,7 @@ export const useKeyboardSubmissionWizard = ({
 }: SubmissionWizardOptions = {}) => {
   const route = useRoute()
   const toast = useToast()
-  const { isReview, reviewStatus, canSave, canDelete } =
-    useSubmissionReview(mode)
+  const { isReview, reviewStatus, canSave, canDelete } = useSubmissionReview(mode)
 
   const queryKeyboard = String(route.query.keyboard || '')
   // Fall back to the brand embedded in `brand_keyboard_slug` (e.g.
@@ -101,9 +100,7 @@ export const useKeyboardSubmissionWizard = ({
         : release.value
 
     return {
-      releases: [
-        { ...selected, id: 'draft', name: selected?.name || 'New Release' },
-      ],
+      releases: [{ ...selected, id: 'draft', name: selected?.name || 'New Release' }],
       brand_slug: owner.key.value,
       brand_keyboard_slug: existingKeyboard.value.id || owner.key.value,
     }
@@ -211,8 +208,7 @@ export const useKeyboardSubmissionWizard = ({
   const submissionKey: string = submission?.brand_keyboard_slug || ''
 
   const keyboardUnderReview = computed(
-    () =>
-      !!keyboardReviewStatus.value && keyboardReviewStatus.value !== 'Approved',
+    () => !!keyboardReviewStatus.value && keyboardReviewStatus.value !== 'Approved',
   )
 
   // A release without a status of its own (saved before releases carried
@@ -339,10 +335,9 @@ export const useKeyboardSubmissionWizard = ({
   // A plain string: the typed route of `${key}/variants/${id}` resolves to
   // the variants POST, not `[id].delete.ts`
   const remove = () =>
-    $fetch(
-      `/api/keyboards/${submissionKey}/variants/${submission?.id}` as string,
-      { method: 'DELETE' },
-    )
+    $fetch(`/api/keyboards/${submissionKey}/variants/${submission?.id}` as string, {
+      method: 'DELETE',
+    })
 
   const canAdvance = computed(() =>
     isReview
@@ -378,16 +373,10 @@ export const useKeyboardSubmissionWizard = ({
           : ok
         : releaseMode.value === 'existing'
           ? entitySelectionSchema.safeParse({
-              id: existingRelease.value.id
-                ? String(existingRelease.value.id)
-                : '',
+              id: existingRelease.value.id ? String(existingRelease.value.id) : '',
             })
           : keyboardReleaseSchema.safeParse(release.value),
-    () =>
-      validateEach(
-        keyboardVariantSchema.omit({ release_id: true }),
-        variants.value,
-      ),
+    () => validateEach(keyboardVariantSchema.omit({ release_id: true }), variants.value),
   ])
 
   const submit = async () => {
@@ -412,13 +401,10 @@ export const useKeyboardSubmissionWizard = ({
       let releaseId: number = Number(existingRelease.value.id)
 
       if (releaseMode.value === 'new') {
-        const createdRelease: any = await $fetch(
-          `/api/keyboards/${brandKeyboardSlug}/releases`,
-          {
-            method: 'post',
-            body: { ...release.value, brand_keyboard_slug: brandKeyboardSlug },
-          },
-        )
+        const createdRelease: any = await $fetch(`/api/keyboards/${brandKeyboardSlug}/releases`, {
+          method: 'post',
+          body: { ...release.value, brand_keyboard_slug: brandKeyboardSlug },
+        })
 
         releaseId = createdRelease.id
       }
@@ -435,9 +421,7 @@ export const useKeyboardSubmissionWizard = ({
         })
       }
 
-      toast.add(
-        successToast('add', { entity: countLabel(variants.value.length, 'variant') }),
-      )
+      toast.add(successToast('add', { entity: countLabel(variants.value.length, 'variant') }))
     } catch (error: any) {
       toast.add(errorToast(error, { showOriginalMessage: true }))
 

@@ -8,8 +8,11 @@ export default defineEventHandler(async (event) => {
   })
   const makerSculptId = `${maker}/${sculpt}`
 
-  const { client, parent, isOfficial, isStaff } =
-    await getChildSubmissionContext(event, 'artisan', makerSculptId)
+  const { client, parent, isOfficial, isStaff } = await getChildSubmissionContext(
+    event,
+    'artisan',
+    makerSculptId,
+  )
   const match = { maker_id: maker!, sculpt_id: sculpt! }
 
   await deleteChildSubmission({

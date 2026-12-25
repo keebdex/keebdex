@@ -24,9 +24,7 @@ export const useCookieConsent = () => {
     // at once and added again, so it lands on top of the newer toasts.
     // (toast.remove() waits for the exit animation, and add() would merge
     // into the old one in place.)
-    queue.toasts.value = queue.toasts.value.filter(
-      ({ id }) => id !== COOKIE_CONSENT_TOAST_ID,
-    )
+    queue.toasts.value = queue.toasts.value.filter(({ id }) => id !== COOKIE_CONSENT_TOAST_ID)
 
     queue.add({
       id: COOKIE_CONSENT_TOAST_ID,

@@ -16,14 +16,8 @@
     </HomeSectionHeader>
 
     <!-- Makers take a column and group buys two; either alone takes the row -->
-    <div
-      :class="['grid gap-6', drops.length && keysets.length && 'lg:grid-cols-3']"
-    >
-      <UCard
-        v-if="drops.length"
-        variant="subtle"
-        :ui="cardUi"
-      >
+    <div :class="['grid gap-6', drops.length && keysets.length && 'lg:grid-cols-3']">
+      <UCard v-if="drops.length" variant="subtle" :ui="cardUi">
         <template #header>
           <h3 class="font-semibold text-highlighted">New from Makers</h3>
           <UButton
@@ -38,10 +32,7 @@
 
         <ul class="divide-y divide-default">
           <li v-for="maker in drops" :key="maker.maker_id">
-            <ULink
-              :to="`/artisan/maker/${maker.maker_id}`"
-              :class="[rowClass, 'gap-3']"
-            >
+            <ULink :to="`/artisan/maker/${maker.maker_id}`" :class="[rowClass, 'gap-3']">
               <UUser
                 :avatar="{
                   src: logoUrl(maker.maker_id),
@@ -85,10 +76,7 @@
 
         <ul class="divide-y divide-default">
           <li v-for="keyset in keysets" :key="keyset.profile_keyset_id">
-            <ULink
-              :to="`/keyset/${keyset.profile_keyset_id}`"
-              :class="[rowClass, 'gap-4']"
-            >
+            <ULink :to="`/keyset/${keyset.profile_keyset_id}`" :class="[rowClass, 'gap-4']">
               <NuxtImg
                 :src="keyset.img || '/keyset.png'"
                 :alt="`${keyset.profile.name} ${keyset.name}`"
@@ -149,6 +137,5 @@ const cardUi = {
   header: 'flex items-center justify-between gap-2',
   body: 'p-0 sm:p-0',
 }
-const rowClass =
-  'flex items-center px-4 py-3 transition-colors hover:bg-elevated/60 sm:px-6'
+const rowClass = 'flex items-center px-4 py-3 transition-colors hover:bg-elevated/60 sm:px-6'
 </script>

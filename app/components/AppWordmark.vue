@@ -1,13 +1,9 @@
 <template>
   <div :class="[props.inline ? 'inline-flex' : 'flex', 'flex-col items-start']">
     <span
-      :class="[
-        sizeMap[props.size].text,
-        'font-dosis font-extrabold leading-none tracking-tight',
-      ]"
+      :class="[sizeMap[props.size].text, 'font-dosis font-extrabold leading-none tracking-tight']"
     >
-      <span ref="keebRef" :class="keebTextClass">keeb</span
-      ><span :class="dexTextClass">dex</span>
+      <span ref="keebRef" :class="keebTextClass">keeb</span><span :class="dexTextClass">dex</span>
     </span>
     <div
       :class="[

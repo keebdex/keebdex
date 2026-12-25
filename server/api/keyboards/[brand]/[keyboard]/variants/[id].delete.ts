@@ -8,8 +8,11 @@ export default defineEventHandler(async (event) => {
   })
   const brandKeyboardSlug = `${brand}/${keyboard}`
 
-  const { client, parent, isOfficial, isStaff } =
-    await getChildSubmissionContext(event, 'keyboard', brandKeyboardSlug)
+  const { client, parent, isOfficial, isStaff } = await getChildSubmissionContext(
+    event,
+    'keyboard',
+    brandKeyboardSlug,
+  )
   const keyboardUnderReview = !isOfficial && !!parent.review_status
   const keyboardMatch = { brand_keyboard_slug: brandKeyboardSlug }
 
@@ -34,9 +37,7 @@ export default defineEventHandler(async (event) => {
 
   const releaseUnderReview =
     !!release &&
-    (release.review_status
-      ? release.review_status !== 'Approved'
-      : keyboardUnderReview)
+    (release.review_status ? release.review_status !== 'Approved' : keyboardUnderReview)
 
   if (!releaseUnderReview) return { success: true }
 

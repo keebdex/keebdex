@@ -1,10 +1,7 @@
 import { serverSupabaseClient } from '#supabase/server'
 import { z } from 'zod'
 import { Constants } from '~/types/database.types'
-import {
-  booleanFlag,
-  createPaginationQuerySchema,
-} from '~/utils/schemas/common'
+import { booleanFlag, createPaginationQuerySchema } from '~/utils/schemas/common'
 
 // What the pickers, the color form, and the Colors page use
 const COLUMNS = 'id, system, code, name, hex'
@@ -13,10 +10,7 @@ const querySchema = createPaginationQuerySchema({
   defaultSize: 20,
   maxSize: 200,
 }).extend({
-  system: z
-    .enum(Constants.public.Enums.keyset_color_matching_system)
-    .or(z.literal(''))
-    .optional(),
+  system: z.enum(Constants.public.Enums.keyset_color_matching_system).or(z.literal('')).optional(),
   term: z.string().optional(),
   ids: z.string().optional(),
   usage: booleanFlag,

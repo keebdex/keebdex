@@ -15,10 +15,7 @@
     <NuxtImg
       :src="src"
       :alt="alt"
-      :class="[
-        'rounded border border-default object-contain',
-        compact ? 'h-10' : 'max-h-40',
-      ]"
+      :class="['rounded border border-default object-contain', compact ? 'h-10' : 'max-h-40']"
       @error="broken = true"
     />
   </a>

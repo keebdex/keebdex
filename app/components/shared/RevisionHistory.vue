@@ -40,18 +40,11 @@
 
     <template #body>
       <!-- One revision, as Recent Changes shows it -->
-      <SharedRevisionDetail
-        v-if="selectedId"
-        :revision-id="selectedId"
-        @reverted="onReverted"
-      />
+      <SharedRevisionDetail v-if="selectedId" :revision-id="selectedId" @reverted="onReverted" />
 
       <!-- All revisions of the page, or of one of its records -->
       <div v-else class="space-y-4">
-        <div
-          v-if="record"
-          class="flex flex-wrap items-center justify-between gap-2"
-        >
+        <div v-if="record" class="flex flex-wrap items-center justify-between gap-2">
           <UBadge
             :label="record.label"
             icon="solar:filter-line-duotone"
@@ -85,10 +78,7 @@
         />
 
         <template v-else>
-          <SharedRevisionList
-            :revisions="revisions"
-            @select="selectedId = $event.id"
-          />
+          <SharedRevisionList :revisions="revisions" @select="selectedId = $event.id" />
 
           <div v-if="hasMore" class="flex justify-center">
             <UButton
@@ -159,19 +149,16 @@ const load = async (older = false) => {
   loading.value = true
 
   try {
-    const result = await $fetch<{ data: Revision[]; hasMore: boolean }>(
-      '/api/revisions',
-      {
-        query: {
-          domain: props.domain,
-          parent_key: props.parentKey,
-          entity_type: record.value?.entityType,
-          entity_id: record.value?.entityId,
-          groups: 20,
-          before: older ? revisions.value.at(-1)?.id : undefined,
-        },
+    const result = await $fetch<{ data: Revision[]; hasMore: boolean }>('/api/revisions', {
+      query: {
+        domain: props.domain,
+        parent_key: props.parentKey,
+        entity_type: record.value?.entityType,
+        entity_id: record.value?.entityId,
+        groups: 20,
+        before: older ? revisions.value.at(-1)?.id : undefined,
       },
-    )
+    })
 
     revisions.value = older ? [...revisions.value, ...result.data] : result.data
     hasMore.value = result.hasMore
@@ -192,9 +179,7 @@ const start = () => {
 }
 
 /** Opens the history, of the whole page or one record. */
-const show = (
-  options: { record?: RevisionRecord | null; revisionId?: number } = {},
-) => {
+const show = (options: { record?: RevisionRecord | null; revisionId?: number } = {}) => {
   record.value = options.record ?? null
   selectedId.value = options.revisionId ?? null
 
@@ -218,8 +203,7 @@ onMounted(() => {
   const revisionId = Number(route.query.rev)
 
   show({
-    revisionId:
-      Number.isInteger(revisionId) && revisionId > 0 ? revisionId : undefined,
+    revisionId: Number.isInteger(revisionId) && revisionId > 0 ? revisionId : undefined,
   })
 })
 

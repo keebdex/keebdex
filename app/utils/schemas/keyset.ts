@@ -39,9 +39,7 @@ export const keysetFieldsSchema = z.object({
 })
 
 export const createKeysetSchema = (manufacturers?: any, options: any = {}) => {
-  let profileSchema = z
-    .string()
-    .min(1, options?.profileMessage || 'Invalid keyset profile')
+  let profileSchema = z.string().min(1, options?.profileMessage || 'Invalid keyset profile')
 
   if (manufacturers) {
     profileSchema = profileSchema.refine((value: string) => {

@@ -16,10 +16,7 @@
       >
         <!-- SITE HEADLINE -->
         <div class="flex flex-col items-start">
-          <span
-            :class="headlineClass"
-            class="font-extrabold tracking-tight leading-none"
-          >
+          <span :class="headlineClass" class="font-extrabold tracking-tight leading-none">
             <span class="text-slate-900 dark:text-slate-100">keeb</span
             ><span class="text-teal-500 dark:text-teal-400">dex</span>
           </span>
@@ -39,15 +36,9 @@
       </div>
 
       <!-- ✅ CASE 3: ONLY SITE -->
-      <div
-        v-else
-        class="flex flex-col items-center gap-6 text-center flex-1 w-full justify-center"
-      >
+      <div v-else class="flex flex-col items-center gap-6 text-center flex-1 w-full justify-center">
         <div class="flex flex-col items-start">
-          <span
-            :class="titleClass"
-            class="font-extrabold tracking-tight leading-none"
-          >
+          <span :class="titleClass" class="font-extrabold tracking-tight leading-none">
             <span class="text-slate-900 dark:text-slate-100">keeb</span
             ><span class="text-teal-500 dark:text-teal-400">dex</span>
           </span>
