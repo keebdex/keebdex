@@ -1,5 +1,5 @@
 import withNuxt from '@nuxt/eslint-config'
-import eslintPrettierRecommended from 'eslint-plugin-prettier/recommended'
+import eslintConfigPrettier from 'eslint-config-prettier/flat'
 
 // Project conventions a tool can check, so the agent instructions only have to
 // give the reason. A later block replaces a rule's options instead of adding to
@@ -17,19 +17,19 @@ const slugify = {
 const dateFormatting = [
   {
     selector: "MemberExpression[property.name='toLocaleDateString']",
-    message:
-      'Use the helpers in app/utils/date.ts, or the text may not hydrate.',
+    message: 'Use the helpers in app/utils/date.ts, or the text may not hydrate.',
   },
   {
-    selector:
-      "MemberExpression[object.name='Intl'][property.name='DateTimeFormat']",
-    message:
-      'Use the helpers in app/utils/date.ts, or the text may not hydrate.',
+    selector: "MemberExpression[object.name='Intl'][property.name='DateTimeFormat']",
+    message: 'Use the helpers in app/utils/date.ts, or the text may not hydrate.',
   },
 ]
 
 export default withNuxt(
-  eslintPrettierRecommended,
+  // The first argument is Nuxt's options, not a config
+  {},
+  // oxfmt formats the code, so the style rules it would fight are off
+  eslintConfigPrettier,
   {
     languageOptions: {
       globals: {
@@ -38,10 +38,7 @@ export default withNuxt(
     },
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
-      '@typescript-eslint/no-unused-vars': [
-        'error',
-        { ignoreRestSiblings: true },
-      ],
+      '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
       'no-restricted-imports': ['error', { patterns: [lodash, slugify] }],
       'no-restricted-syntax': ['error', ...dateFormatting],
     },
@@ -74,8 +71,7 @@ export default withNuxt(
         ...dateFormatting,
         {
           selector: 'Property[key.name=/^(ogTitle|ogDescription|twitter)/]',
-          message:
-            'app/plugins/seo.ts infers these from title and description.',
+          message: 'app/plugins/seo.ts infers these from title and description.',
         },
       ],
     },
@@ -88,8 +84,7 @@ export default withNuxt(
         ...dateFormatting,
         {
           selector: 'CallExpression[callee.name=/^(readBody|getQuery)$/]',
-          message:
-            'Use validatedBody or validatedQuery from server/utils/validation.ts.',
+          message: 'Use validatedBody or validatedQuery from server/utils/validation.ts.',
         },
       ],
     },

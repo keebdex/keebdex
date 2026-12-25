@@ -1,4 +1,4 @@
 {
-  "*.{js,ts,vue}": "eslint --fix",
-  "*.json": "prettier --write"
+  "*.{js,mjs,ts,vue}": ["eslint --fix", "oxfmt --no-error-on-unmatched-pattern"],
+  "*.{json,jsonc,css}": "oxfmt --no-error-on-unmatched-pattern"
 }

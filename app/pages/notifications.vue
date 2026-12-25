@@ -32,23 +32,13 @@
 
     <template #body>
       <div v-if="tab === 'announcements'" class="space-y-6">
-        <div
-          v-if="!announcementsLoaded"
-          class="flex justify-center py-16 text-dimmed"
-        >
-          <UIcon
-            :name="appConfig.ui.icons.loading"
-            class="size-6 animate-spin"
-          />
+        <div v-if="!announcementsLoaded" class="flex justify-center py-16 text-dimmed">
+          <UIcon :name="appConfig.ui.icons.loading" class="size-6 animate-spin" />
         </div>
 
         <UEmpty
           v-else-if="!visibleAnnouncements.length"
-          :icon="
-            unreadOnly
-              ? 'solar:check-circle-bold-duotone'
-              : 'solar:megaphone-bold-duotone'
-          "
+          :icon="unreadOnly ? 'solar:check-circle-bold-duotone' : 'solar:megaphone-bold-duotone'"
           :title="unreadOnly ? 'All Caught Up' : 'No Announcements Right Now'"
           :description="
             unreadOnly
@@ -85,10 +75,7 @@
               />
             </div>
 
-            <UPageCard
-              variant="subtle"
-              :ui="{ container: 'p-1 sm:p-1 divide-y divide-default' }"
-            >
+            <UPageCard variant="subtle" :ui="{ container: 'p-1 sm:p-1 divide-y divide-default' }">
               <NotificationAnnouncementItem
                 v-for="announcement in group.items"
                 :key="announcement.key"
@@ -103,14 +90,8 @@
       </div>
 
       <div v-else class="space-y-6">
-        <div
-          v-if="!cursor.loaded && cursor.loading"
-          class="flex justify-center py-16 text-dimmed"
-        >
-          <UIcon
-            :name="appConfig.ui.icons.loading"
-            class="size-6 animate-spin"
-          />
+        <div v-if="!cursor.loaded && cursor.loading" class="flex justify-center py-16 text-dimmed">
+          <UIcon :name="appConfig.ui.icons.loading" class="size-6 animate-spin" />
         </div>
 
         <UEmpty
@@ -120,11 +101,7 @@
               ? 'solar:check-circle-bold-duotone'
               : 'solar:notification-unread-lines-bold-duotone'
           "
-          :title="
-            unreadOnly
-              ? 'Inbox Zero, Endgame Achieved'
-              : 'Quiet as a Lubed Linear'
-          "
+          :title="unreadOnly ? 'Inbox Zero, Endgame Achieved' : 'Quiet as a Lubed Linear'"
           :description="
             unreadOnly
               ? 'You have read everything. Go type on something nice.'
@@ -160,10 +137,7 @@
               />
             </div>
 
-            <UPageCard
-              variant="subtle"
-              :ui="{ container: 'p-1 sm:p-1 divide-y divide-default' }"
-            >
+            <UPageCard variant="subtle" :ui="{ container: 'p-1 sm:p-1 divide-y divide-default' }">
               <NotificationItem
                 v-for="notification in group.items"
                 :key="notification.id"
@@ -177,11 +151,7 @@
 
           <div v-if="cursor.hasMore" class="flex justify-center">
             <UButton
-              :label="
-                unreadOnly
-                  ? 'Load older unread notifications'
-                  : 'Load older notifications'
-              "
+              :label="unreadOnly ? 'Load older unread notifications' : 'Load older notifications'"
               variant="outline"
               :loading="loadingOlder"
               @click="loadOlder(filter)"
@@ -194,10 +164,7 @@
 </template>
 
 <script setup lang="ts">
-import type {
-  AppNotification,
-  NotificationDateGroup,
-} from '~/utils/notifications'
+import type { AppNotification, NotificationDateGroup } from '~/utils/notifications'
 
 definePageMeta({
   middleware: 'auth',
@@ -339,7 +306,7 @@ const GROUP_IDS: Record<NotificationDateGroup, string> = {
 }
 
 // Splits newest-first items into date groups (each a consecutive run).
-const groupByDate = <T,>(items: T[], date: (item: T) => string) => {
+function groupByDate<T>(items: T[], date: (item: T) => string) {
   const now = new Date()
   const result: { id: string; label: NotificationDateGroup; items: T[] }[] = []
 
@@ -357,22 +324,16 @@ const groupByDate = <T,>(items: T[], date: (item: T) => string) => {
   return result
 }
 
-const groups = computed(() =>
-  groupByDate(visible.value, (item) => item.created_at),
-)
+const groups = computed(() => groupByDate(visible.value, (item) => item.created_at))
 
 // Newest first like notifications; priority only orders toasts and banners.
 const visibleAnnouncements = computed(() =>
-  unreadOnly.value
-    ? announcementItems.value.filter(isAnnouncementUnread)
-    : announcementItems.value,
+  unreadOnly.value ? announcementItems.value.filter(isAnnouncementUnread) : announcementItems.value,
 )
 
 const announcementGroups = computed(() =>
   groupByDate(
-    [...visibleAnnouncements.value].sort((a, b) =>
-      b.starts_at.localeCompare(a.starts_at),
-    ),
+    [...visibleAnnouncements.value].sort((a, b) => b.starts_at.localeCompare(a.starts_at)),
     (item) => item.starts_at,
   ),
 )
